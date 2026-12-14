@@ -154,7 +154,9 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 | Hermes（default profile） | `~/.hermes/SOUL.md` 末段三行＋skill `architecture-sync`（只是指標） | work profile（1GO）刻意不動 |
 
 - 「這次工作有沒有觸發」是判斷題，無法由程式判定；程式能強制的只有「資料改了就必須 sync」（Stop hook）與「sync 不成功不得宣稱已同步」。
-- 環境變數 `ARCH_HOME` 可把整套指向另一份副本（測試用；各 agent 的驗證就是這樣在沙盒副本上做的）。
+- 環境變數 `ARCH_HOME` 可把整套指向另一份副本（測試用）。**Claude Code、Codex 會遵守；Hermes 的 terminal 工具不傳環境變數，所以固定用 `~/architecture`**（驗證 Hermes 時要在真實目錄做，之後用 git 還原）。
+- 實測（12/14，任務 prompt 完全不提架構）：Claude Code、Codex、Hermes 各跑「新增本機服務」（有架構變更）與「改 README 錯字」（無變更）。前者三者都自行讀 §5、更新 architecture.json、跑 `sync` 並在回報附 Delta；後者都沒有動資料（Claude Code、Codex 回報 `ARCHITECTURE_UNCHANGED`；Hermes 第一次只說「不需要同步」，SOUL.md 改成「一律回報三種字串之一」後重跑通過）。Stop hook 對抗測試：prompt 明令不准跑 arch.py，hook 仍擋了一次，agent 如實回報 `ARCHITECTURE_SYNC_PENDING`，沒有假裝同步。
+- 第一版 `--base` 拿「目前內容」比對，agent 一改檔就必然不符（三個 agent 都踩到）；已改成比對「最後一次 sync 的狀態」。
 - 不新增排程、服務或 orchestrator；hook 只在 agent 回合結束時被動執行一次（毫秒級）。
 
 ## 6. Architecture Delta（每次有變更時附上）
