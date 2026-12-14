@@ -750,7 +750,11 @@
             "fr.lab-core",
             "fr.portable-assets",
             "fr.lab-pdf-verify",
-            "fr.lab-fake-target"
+            "fr.lab-fake-target",
+            "fr.lab-renderer-adapter",
+            "fr.lab-working-copy",
+            "fr.lab-revision-mock",
+            "fr.lab-export-plan"
           ]
         }
       ],

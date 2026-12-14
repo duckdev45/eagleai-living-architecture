@@ -1,0 +1,225 @@
+{
+  "from": "0.2.0",
+  "to": "0.3.0",
+  "added_components": [
+    "fr.lab-export-plan",
+    "fr.lab-renderer-adapter",
+    "fr.lab-revision-mock",
+    "fr.lab-working-copy"
+  ],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "fr.lab-core",
+      "fields": {
+        "repository": [
+          "n/a (not versioned)",
+          "fr-phase0-lab (local git, no remote)"
+        ],
+        "implementation_status": [
+          "PARTIAL",
+          "IMPLEMENTED"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "fr.lab-fake-target",
+      "fields": {
+        "repository": [
+          "n/a (not versioned)",
+          "fr-phase0-lab (local git, no remote)"
+        ],
+        "verification_status": [
+          "UNKNOWN",
+          "PARTIAL"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "fr.lab-pdf-verify",
+      "fields": {
+        "repository": [
+          "n/a (not versioned)",
+          "fr-phase0-lab (local git, no remote)"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "fr.portable-assets",
+      "fields": {
+        "repository": [
+          "n/a (not versioned)",
+          "fr-phase0-lab (local git, no remote)"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "PARTIAL"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "sys.fr-phase0",
+      "fields": {
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "fr.lab-core",
+      "field": "implementation_status",
+      "from": "PARTIAL",
+      "to": "IMPLEMENTED"
+    },
+    {
+      "id": "fr.lab-core",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    },
+    {
+      "id": "fr.lab-fake-target",
+      "field": "verification_status",
+      "from": "UNKNOWN",
+      "to": "PARTIAL"
+    },
+    {
+      "id": "fr.lab-fake-target",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    },
+    {
+      "id": "fr.lab-pdf-verify",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    },
+    {
+      "id": "fr.portable-assets",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "PARTIAL"
+    },
+    {
+      "id": "fr.portable-assets",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    },
+    {
+      "id": "sys.fr-phase0",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "cdc.runtime-input-interface",
+      "fields": [
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "fr.lab-core",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified_basis",
+        "status_basis"
+      ]
+    },
+    {
+      "id": "fr.lab-fake-target",
+      "fields": [
+        "commit",
+        "evidence",
+        "status_basis"
+      ]
+    },
+    {
+      "id": "fr.lab-pdf-verify",
+      "fields": [
+        "commit",
+        "evidence"
+      ]
+    },
+    {
+      "id": "fr.portable-assets",
+      "fields": [
+        "commit",
+        "evidence",
+        "status_basis"
+      ]
+    },
+    {
+      "id": "sys.fr-phase0",
+      "fields": [
+        "evidence",
+        "status_basis"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.FR-40",
+    "D.FR-41",
+    "D.FR-42",
+    "D.FR-43",
+    "D.FR-44",
+    "D.FR-45"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [
+    "GAP-021",
+    "GAP-022"
+  ],
+  "gaps_closed": [
+    "GAP-002"
+  ],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014"
+  ],
+  "view_definition_changes": [
+    "L0.current",
+    "L0.target",
+    "L1.mini",
+    "L1.qa-mr",
+    "L2.fr-edit-journey"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.field-report",
+    "L1.mini",
+    "L1.qa-mr",
+    "L2.fr-edit-journey",
+    "L2.fr-push-procore"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.2.0",
+    "architecture_version": "0.3.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -2488,17 +2488,21 @@
       "implementation_status": "ROLLUP",
       "verification_status": "ROLLUP",
       "deployment_status": "ROLLUP",
-      "lifecycle_status": "EXPERIMENTAL",
+      "lifecycle_status": "FROZEN",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FR-DISC-REPORT",
-        "EV-FR-LAB-TREE"
+        "EV-FR-LAB-TREE",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
       ],
       "known_limitations": [
         "架構方案未選型（ADR-0004）"
       ],
-      "owner": "Duck"
+      "owner": "Duck",
+      "status_basis": "HANDOFF_READY（d445c1c，tag handoff-ready；基準 50fb608）。產品 gate G1–G5 皆 NOT PASSED"
     },
     {
       "id": "fr.discovery",
@@ -2539,26 +2543,28 @@
       "kind": "function",
       "parent": "sys.fr-phase0",
       "responsibility": "在純 JS 引擎（macOS JavaScriptCore）重現編輯、渲染、匯出，不需 Node／npm／網路。",
-      "repository": "n/a (not versioned)",
+      "repository": "fr-phase0-lab (local git, no remote)",
       "source_path": "~/fr-phase0-lab/src",
-      "commit": "NOT_VERSIONED",
+      "commit": "d445c1c",
       "execution_environment": "MINI_CLI",
-      "implementation_status": "PARTIAL",
+      "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
-      "lifecycle_status": "EXPERIMENTAL",
-      "status_basis": "只有 PDF 檢查 27/27 的證據；編輯與匯出的測試未重跑",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "Lab 驗收 119/119、突變 11/11、乾淨 clone 重跑 PASS（JSC）；子能力狀態見 renderer／working copy／revision／export 元件",
       "last_verified": "2026-12-14",
-      "last_verified_basis": "DIRECT",
+      "last_verified_basis": "REPORT",
       "evidence": [
         "EV-FR-LAB-TREE",
-        "EV-FR-LAB-PDF"
+        "EV-FR-LAB-PDF",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
       ],
       "known_limitations": [
-        "不在 git、docs/ 為空、沒有報告（GAP-002）",
-        "Lab 仍在被修改，快照於 12/14",
-        "「編輯」語意尚未決定（ADR-0004）",
-        "本輪未執行 src/run-tests.ts"
+        "Lab 驗證，不是產品驗證：G1–G5 皆未通過（GAP-021）",
+        "Node、真實模型、產品端對端未驗證（GAP-022）",
+        "只在 macOS JavaScriptCore 執行過"
       ],
       "owner": "Duck"
     },
@@ -2571,20 +2577,23 @@
       "kind": "job",
       "parent": "sys.fr-phase0",
       "responsibility": "把渲染結果轉 PDF 並檢查文字、頁數等。",
-      "repository": "n/a (not versioned)",
+      "repository": "fr-phase0-lab (local git, no remote)",
       "source_path": "~/fr-phase0-lab/harness; evidence/pdf",
-      "commit": "NOT_VERSIONED",
+      "commit": "d445c1c",
       "execution_environment": "MINI_CLI",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
-      "lifecycle_status": "EXPERIMENTAL",
+      "lifecycle_status": "FROZEN",
       "status_basis": "27/27 通過；檢查器本身沒做 mutation",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FR-LAB-TREE",
-        "EV-FR-LAB-PDF"
+        "EV-FR-LAB-PDF",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
       ],
       "known_limitations": [
         "只有合成 fixture；沒有用真實 PDF 驗證位置 area 被吃掉的問題"
@@ -2600,24 +2609,28 @@
       "kind": "function",
       "parent": "sys.fr-phase0",
       "responsibility": "模擬 5 種回應行為（ok、4xx、5xx、timeout 已套用／未套用），驗 executor 的對帳。",
-      "repository": "n/a (not versioned)",
+      "repository": "fr-phase0-lab (local git, no remote)",
       "source_path": "~/fr-phase0-lab/src/fake-target.ts",
-      "commit": "NOT_VERSIONED",
+      "commit": "d445c1c",
       "execution_environment": "MINI_CLI",
       "implementation_status": "IMPLEMENTED",
-      "verification_status": "UNKNOWN",
+      "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
-      "lifecycle_status": "EXPERIMENTAL",
+      "lifecycle_status": "FROZEN",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-FR-LAB-TREE"
+        "EV-FR-LAB-TREE",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
       ],
       "known_limitations": [
         "測試結果未檢視 → 驗證 UNKNOWN",
         "真實 Procore 行為：UNKNOWN"
       ],
-      "owner": "Duck"
+      "owner": "Duck",
+      "status_basis": "MOCK_VERIFIED：取消、重送、部分失敗、timeout、UNKNOWN 對帳（export-evals 21）；未呼叫真實 Procore"
     },
     {
       "id": "fr.portable-assets",
@@ -2628,24 +2641,28 @@
       "kind": "asset",
       "parent": "sys.fr-phase0",
       "responsibility": "edit-report、push-to-procore 兩個 skill、edit-rules、內建工種 mapping。",
-      "repository": "n/a (not versioned)",
+      "repository": "fr-phase0-lab (local git, no remote)",
       "source_path": "~/fr-phase0-lab/portable",
-      "commit": "NOT_VERSIONED",
+      "commit": "d445c1c",
       "execution_environment": "MINI_FILES",
       "implementation_status": "PARTIAL",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
-      "lifecycle_status": "EXPERIMENTAL",
+      "lifecycle_status": "FROZEN",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-FR-LAB-TREE"
+        "EV-FR-LAB-TREE",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
       ],
       "known_limitations": [
         "尚未經 eval 與 owner 核准，不得交給產品（規則 B6）",
         "工種 mapping 只是 App 內建 8 個，不是工種主檔"
       ],
-      "owner": "Duck"
+      "owner": "Duck",
+      "status_basis": "MOCK_VERIFIED：契約 schema 檢查與 fake model 提案（contracts 3、fake-model 6）；真實模型 UNVERIFIED"
     },
     {
       "id": "fr.verification-cases",
@@ -2787,6 +2804,134 @@
         "團隊方向，不是核准；週三會議再討論（HANDOVER）"
       ],
       "owner": null
+    },
+    {
+      "id": "fr.lab-renderer-adapter",
+      "name": "Renderer adapter",
+      "summary": "原封執行 App src/reportdoc，約 150 行 adapter",
+      "description": "在 JSC 執行 App 的 23 個 reportdoc 檔，加最小 adapter；沒有第四套 renderer。",
+      "layer": "mini-rnd",
+      "kind": "function",
+      "parent": "sys.fr-phase0",
+      "responsibility": "以 App 文件核心產生 HTML／PDF，驗證 reportDesign／fallback、Action Item、照片與圖釘、大型報告分頁。",
+      "repository": "fr-phase0-lab (local git, no remote)",
+      "source_path": "~/fr-phase0-lab/src/render.ts",
+      "commit": "d445c1c",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "LOCAL_VERIFIED：renderer 15 項、PDF 內容檢查 27/27（Chromium）；iOS WebKit／Android WebView 與 Node 未驗證",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "REPORT",
+      "evidence": [
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
+      ],
+      "known_limitations": [
+        "Lab 驗證，不是產品驗證：G1–G5 皆未通過（GAP-021）",
+        "Node、真實模型、產品端對端未驗證（GAP-022）",
+        "只用 Chromium 印 PDF",
+        "App 已發行 PDF 會丟失 location area、沒有版次欄位（交 App 負責人）"
+      ],
+      "owner": "Duck"
+    },
+    {
+      "id": "fr.lab-working-copy",
+      "name": "Working Copy 與結構化編輯",
+      "summary": "六個編輯操作只作用在 Working Copy",
+      "description": "update_observation_text、update_action_text、set_trade、set_assignee_text、remove_observation、undo；過期提案拒絕、注入文字不成為指令。",
+      "layer": "mini-rnd",
+      "kind": "function",
+      "parent": "sys.fr-phase0",
+      "responsibility": "在不修改原 Publication、不操作真實 Task 的前提下做結構化編輯、diff 與 undo。",
+      "repository": "fr-phase0-lab (local git, no remote)",
+      "source_path": "~/fr-phase0-lab/src",
+      "commit": "d445c1c",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "LOCAL_VERIFIED：edit-evals 30、fake-model 6、Edit Journey；真實模型 UNVERIFIED",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "REPORT",
+      "evidence": [
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
+      ],
+      "known_limitations": [
+        "Lab 驗證，不是產品驗證：G1–G5 皆未通過（GAP-021）",
+        "Node、真實模型、產品端對端未驗證（GAP-022）"
+      ],
+      "owner": "Duck"
+    },
+    {
+      "id": "fr.lab-revision-mock",
+      "name": "Revision Safety（mock）",
+      "summary": "expectedBase、clientRequestId、stale check、idempotency、檔案引用驗證",
+      "description": "以 mock PMS 驗證最小 backend 契約差異；17 個驗收案例交 Backend。",
+      "layer": "mini-rnd",
+      "kind": "function",
+      "parent": "sys.fr-phase0",
+      "responsibility": "給 PMS Backend 的修訂安全契約提案與驗收案例；不代表 PMS 已修復。",
+      "repository": "fr-phase0-lab (local git, no remote)",
+      "source_path": "~/fr-phase0-lab/src",
+      "commit": "d445c1c",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "MOCK_VERIFIED：revision-acceptance proposed 17＋as-is 17；PMS 未修改、未在 PMS jest 執行",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "REPORT",
+      "evidence": [
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
+      ],
+      "known_limitations": [
+        "Lab 驗證，不是產品驗證：G1–G5 皆未通過（GAP-021）",
+        "Node、真實模型、產品端對端未驗證（GAP-022）",
+        "Task 跨版本處理待產品負責人決定"
+      ],
+      "owner": "Duck"
+    },
+    {
+      "id": "fr.lab-export-plan",
+      "name": "Export Plan（mock）",
+      "summary": "digest 綁定核准、operation identity、UNKNOWN 對帳",
+      "description": "核准綁定 plan digest、目標案場與版次；fake adapter 驗證取消、重送、部分失敗、timeout、UNKNOWN。",
+      "layer": "mini-rnd",
+      "kind": "function",
+      "parent": "sys.fr-phase0",
+      "responsibility": "Procore 匯出計畫與人工確認流程的參考實作；目的位置與 API mapping 待核准。",
+      "repository": "fr-phase0-lab (local git, no remote)",
+      "source_path": "~/fr-phase0-lab/src",
+      "commit": "d445c1c",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "MOCK_VERIFIED：export-evals 21、Mock Export Journey；未呼叫真實或 sandbox Procore",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "REPORT",
+      "evidence": [
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF",
+        "EV-FR-LAB-TESTS"
+      ],
+      "known_limitations": [
+        "Lab 驗證，不是產品驗證：G1–G5 皆未通過（GAP-021）",
+        "Node、真實模型、產品端對端未驗證（GAP-022）",
+        "PDF／Action Item 的 Procore 目的位置、操作 ID 存放欄位待決定"
+      ],
+      "owner": "Duck"
     }
   ],
   "dependencies": [
@@ -4470,6 +4615,102 @@
         "EV-ADR-0005"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.FR-40",
+      "source": "fr.lab-core",
+      "target": "fr.lab-renderer-adapter",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.FR-41",
+      "source": "fr.lab-core",
+      "target": "fr.lab-working-copy",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.FR-42",
+      "source": "fr.lab-core",
+      "target": "fr.lab-revision-mock",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.FR-43",
+      "source": "fr.lab-core",
+      "target": "fr.lab-export-plan",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.FR-44",
+      "source": "fr.lab-renderer-adapter",
+      "target": "prod.fr-renderers",
+      "type": "loads",
+      "flow_kind": "FILE",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.FR-45",
+      "source": "fr.lab-export-plan",
+      "target": "fr.lab-fake-target",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "匯出 executor 對模擬目標送出",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FR-LAB-TREE"
+      ],
+      "status": "CURRENT",
+      "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
     }
   ],
   "evidence": [
@@ -4964,6 +5205,38 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "Claude Code、Codex 在沙盒副本（ARCH_HOME）；Hermes 在真實目錄後用 git 還原（其 terminal 工具不傳環境變數）"
+    },
+    {
+      "id": "EV-FR-LAB-BASELINE",
+      "kind": "REPO_COMMIT",
+      "title": "FR Phase 0 Lab 基準 commit（tag poc-candidate-baseline）",
+      "ref": "~/fr-phase0-lab @ 50fb608 (tag poc-candidate-baseline); handoff/POC-BASELINE.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "本機 git、無 remote；tag 指向的 commit 於 12/14 直接查核",
+      "commit": "50fb608"
+    },
+    {
+      "id": "EV-FR-LAB-HANDOFF",
+      "kind": "REPO_COMMIT",
+      "title": "FR Phase 0 產品交接（FR_PHASE0_HANDOFF_READY，tag handoff-ready）",
+      "ref": "~/fr-phase0-lab @ d445c1c: PRODUCT-HANDOFF.md, handoff/RELEASE-GATES.md, handoff/INTEGRATION-MATRIX.md, handoff/OPEN-DECISIONS.md",
+      "date": "2026-12-14",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "Lab 已凍結；文件中的歷史敘述不回頭修改",
+      "commit": "d445c1c"
+    },
+    {
+      "id": "EV-FR-LAB-TESTS",
+      "kind": "TEST_RESULT",
+      "title": "FR Lab 驗收 119/119、突變 11/11、乾淨 clone 重跑 PASS（JSC，無 Node、無網路、無 Hermes）",
+      "ref": "~/fr-phase0-lab @ d445c1c: evidence/test-results.json, evidence/mutation-results.txt, evidence/no-hermes-run.txt",
+      "date": "2026-12-14",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "本機與 mock 驗證（L0–L2）；不是產品環境（P1–P3）驗證"
     }
   ],
   "gaps": [
@@ -4986,7 +5259,7 @@
     {
       "id": "GAP-002",
       "title": "FR Lab 不在 git、沒有文件與報告",
-      "description": "~/fr-phase0-lab 沒有版本控制、docs/ 為空，仍在被修改；證據只有檔案與 PDF 檢查結果，無法指定 commit。",
+      "description": "~/fr-phase0-lab 沒有版本控制、docs/ 為空，仍在被修改；證據只有檔案與 PDF 檢查結果，無法指定 commit。 12/14 已關閉：Lab 進本機 git（50fb608、d445c1c）並有 REPORT／交接文件。",
       "priority": "P1",
       "components": [
         "fr.lab-core",
@@ -4995,10 +5268,12 @@
         "fr.portable-assets"
       ],
       "evidence": [
-        "EV-FR-LAB-TREE"
+        "EV-FR-LAB-TREE",
+        "EV-FR-LAB-BASELINE",
+        "EV-FR-LAB-HANDOFF"
       ],
       "blocker": false,
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": "GAP-003",
@@ -5272,6 +5547,39 @@
       ],
       "evidence": [
         "EV-GIT-CDC-RTI"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-021",
+      "title": "FR 產品 gate G1–G5 皆未通過",
+      "description": "Lab 證據只到 L0–L2（本機、mock、JSC）；G1 Read/Preview、G2 Edit、G3 Revision Issue、G4 Procore Sandbox、G5 Production 都需要產品環境（P1–P3）證據。",
+      "priority": "P1",
+      "components": [
+        "sys.fr-phase0",
+        "target.fr-revision-guard",
+        "target.fr-procore-adapter",
+        "target.fr-canonical-renderer"
+      ],
+      "evidence": [
+        "EV-FR-LAB-HANDOFF"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-022",
+      "title": "FR：Node、真實模型、產品端對端未驗證",
+      "description": "Lab 只在 macOS JavaScriptCore 執行；沒有在 Node（App vitest／Web node --test）、真實模型、手機 WebView 或產品 E2E 跑過。",
+      "priority": "P1",
+      "components": [
+        "fr.lab-renderer-adapter",
+        "fr.lab-working-copy",
+        "fr.portable-assets"
+      ],
+      "evidence": [
+        "EV-FR-LAB-TESTS"
       ],
       "blocker": false,
       "status": "OPEN"
