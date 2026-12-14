@@ -82,7 +82,7 @@ python3 scripts/arch.py validate      # Schema＋交叉參照＋狀態一致性�
 python3 scripts/arch.py build         # 重生成 output/
 python3 scripts/arch.py sync          # 完成點檢查點：鎖、驗證、必要時 release、生成、輸出 Delta
 python3 scripts/arch.py status        # 只檢查，不寫檔；0＝已同步
-python3 scripts/arch.py hash          # 資料內容雜湊（給 --base 用）
+python3 scripts/arch.py hash          # 最後一次 sync 的資料雜湊（先記下，給 --base 用）
 python3 scripts/arch.py delta         # 與最近發行版的差異，或 ARCHITECTURE_UNCHANGED
 python3 scripts/arch.py release --baseline | [--bump minor|patch|major] [--note "..."]
 python3 scripts/arch.py selftest      # 在暫存副本上做一次合成狀態變更，驗證重生成、Delta、鎖
@@ -113,7 +113,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 
 **Before**
 1. 讀與本次工作相關的元件與依賴（`architecture.json`，用元件 ID 搜尋）。
-2. 記下 `python3 ~/architecture/scripts/arch.py hash` 的輸出（之後給 `--base`）。
+2. 記下 `python3 ~/architecture/scripts/arch.py hash` 的輸出（＝最後一次 sync 的資料雜湊，之後給 `--base`）。
 3. 只動本輪會影響的子系統；不修改無關元件。
 
 **During** — 記下有意義的變更：元件增減、依賴、資料流、信任邊界、職責、執行環境、驗收狀態、Candidate／Frozen／Deprecated。
@@ -136,12 +136,26 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 ### 5.4 多個 agent 同時更新
 
 - `sync` 以 `.arch.lock`（原子 mkdir）互斥；鎖滿 15 分鐘或持有者已不存在才會被接管。
-- `--base` 不符＝別的 agent 已改過資料：**重新讀 architecture.json，在最新內容上重做你的變更，再 sync**。不得硬覆蓋、不得刪鎖。
+- `--base` 不符＝在你讀完之後，別的 agent 已 sync 出新版本：**重新讀 architecture.json，在最新內容上重做你的變更，取新的 hash，再 sync**。你自己的修改不會讓 `--base` 不符。不得硬覆蓋、不得刪鎖。
 - 一次只改自己的元件／依賴；不要重排或重寫整個檔案（用 `patch` 改局部）。
 
 ### 5.5 與測試、安全閘門的關係
 
 架構同步是 Definition of Done 的一部分，**不取代也不放寬**既有測試與安全閘門。同步失敗不得拿來阻擋已通過閘門的部署，但必須如實回報。
+
+### 5.6 接入點（各 agent 怎麼被帶進這套流程）
+
+規則只在本節與 §5.1–5.5；下列入口**只放引用與觸發條件**，不複製規則。要改規則只改這份。
+
+| Agent | 全域規範入口（實際載入） | 補強 |
+|---|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` 的「架構同步」一節 | `~/.claude/settings.json` 的 `Stop` hook → `scripts/arch-hook.py`：資料改了但還沒 sync 時擋一次並提醒；`stop_hook_active` 時不再擋，避免迴圈；另一個 agent 正在 sync（鎖）時不吭聲 |
+| Codex | `~/.codex/AGENTS.md`（symlink 指向上面同一個檔，所以內容與 Claude Code 完全一致） | **沒有裝 hook**：`~/.codex` 也被無人值守的 MR 審查／判官使用，Stop hook 擋下它們的輪次會改變自動化行為；Codex 靠全域規範 |
+| Hermes（default profile） | `~/.hermes/SOUL.md` 末段三行＋skill `architecture-sync`（只是指標） | work profile（1GO）刻意不動 |
+
+- 「這次工作有沒有觸發」是判斷題，無法由程式判定；程式能強制的只有「資料改了就必須 sync」（Stop hook）與「sync 不成功不得宣稱已同步」。
+- 環境變數 `ARCH_HOME` 可把整套指向另一份副本（測試用；各 agent 的驗證就是這樣在沙盒副本上做的）。
+- 不新增排程、服務或 orchestrator；hook 只在 agent 回合結束時被動執行一次（毫秒級）。
 
 ## 6. Architecture Delta（每次有變更時附上）
 

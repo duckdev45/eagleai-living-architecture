@@ -7,7 +7,7 @@
   arch.py release [--baseline] [--bump minor|patch|major] [--note TEXT]
   arch.py sync [--base HASH] [--dry]   the completion checkpoint agents run (locks, validates, releases, builds)
   arch.py status              exit 0 only if data is validated, released and outputs are up to date
-  arch.py hash                content hash of architecture.json+views.json+decisions (for --base)
+  arch.py hash                hash of the last synced state (record it before you edit; pass it as --base)
   arch.py selftest            synthetic status change on a temp copy; proves views regenerate correctly
   arch.py check               validate + build + reproducibility + selftest
   arch.py bundle              allowlisted share package in dist/
@@ -46,6 +46,19 @@ STAMP = ".sync-stamp"
 def write_stamp(root):
     with open(os.path.join(root, STAMP), "w") as f:
         f.write(content_hash(root) + "\n")
+
+
+def baseline_hash(root):
+    """The hash of the last SYNCED state (what an agent read before it started editing).
+    Comparing --base with this detects 'someone else synced since I read' without tripping on my own edits."""
+    try:
+        with open(os.path.join(root, STAMP)) as f:
+            v = f.read().strip()
+            if v:
+                return v
+    except OSError:
+        pass
+    return content_hash(root)
 
 
 def stamp_matches(root):
@@ -169,9 +182,9 @@ class Lock(object):
 def cmd_sync(root, base=None, dry=False, bump="minor", note=""):
     try:
         with Lock(root):
-            if base and base != content_hash(root):
-                print("ARCHITECTURE_SYNC_FAILED\n  architecture data changed since you recorded --base %s (now %s): another agent updated it. "
-                      "Re-read architecture.json, re-apply your change on top, then sync again." % (base, content_hash(root)))
+            if base and base != baseline_hash(root):
+                print("ARCHITECTURE_SYNC_FAILED\n  another agent synced the architecture since you recorded --base %s (last synced state is now %s). "
+                      "Re-read architecture.json, re-apply your change on top of it, get a fresh hash, then sync again." % (base, baseline_hash(root)))
                 return 2
             errs, warns = V.validate_all(root)
             if errs:
@@ -297,7 +310,7 @@ def main(argv=None):
     if a.cmd == "status":
         return cmd_status(root, a.fast)
     if a.cmd == "hash":
-        print(content_hash(root))
+        print(baseline_hash(root))
         return 0
     if a.cmd == "bundle":
         return cmd_bundle(root)

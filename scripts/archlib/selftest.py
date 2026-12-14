@@ -48,6 +48,7 @@ def run(root):
             rc0 = CLI.cmd_status(work)
         check("fresh copy: status = ARCHITECTURE_UNCHANGED (no meaningless update)", rc0 == 0)
 
+        base_before_edit = CLI.baseline_hash(work)  # what `arch.py hash` printed before any edit
         # --- non-structural edit must not create a version ---
         arch = load_json(os.path.join(work, "architecture.json"))
         for c in arch["components"]:
@@ -126,10 +127,10 @@ def run(root):
         check("completion hook blocks when data is edited but not synced", run_hook("{}").get("decision") == "block")
         check("completion hook does not loop (stop_hook_active)", run_hook('{"stop_hook_active": true}') == {})
 
-        # Phase B: release path
+        # Phase B: release path (base recorded BEFORE the edit must still be accepted)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            rc = CLI.cmd_sync(work, note="synthetic self-test")
+            rc = CLI.cmd_sync(work, base=base_before_edit, note="synthetic self-test")
         out = buf.getvalue()
         check("sync releases a new version and prints the delta", rc == 0 and "ARCHITECTURE DELTA" in out and "deployment: LAB_ONLY -> DEPLOYED" in out, out.strip().splitlines()[0] if out.strip() else "")
         snaps = D.list_snapshots(work)
@@ -158,7 +159,7 @@ def run(root):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = CLI.cmd_sync(work, base="0000000000000000")
-        check("stale --base (another agent changed the data) -> ARCHITECTURE_SYNC_FAILED", rc == 2 and "another agent" in buf.getvalue())
+        check("stale --base (another agent synced meanwhile) -> ARCHITECTURE_SYNC_FAILED", rc == 2 and "another agent" in buf.getvalue())
         lock = os.path.join(work, ".arch.lock")
         os.mkdir(lock)
         with open(os.path.join(lock, "owner"), "w") as f:
