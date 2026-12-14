@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1428" height="1591"/>
 <text class="h1" x="24" y="40">L0 · Overall System Architecture（現況）</text>
 <text class="h2" x="24" y="60">產品、Agent Runtime、Domain Intelligence、Mac mini R&amp;D 與基礎設施的關係。只含有證據的現行元件與依賴。</text>
-<text class="h3" x="24" y="94">Architecture v0.4.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
+<text class="h3" x="24" y="94">Architecture v0.5.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
 <rect x="1303.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L0</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>

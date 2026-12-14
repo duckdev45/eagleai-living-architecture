@@ -1,2 +1,3 @@
 {"digest":"69d7971519e78959ac411305cfaaa9c4414b4710171be8308b40ca6e4a75124b","note":"FR Phase 0 handoff-ready d445c1c import","patch_id":"fr-phase0-import-d445c1c","version":"0.3.0"}
 {"digest":"849455135bebc587ba1ddcf8a9186338f32dc8ea10c04a09dc0e383d93c03865","note":"FR Phase 0 Agent Core Interface Spec (draft; Natt runtime decision recorded)","patch_id":"fr-agent-core-spec-20261214-01","version":"0.4.0"}
+{"digest":"1b128748e937dad0bfeb96cb095a49eba99c8606ef245f62660486dc9aa201e0","note":"FR Phase 0 — Interface Decision & Integration Kickoff","patch_id":"fr-agent-core-iface-v01-20261214-1","version":"0.5.0"}

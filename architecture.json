@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.4.0",
+    "architecture_version": "0.5.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -2785,7 +2785,7 @@
       "id": "target.product-agent-runtime",
       "name": "產品 Agent Core",
       "summary": "Vercel AI SDK Core；在 pms-field-report-web 的 Next server",
-      "description": "Natt 已確認 runtime 與位置（ADR-0006）。agent-core 為純 TS，不 import React／Next；Next route 只做 adapter。介面契約見 ADR-0007（提案）。",
+      "description": "Natt 已確認 runtime 與位置（ADR-0006）。agent-core 為純 TS，不 import React／Next；model 由 route 注入；Next route 只做 adapter。原則見 ADR-0008，介面見 ADR-0007（提案）。",
       "layer": "agent-runtime",
       "kind": "service",
       "responsibility": "驗證 Context Envelope、提供 Read／Client-Draft／Server Action tools、以 data part 串流 UI；以使用者本人 token 呼叫 PMS。",
@@ -2803,11 +2803,14 @@
         "EV-NATT-1214",
         "EV-ADR-0006",
         "EV-AGENT-CORE-SPEC",
-        "EV-HANDOVER"
+        "EV-HANDOVER",
+        "EV-ADR-0008",
+        "EV-AI-SDK-V7-STATIC"
       ],
       "known_limitations": [
-        "尚未實作；介面契約待 Duck 拍板（ADR-0007）",
-        "模型供應商與資料外送（D-MODEL-1）未決",
+        "尚未實作；介面待 Jared／Lee 對齊（ADR-0007）",
+        "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決",
+        "AI SDK v7 為候選，實裝驗證前不鎖版",
         "Phase 1 才考慮抽成 eagle-agent-service"
       ],
       "owner": "Duck",
@@ -2944,31 +2947,35 @@
     {
       "id": "fr.agent-core-spec",
       "name": "Agent Core Interface Spec",
-      "summary": "Envelope／Tool／UI Parts／Approval／Backend API 契約（草案）",
-      "description": "給 Jared（UI）與 Lee（REST）的介面契約與 mock payload；沒有任何實作。",
+      "summary": "介面契約 v0.1：待 Jared／Lee 對齊",
+      "description": "給 Jared（UI）與 Lee（REST）的介面契約、mock payload、Vertical Slice 1 與交接清單；沒有任何實作。",
       "layer": "mini-rnd",
       "kind": "asset",
       "responsibility": "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
       "repository": "fr-agent-core-spec (local git, no remote)",
       "source_path": "~/fr-agent-core-spec",
-      "commit": "730e505",
+      "commit": "2fbc36f",
       "execution_environment": "MINI_FILES",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "NOT_APPLICABLE",
       "lifecycle_status": "CANDIDATE",
-      "status_basis": "文件與 schema 完成；check.py 33/33 只驗 schema 與 mock payload，不驗行為；待 Duck 拍板（ADR-0007 PROPOSED）",
+      "status_basis": "v0.1 文件與 schema 完成；check.py 43/43 只驗 schema 與 payload，不驗行為；Duck 原則見 ADR-0008，介面待 Jared／Lee 確認（ADR-0007 PROPOSED）",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-AGENT-CORE-SPEC",
         "EV-AGENT-CORE-SPEC-CHECK",
-        "EV-ADR-0007"
+        "EV-ADR-0007",
+        "EV-AGENT-CORE-SPEC-V01",
+        "EV-AGENT-CORE-SPEC-CHECK-V01",
+        "EV-PROTO-FWR3",
+        "EV-ADR-0008"
       ],
       "known_limitations": [
-        "Jared 原型 field-web-review-3.html 原檔不在本機；UI 行為依 QA 推導清單",
-        "AI SDK API 依 ai-sdk.dev 文件，未安裝實測",
-        "E2E 缺『發行修訂版』步驟，待 Duck 決定（DUCK 2）"
+        "原型只做靜態閱讀，未在瀏覽器操作",
+        "AI SDK v7 只做靜態相容檢查，未安裝實測",
+        "E2E-FULL 依賴 PMS Revision Safety（B1–B3）"
       ],
       "owner": "Duck"
     },
@@ -2992,11 +2999,13 @@
       "last_verified_basis": "NONE",
       "evidence": [
         "EV-AGENT-CORE-SPEC",
-        "EV-ADR-0007"
+        "EV-ADR-0007",
+        "EV-ADR-0008"
       ],
       "known_limitations": [
         "提案：介面待 Lee 對齊；表結構與模組位置由 Lee 決定",
-        "Procore 執行放 PMS 或呼叫 sandbox 服務未定（ALIGN-L 1）"
+        "Procore 執行放 PMS 或呼叫 sandbox 服務未定（ALIGN-L 1）",
+        "Thread／Audit 保存期限未定（Lee＋資料治理）"
       ],
       "owner": null
     },
@@ -5439,6 +5448,65 @@
       "date": "2026-12-14",
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-DUCK-1214-IFACE",
+      "kind": "HUMAN_DECISION",
+      "title": "Duck 接受 Agent Core 介面草案並給出 v0.1 介面決策（DUCK-1–6、SDK v7 優先候選），交 Jared／Lee 確認",
+      "ref": "task brief 2026-12-14 (FR Phase 0 — Interface Decision & Integration Kickoff)",
+      "date": "2026-12-14",
+      "basis": "REPORT",
+      "underlying_access": "SHAREABLE",
+      "note": "Duck 為 DRI；決策值為候選，待 Jared／Lee 確認；本輪無實作"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC-V01",
+      "kind": "FILE",
+      "title": "Agent Core Interface Spec v0.1：DECISIONS、原型對照、Vertical Slice 1、Jared／Lee 交接清單",
+      "ref": "~/fr-agent-core-spec @ 2fbc36f (tag spec-v0.1, local git, no remote)",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "INTERFACE_SPEC_READY_FOR_ALIGNMENT：規格，沒有實作"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC-CHECK-V01",
+      "kind": "TEST_RESULT",
+      "title": "Spec 自我檢查 43/43：18 個 mock UI payload、18 個負向對照被拒、date-time 格式強制檢查、reword 提案符合 LAB fr.edit-proposal v0",
+      "ref": "~/fr-agent-core-spec @ 2fbc36f: tools/check.py",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "只驗 schema 與 payload 形狀；不驗行為。v0 的 date-time 實際未被檢查（缺 rfc3339-validator），v0.1 已修正"
+    },
+    {
+      "id": "EV-AI-SDK-V7-STATIC",
+      "kind": "FILE",
+      "title": "AI SDK v7 靜態相容檢查：ai@7.1.5／@ai-sdk/react@4.0.201 的 engines、peer 與型別，對照 pms-field-report-web origin/dev e2d027a（Node 24.22.3、Next 16.4.6、React 19.2.3、zod ^4.6.7）",
+      "ref": "npm registry tarballs (2026-12-14) + gitlab pms-field-report-web origin/dev e2d027a frontend/package.json, .gitlab-ci.yml",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "沒有安裝、沒有在 Node 實跑；sendReasoning 預設 true"
+    },
+    {
+      "id": "EV-PROTO-FWR3",
+      "kind": "FILE",
+      "title": "Jared 原型 field-web-review-3.html（Built 2026-12-11，sha256 1ca94582…）靜態閱讀，對照 UI part 契約",
+      "ref": "~/fr-agent-core-spec @ 2fbc36f: PROTOTYPE-UI-CONTRACT.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "未在瀏覽器操作；原型的 Push 確認是純前端"
+    },
+    {
+      "id": "EV-ADR-0008",
+      "kind": "ADR",
+      "title": "ADR-0008 Agent Core 介面決策 v0.1（Duck 已確認的原則）",
+      "ref": "decisions/ADR-0008-agent-core-interface-decisions-v01.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
     }
   ],
   "gaps": [
@@ -5651,14 +5719,15 @@
     {
       "id": "GAP-014",
       "title": "正式產品的 Agent 模型供應商與資料外送未決定",
-      "description": "Runtime 已確認（ADR-0006：Vercel AI SDK Core，在 pms-field-report-web）。仍待決：模型供應商、合成或真實報告內容能否外送（D-MODEL-1）。",
+      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。仍待決：核准哪個 Provider、真實報告內容能否外送（D-MODEL-1）。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime"
       ],
       "evidence": [
         "EV-HANDOVER",
-        "EV-NATT-1214"
+        "EV-NATT-1214",
+        "EV-ADR-0008"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -5790,8 +5859,8 @@
     },
     {
       "id": "GAP-023",
-      "title": "Agent Core 第一條 E2E 缺『發行修訂版』，且介面待拍板",
-      "description": "Reword 只改 Working Copy，Push 只能推已發行版次；中間需要 Issue revision，依賴 PMS B1–B3。另有 Procore 執行位置、核准者規則、Open Items 定義待 Jared／Lee 對齊。",
+      "title": "Agent Core E2E 依賴 Revision Safety，介面待對齊",
+      "description": "Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。仍待：Lee B1–B3、Procore 執行位置、D-PC-1／2、Open Items 定義、Jared／Lee 確認介面。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime",
@@ -5799,7 +5868,9 @@
         "target.fr-procore-adapter"
       ],
       "evidence": [
-        "EV-AGENT-CORE-SPEC"
+        "EV-AGENT-CORE-SPEC",
+        "EV-AGENT-CORE-SPEC-V01",
+        "EV-ADR-0008"
       ],
       "blocker": true,
       "status": "OPEN"

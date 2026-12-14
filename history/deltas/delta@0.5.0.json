@@ -1,0 +1,54 @@
+{
+  "from": "0.4.0",
+  "to": "0.5.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [
+    {
+      "id": "fr.agent-core-spec",
+      "fields": [
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.pms-agent-api",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    }
+  ],
+  "added_dependencies": [],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [
+    "ADR-0008"
+  ],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "structural": true,
+  "affected_views": []
+}

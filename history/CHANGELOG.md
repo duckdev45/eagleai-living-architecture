@@ -2,6 +2,21 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.5.0 — 2026-12-14
+
+FR Phase 0 — Interface Decision & Integration Kickoff
+
+```
+ARCHITECTURE DELTA  v0.4.0 -> v0.5.0
+New architecture decisions (1):
+  - ADR-0008
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+```
+
 ## v0.4.0 — 2026-12-14
 
 FR Phase 0 Agent Core Interface Spec (draft; Natt runtime decision recorded)
