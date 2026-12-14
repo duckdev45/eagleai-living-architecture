@@ -299,7 +299,7 @@ def _page(meta, title, body, active=None, extra_head=""):
             '<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s%s</style></head><body>'
             % (esc(title + " · " + meta["title"]), CSS, PAGE_CSS + (guide.STYLE if active == "index.html" else "")))
     if active != "index.html":
-        body = ('<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · 證據截止 <b>%s</b></div></header>'
+        body = ('<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · Evidence cutoff <b>%s</b></div></header>'
                 '<main>%s</main>' % (nav, esc(title), esc(meta["architecture_version"]),
                                      esc(meta["last_updated"]), esc(meta["evidence_cutoff"]), body))
     return head + body + HL_JS + '</body></html>'

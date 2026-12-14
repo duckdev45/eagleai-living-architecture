@@ -50,8 +50,13 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 """
 
 
+def display_text(s):
+    """Apply the public name before line wrapping, keeping model IDs and source paths intact."""
+    return str(s).replace("福寶 RAG（Fu-bot）", "fubot RAG").replace("福寶", "fubot")
+
+
 def esc(s):
-    return html.escape(str(s), quote=True)
+    return html.escape(display_text(s), quote=True)
 
 
 def _tw(ch):
@@ -65,7 +70,7 @@ def text_width(s, size):
 def wrap(text, max_px, size, max_lines):
     """Greedy wrap: CJK break anywhere, latin on spaces; hard-truncate with an ellipsis."""
     tokens, cur = [], ""
-    for ch in text:
+    for ch in display_text(text):
         if ord(ch) > 0x2E7F or ch == " ":
             if cur:
                 tokens.append(cur)
