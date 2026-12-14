@@ -26,9 +26,10 @@ try: d=json.load(sys.stdin); print(d.get("private","missing") if "name" in d els
 except Exception: print("missing")')
 case "$PRIV" in
   True)  echo "repo $OWNER/$REPO exists and is private - using it";;
-  False) echo "REFUSING TO PUSH: $OWNER/$REPO is PUBLIC. This repo holds internal architecture."
-         echo "Make it private first: repo Settings -> General -> Danger Zone -> Change visibility -> Make private. Then re-run."
-         exit 1;;
+  False) if [ "$ALLOW_PUBLIC" = 1 ]; then echo "WARNING: $OWNER/$REPO is PUBLIC; pushing because ALLOW_PUBLIC=1 (owner decision)"
+         else echo "REFUSING TO PUSH: $OWNER/$REPO is PUBLIC. This repo holds internal architecture."
+         echo "Make it private first: repo Settings -> General -> Danger Zone -> Change visibility -> Make private. Then re-run (or ALLOW_PUBLIC=1 to override)."
+         exit 1; fi;;
   *)     if [ "$OWNER" = "$LOGIN" ]; then URL=https://api.github.com/user/repos; else URL=https://api.github.com/orgs/$OWNER/repos; fi
          CODE=$(api -o /dev/null -w '%{http_code}' -X POST "$URL" -d "{\"name\":\"$REPO\",\"private\":true,\"description\":\"EagleAI / Mac mini living architecture (architecture as code)\"}")
          [ "$CODE" = 201 ] && echo "created private repo $OWNER/$REPO" || { echo "could not create repo (HTTP $CODE). Create it as PRIVATE in the GitHub UI, then re-run."; exit 1; };;
