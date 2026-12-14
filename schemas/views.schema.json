@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "views.schema.json",
+  "title": "Architecture view definitions (layout only; component state always comes from architecture.json)",
+  "type": "object",
+  "required": ["views"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"},
+    "member": {
+      "anyOf": [
+        {"$ref": "#/$defs/id"},
+        {
+          "type": "object", "required": ["id"], "additionalProperties": false,
+          "properties": {"id": {"$ref": "#/$defs/id"}, "col": {"type": "integer", "minimum": 0, "maximum": 7}}
+        },
+        {
+          "type": "object", "required": ["step", "component", "label"], "additionalProperties": false,
+          "properties": {
+            "step": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+            "component": {"$ref": "#/$defs/id"},
+            "label": {"type": "string", "minLength": 1, "maxLength": 28},
+            "summary": {"type": "string", "maxLength": 60},
+            "kind": {"enum": ["tool", "gate", "human", "failure", "state", "data", "event"]},
+            "col": {"type": "integer", "minimum": 0, "maximum": 7},
+            "evidence": {"type": "array", "items": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}}
+          }
+        }
+      ]
+    },
+    "group": {
+      "type": "object", "required": ["id", "title", "members"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "title": {"type": "string"},
+        "members": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/member"}}
+      }
+    },
+    "transition": {
+      "type": "object", "required": ["from", "to", "label"], "additionalProperties": false,
+      "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"},
+        "label": {"type": "string", "maxLength": 60},
+        "kind": {"enum": ["normal", "failure", "approval"]},
+        "status": {"enum": ["CURRENT", "APPROVED", "PROPOSED"]},
+        "evidence": {"type": "array", "items": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}}
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "level", "title", "state", "type", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9]+(\\.[a-z0-9-]+)+$"},
+        "level": {"enum": ["L0", "L1", "L2", "L3", "CT", "CHANGE"]},
+        "title": {"type": "string"},
+        "summary": {"type": "string"},
+        "state": {"enum": ["CURRENT", "TARGET", "CHANGE"]},
+        "type": {"enum": ["graph", "flow", "change", "compare"]},
+        "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+        "edges": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "mode": {"enum": ["auto", "explicit"]},
+            "deps": {"type": "array", "items": {"type": "string", "pattern": "^D\\.[A-Z0-9-]+$"}},
+            "sequence": {"type": "array", "items": {"type": "string", "pattern": "^D\\.[A-Z0-9-]+$"}},
+            "exclude": {"type": "array", "items": {"type": "string", "pattern": "^D\\.[A-Z0-9-]+$"}}
+          }
+        },
+        "transitions": {"type": "array", "items": {"$ref": "#/$defs/transition"}},
+        "links": {"type": "object"},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "compare": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"target_view": {"type": "string"}, "current_view": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

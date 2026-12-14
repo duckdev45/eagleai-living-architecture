@@ -1,0 +1,1440 @@
+{
+  "$schema": "schemas/views.schema.json",
+  "views": [
+    {
+      "id": "L0.current",
+      "level": "L0",
+      "title": "L0 · Overall System Architecture（現況）",
+      "summary": "產品、Agent Runtime、Domain Intelligence、Mac mini R&D 與基礎設施的關係。只含有證據的現行元件與依賴。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "agent",
+          "title": "Agent Runtime / Harness",
+          "members": [
+            "sys.agent-harness",
+            "sys.air"
+          ]
+        },
+        {
+          "id": "domain",
+          "title": "Domain Intelligence",
+          "members": [
+            "sys.cdc"
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Mac mini R&D（Lab）",
+          "members": [
+            "sys.qa-mr",
+            "sys.fubao",
+            "sys.data-pipelines",
+            "sys.fr-phase0",
+            "sys.mini-host"
+          ]
+        },
+        {
+          "id": "products",
+          "title": "Products 產品",
+          "members": [
+            "sys.field-report-product",
+            "prod.pms",
+            "prod.eagle-vision",
+            "prod.eagleworks",
+            "prod.qms"
+          ]
+        },
+        {
+          "id": "infra",
+          "title": "Infrastructure",
+          "members": [
+            "infra.aws-platform",
+            "infra.gitlab",
+            "infra.netbird-vpn",
+            "infra.nas218",
+            "infra.awm-erp-uof"
+          ]
+        },
+        {
+          "id": "ext",
+          "title": "External 外部服務與使用者",
+          "members": [
+            "ext.employees",
+            "ext.slack",
+            "ext.anthropic",
+            "ext.openai",
+            "ext.gemini"
+          ]
+        }
+      ],
+      "links": {
+        "sys.agent-harness": "L1.agent-runtime",
+        "sys.air": "L1.agent-runtime",
+        "sys.cdc": "L1.cdc",
+        "sys.qa-mr": "L1.qa-mr",
+        "sys.fubao": "L1.fubao-rag",
+        "sys.fr-phase0": "L1.field-report",
+        "sys.field-report-product": "L1.field-report",
+        "sys.data-pipelines": "L1.mini",
+        "sys.mini-host": "L1.mini",
+        "prod.pms": "L1.products-infra"
+      },
+      "notes": [
+        "子系統節點是彙總：狀態由現行子元件推導（提案中的不計入），點擊可展開到 L1。",
+        "Mini 是內部 Lab；正式產品 runtime 未定（ADR-0002）。Lab 與產品之間目前沒有任何依賴（規則 B6）。"
+      ]
+    },
+    {
+      "id": "L0.target",
+      "level": "L0",
+      "title": "L0 · Overall System Architecture（目標）",
+      "summary": "現況加上已提出的目標元件（虛線）。目前沒有任何 APPROVED 的目標；全部是 PROPOSED。",
+      "state": "TARGET",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "agent",
+          "title": "Agent Runtime / Harness",
+          "members": [
+            "sys.agent-harness",
+            "sys.air",
+            "target.product-agent-runtime"
+          ]
+        },
+        {
+          "id": "domain",
+          "title": "Domain Intelligence",
+          "members": [
+            "sys.cdc"
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Mac mini R&D（Lab）",
+          "members": [
+            "sys.qa-mr",
+            "sys.fubao",
+            "sys.data-pipelines",
+            "sys.fr-phase0",
+            "sys.mini-host"
+          ]
+        },
+        {
+          "id": "products",
+          "title": "Products 產品（現況）",
+          "members": [
+            "sys.field-report-product",
+            "prod.pms",
+            "prod.eagle-vision",
+            "prod.eagleworks",
+            "prod.qms"
+          ]
+        },
+        {
+          "id": "products-t",
+          "title": "Products 目標（提案）",
+          "members": [
+            "target.fr-revision-guard",
+            "target.fr-procore-adapter",
+            "target.fr-canonical-renderer"
+          ]
+        },
+        {
+          "id": "infra",
+          "title": "Infrastructure",
+          "members": [
+            "infra.aws-platform",
+            "infra.gitlab",
+            "infra.netbird-vpn",
+            "infra.nas218",
+            "infra.awm-erp-uof"
+          ]
+        },
+        {
+          "id": "ext",
+          "title": "External 外部服務與使用者",
+          "members": [
+            "ext.employees",
+            "ext.slack",
+            "ext.anthropic",
+            "ext.openai",
+            "ext.gemini"
+          ]
+        },
+        {
+          "id": "ext-t",
+          "title": "External 目標",
+          "members": [
+            "ext.procore"
+          ]
+        }
+      ],
+      "links": {
+        "sys.agent-harness": "L1.agent-runtime",
+        "sys.air": "L1.agent-runtime",
+        "sys.cdc": "L1.cdc",
+        "sys.qa-mr": "L1.qa-mr",
+        "sys.fubao": "L1.fubao-rag",
+        "sys.fr-phase0": "L1.field-report",
+        "sys.field-report-product": "L1.field-report",
+        "sys.data-pipelines": "L1.mini",
+        "sys.mini-host": "L1.mini",
+        "prod.pms": "L1.products-infra"
+      },
+      "notes": [
+        "虛線＝尚未實作；紫＝提案（ADR-0004 待決）。目標元件的位置（PMS／App／Web／獨立 runner）未選型，圖中的邊只是方案 A 的形狀。"
+      ]
+    },
+    {
+      "id": "CT.current-vs-target",
+      "level": "CT",
+      "title": "Current vs Target",
+      "summary": "只存在於目標的元件與依賴；現況圖不含任何未實作項目。",
+      "state": "TARGET",
+      "type": "compare",
+      "compare": {
+        "current_view": "L0.current",
+        "target_view": "L0.target"
+      }
+    },
+    {
+      "id": "CHG.latest",
+      "level": "CHANGE",
+      "title": "Change View · 本次修改前後差異",
+      "summary": "",
+      "state": "CHANGE",
+      "type": "change"
+    },
+    {
+      "id": "L1.mini",
+      "level": "L1",
+      "title": "L1 · Mac mini（四層＋外部連線）",
+      "summary": "L3 宿主、L2 執行器、L1 工作域、可攜資產，以及 Mini 對外的連線。越下面越不能綁 Hermes 或這台機器。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "l3",
+          "title": "L3 宿主（什麼時候跑、從哪進來、往哪送）",
+          "members": [
+            "mini.hermes-gateway",
+            "mini.hermes-scheduler",
+            "mini.hermes-webhooks",
+            "mini.hermes-skills",
+            "mini.credentials"
+          ]
+        },
+        {
+          "id": "l2",
+          "title": "L2 模型執行器與本機模型",
+          "members": [
+            "agent.claude-code",
+            "agent.codex-cli",
+            "mini.ollama",
+            "mini.chandra-ocr",
+            "agent.herdr"
+          ]
+        },
+        {
+          "id": "l1",
+          "title": "L1 邏輯（工作域）",
+          "members": [
+            "sys.qa-mr",
+            "sys.fubao",
+            "sys.data-pipelines",
+            "mini.ops-reports",
+            "mini.host-monitor"
+          ]
+        },
+        {
+          "id": "l0",
+          "title": "L0 可攜資產與版本（不綁 Hermes）",
+          "members": [
+            "sys.cdc",
+            "sys.air",
+            "sys.fr-phase0",
+            "mini.host-config-repo",
+            "mini.living-architecture"
+          ]
+        },
+        {
+          "id": "net",
+          "title": "外部連線",
+          "members": [
+            "infra.gitlab",
+            "ext.slack",
+            "infra.tailscale",
+            "infra.nas218",
+            "infra.awm-erp-uof"
+          ]
+        },
+        {
+          "id": "net2",
+          "title": "網路與模型供應商",
+          "members": [
+            "infra.netbird-vpn",
+            "mini.nas-mount",
+            "infra.aws-platform",
+            "ext.anthropic",
+            "ext.openai"
+          ]
+        }
+      ],
+      "links": {
+        "sys.qa-mr": "L1.qa-mr",
+        "sys.fubao": "L1.fubao-rag",
+        "sys.cdc": "L1.cdc",
+        "sys.air": "L1.agent-runtime",
+        "sys.fr-phase0": "L1.field-report"
+      },
+      "notes": [
+        "邊界規則 B1–B6 與目前不符合之處見 ~/ARCHITECTURE.md §4–5，缺口登記在 Known Gaps。",
+        "掛載點、排程與 webhook 的定義不在 git（GAP-011）。"
+      ]
+    },
+    {
+      "id": "L1.agent-runtime",
+      "level": "L1",
+      "title": "L1 · Agent Harness／Runtime",
+      "summary": "誰呼叫 agent、Hermes 宿主、Claude Code／Codex 執行器、獨立的 AIR runner 與模型供應商。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "callers",
+          "title": "呼叫者（L1 工作域）",
+          "members": [
+            "qa.mr-agent",
+            "qa.fix-agent",
+            "qa.proposal-agent",
+            "qa.judge",
+            "qa.reqa-agent"
+          ]
+        },
+        {
+          "id": "host",
+          "title": "L3 宿主：Hermes",
+          "members": [
+            "agent.hermes",
+            "mini.hermes-gateway",
+            "mini.hermes-scheduler",
+            "mini.hermes-webhooks",
+            "mini.hermes-skills"
+          ]
+        },
+        {
+          "id": "cli",
+          "title": "L2 模型執行器",
+          "members": [
+            "agent.claude-code",
+            "agent.codex-cli",
+            "agent.herdr"
+          ]
+        },
+        {
+          "id": "air",
+          "title": "AIR（凍結 Python reference）",
+          "members": [
+            "air.runner",
+            "air.exec-env",
+            "air.model-adapter",
+            "air.runtime-input",
+            "air.portable-package"
+          ]
+        },
+        {
+          "id": "air2",
+          "title": "AIR 周邊與領域核心",
+          "members": [
+            "air.acceptance-harness",
+            "cdc.runner",
+            "cdc.runtime-input-interface"
+          ]
+        },
+        {
+          "id": "prov",
+          "title": "模型供應商與通道",
+          "members": [
+            "ext.anthropic",
+            "ext.openai",
+            "ext.slack"
+          ]
+        }
+      ],
+      "notes": [
+        "Hermes 呼叫點：hermes chat 全機只有 3 個（auto_reqa 2、auto_journey 1），不新增（B3）。",
+        "AIR 與 Hermes 沒有依賴；AIR 只把 Claude Code CLI 當模型 adapter。"
+      ]
+    },
+    {
+      "id": "L1.qa-mr",
+      "level": "L1",
+      "title": "L1 · QA／MR Pipeline",
+      "summary": "GitLab 事件→過濾→部署後處理→複驗→判官→套用規則→工單；加上 MR 審查、提案、健檢與驗證資產。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "in",
+          "title": "入口",
+          "members": [
+            "infra.gitlab",
+            "mini.hermes-webhooks",
+            "mini.hermes-scheduler",
+            "ext.slack"
+          ]
+        },
+        {
+          "id": "chain",
+          "title": "複驗鏈",
+          "members": [
+            "qa.pipeline-filter",
+            "qa.after-deploy",
+            "qa.reqa-agent",
+            "qa.judge",
+            "qa.apply-rules"
+          ]
+        },
+        {
+          "id": "mr",
+          "title": "MR／提案／維運",
+          "members": [
+            "qa.mr-agent",
+            "qa.fix-agent",
+            "qa.proposal-agent",
+            "qa.morning-batch",
+            "qa.health-check"
+          ]
+        },
+        {
+          "id": "assets",
+          "title": "資產與驗證",
+          "members": [
+            "qa.ticket-db",
+            "qa.rulebook",
+            "qa.evals-harness",
+            "mini.credentials",
+            "prod.pms"
+          ]
+        },
+        {
+          "id": "model",
+          "title": "模型執行器",
+          "members": [
+            "agent.claude-code",
+            "agent.codex-cli",
+            "agent.hermes"
+          ]
+        }
+      ],
+      "notes": [
+        "能不能結案、要不要重開由綠／黃色的程式決定，不是模型（L3 流程圖有逐步）。",
+        "三條保險：MR 輪詢（2 分鐘）、早上批次（06:05）、健檢（09:00）。"
+      ]
+    },
+    {
+      "id": "L1.fubao-rag",
+      "level": "L1",
+      "title": "L1 · 福寶 RAG（Fu-bot）",
+      "summary": "內網入口→Open WebUI→分流＋權限過濾檢索→本機模型或 Claude；每晚由 PMS／ERP／NAS 重建知識庫。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "entry",
+          "title": "使用者與入口",
+          "members": [
+            "ext.employees",
+            "fubao.lan-proxy",
+            "fubao.open-webui",
+            "fubao.rerank"
+          ]
+        },
+        {
+          "id": "answer",
+          "title": "檢索與回答",
+          "members": [
+            "fubao.router",
+            "fubao.knowledge-bases",
+            "mini.ollama",
+            "ext.anthropic"
+          ]
+        },
+        {
+          "id": "night",
+          "title": "每晚建置",
+          "members": [
+            "mini.hermes-scheduler",
+            "fubao.kb-sync",
+            "fubao.regression",
+            "data.pms-ro-tools",
+            "data.nas-pilot"
+          ]
+        },
+        {
+          "id": "src",
+          "title": "資料來源（唯讀）",
+          "members": [
+            "infra.netbird-vpn",
+            "prod.pms-db",
+            "infra.nas218",
+            "infra.awm-erp-uof",
+            "cdc.fubao-consumer"
+          ]
+        }
+      ],
+      "notes": [
+        "合約知識庫含金額：只限主管／財管／工管群組，永不送 Claude。",
+        "福寶與 ~/fubao 不在 git（已接受的例外）。"
+      ]
+    },
+    {
+      "id": "L1.cdc",
+      "level": "L1",
+      "title": "L1 · Construction Domain Core",
+      "summary": "可攜領域核心的內部結構與消費者；全部 CANDIDATE，沒有任何核准的真實規則。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "core",
+          "title": "CDC 內部",
+          "members": [
+            "cdc.runner",
+            "cdc.rule-assets",
+            "cdc.skills",
+            "cdc.evals",
+            "cdc.js-probe"
+          ]
+        },
+        {
+          "id": "cons",
+          "title": "消費者與擴充",
+          "members": [
+            "cdc.fubao-consumer",
+            "cdc.runtime-input-interface",
+            "air.portable-package",
+            "air.runner",
+            "fubao.knowledge-bases"
+          ]
+        }
+      ],
+      "notes": [
+        "含合約條文與廠商名：整體不可跨公司共享、不可上傳或送外部模型（本圖只畫結構）。"
+      ]
+    },
+    {
+      "id": "L1.field-report",
+      "level": "L1",
+      "title": "L1 · Field Report（產品＋Phase 0 Lab）",
+      "summary": "產品端 App／Web／PMS 的現況，以及 Mac mini 上 Phase 0 的 Discovery、Lab 與驗收資產。Lab 與產品之間沒有依賴。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "client",
+          "title": "產品端",
+          "members": [
+            "prod.field-app",
+            "prod.field-web",
+            "prod.fr-prototype",
+            "prod.fr-renderers"
+          ]
+        },
+        {
+          "id": "pms",
+          "title": "PMS 後端",
+          "members": [
+            "prod.pms-fr-api",
+            "prod.pms-db",
+            "prod.pms-email",
+            "prod.eagle-vision"
+          ]
+        },
+        {
+          "id": "out",
+          "title": "對外送出",
+          "members": [
+            "ext.gemini",
+            "ext.open-meteo",
+            "infra.aws-platform"
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Mac mini · Phase 0（唯讀調查與隔離驗證）",
+          "members": [
+            "fr.discovery",
+            "fr.lab-core",
+            "fr.lab-pdf-verify",
+            "fr.lab-fake-target",
+            "fr.portable-assets"
+          ]
+        },
+        {
+          "id": "lab2",
+          "title": "Lab 周邊",
+          "members": [
+            "fr.verification-cases",
+            "data.pms-ro-tools",
+            "cdc.rule-assets",
+            "infra.netbird-vpn"
+          ]
+        }
+      ],
+      "notes": [
+        "PMS 沒有「編輯報告」API；改報告＝帶 parentId 整份重發。",
+        "Lab 只讀產品 repo 的快照與 PRD 的 SQL 聚合；沒有修改任何產品、沒有呼叫寫入 API。"
+      ]
+    },
+    {
+      "id": "L1.products-infra",
+      "level": "L1",
+      "title": "L1 · 產品與基礎設施",
+      "summary": "已有證據支持的產品、AWS／GitLab／網路與外部送出。EagleWorks 與 QMS 只有片段證據，全部 UNKNOWN。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "prod",
+          "title": "Products",
+          "members": [
+            "prod.pms",
+            "prod.field-app",
+            "prod.field-web",
+            "prod.eagle-vision",
+            "prod.eagleworks"
+          ]
+        },
+        {
+          "id": "infra",
+          "title": "Infrastructure",
+          "members": [
+            "prod.qms",
+            "infra.aws-platform",
+            "infra.gitlab",
+            "infra.netbird-vpn",
+            "infra.tailscale"
+          ]
+        },
+        {
+          "id": "ext",
+          "title": "公司系統與第三方",
+          "members": [
+            "infra.nas218",
+            "infra.awm-erp-uof",
+            "ext.gemini",
+            "ext.open-meteo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L2.fr-edit-journey",
+      "level": "L2",
+      "title": "L2 · Field Report Edit Journey（現況）",
+      "summary": "現行「編輯」＝以修訂版整份重發；下方是 Mini Lab 目前對照重現的元件（尚未決定編輯語意）。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "client",
+          "title": "使用者端",
+          "members": [
+            "prod.field-app",
+            "prod.field-web",
+            "prod.fr-renderers"
+          ]
+        },
+        {
+          "id": "srv",
+          "title": "PMS 後端",
+          "members": [
+            "prod.pms-fr-api",
+            "prod.pms-email",
+            "prod.pms-db"
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Mac mini Lab 對照（隔離，不連產品）",
+          "members": [
+            "fr.lab-core",
+            "fr.portable-assets",
+            "fr.lab-pdf-verify",
+            "fr.lab-fake-target"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.FR-04",
+          "D.FR-05",
+          "D.FR-01",
+          "D.FR-02",
+          "D.FR-03",
+          "D.FR-06",
+          "D.FR-14",
+          "D.FR-17",
+          "D.FR-15",
+          "D.FR-16"
+        ]
+      },
+      "notes": [
+        "發行沒有 idempotency key、沒有版次 unique 索引、沒有 base revision 檢查（GAP-005）。",
+        "PDF 在裝置（App）或瀏覽器（Web）產生，server 不產 PDF。",
+        "Lab 的 PDF 檢查 27/27 只涵蓋合成 fixture。"
+      ]
+    },
+    {
+      "id": "L2.fr-push-procore",
+      "level": "L2",
+      "title": "L2 · Push to Procore（目標；方案未選型）",
+      "summary": "下半是提案：Procore 沒有任何整合。只有「PDF 準備」與 Lab 的模擬目標存在。",
+      "state": "TARGET",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "now",
+          "title": "現況（有證據）",
+          "members": [
+            "prod.field-web",
+            "prod.pms-fr-api",
+            "prod.pms-db",
+            "fr.lab-fake-target"
+          ]
+        },
+        {
+          "id": "tgt",
+          "title": "目標（提案）",
+          "members": [
+            "target.fr-procore-adapter",
+            "target.fr-revision-guard",
+            "target.fr-canonical-renderer",
+            "fr.portable-assets"
+          ]
+        },
+        {
+          "id": "ext",
+          "title": "外部",
+          "members": [
+            "ext.procore"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.FR-02",
+          "D.FR-03",
+          "D.T-01",
+          "D.T-04",
+          "D.T-03",
+          "D.T-02",
+          "D.T-09",
+          "D.T-06"
+        ]
+      },
+      "notes": [
+        "ADR-0004 PROPOSED：方案 A／B／C 未選；圖中的邊是方案 A 的形狀，不代表決定。",
+        "Push 單位、Procore 帳號與 sandbox、代發身分都未決（P0）。"
+      ]
+    },
+    {
+      "id": "L2.qa-ticket-lifecycle",
+      "level": "L2",
+      "title": "L2 · QA Ticket Lifecycle",
+      "summary": "從部署事件到工單狀態：誰觸發、誰判斷、誰寫入。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "in",
+          "title": "事件入口",
+          "members": [
+            "infra.gitlab",
+            "mini.hermes-webhooks",
+            "qa.pipeline-filter",
+            "qa.after-deploy"
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "複驗與判斷",
+          "members": [
+            "qa.reqa-agent",
+            "qa.judge",
+            "qa.apply-rules",
+            "qa.ticket-db",
+            "ext.slack"
+          ]
+        },
+        {
+          "id": "sup",
+          "title": "補強與依據",
+          "members": [
+            "qa.morning-batch",
+            "qa.rulebook",
+            "prod.pms"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.HOST-02",
+          "D.QA-01",
+          "D.QA-02",
+          "D.QA-03",
+          "D.QA-04",
+          "D.QA-05",
+          "D.QA-06",
+          "D.QA-07",
+          "D.QA-09",
+          "D.QA-08",
+          "D.QA-10",
+          "D.QA-12"
+        ]
+      },
+      "notes": [
+        "入口尚未端到端驗證（GAP-001）。細節判斷見 L3 · 複驗決策。"
+      ]
+    },
+    {
+      "id": "L2.rag-retrieval",
+      "level": "L2",
+      "title": "L2 · RAG Retrieval Flow（福寶）",
+      "summary": "一次提問：權限過濾檢索、合併取前 5 段、依規則選本機或 Claude。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "entry",
+          "title": "入口",
+          "members": [
+            "ext.employees",
+            "fubao.lan-proxy",
+            "fubao.open-webui",
+            "fubao.rerank"
+          ]
+        },
+        {
+          "id": "core",
+          "title": "檢索與模型",
+          "members": [
+            "fubao.router",
+            "fubao.knowledge-bases",
+            "mini.ollama",
+            "ext.anthropic"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.FB-01",
+          "D.FB-02",
+          "D.FB-03",
+          "D.FB-04",
+          "D.FB-07",
+          "D.FB-05",
+          "D.FB-06",
+          "D.FB-08"
+        ]
+      },
+      "notes": [
+        "送 Claude 的條件：前 5 段全來自共用規範，且對話沒有案名、人名、金額。",
+        "rerank 的呼叫路徑未讀程式（D.FB-07 僅有報告證據）。"
+      ]
+    },
+    {
+      "id": "L2.contract-review",
+      "level": "L2",
+      "title": "L2 · Contract Review（Lab，決定性＋fake／最小模型）",
+      "summary": "AIR 載入 package、經模型 adapter 抽取參數、CDC 做決定性審查；UNKNOWN／CONFLICT 一律交人。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "air",
+          "title": "AIR",
+          "members": [
+            "air.runner",
+            "air.exec-env",
+            "air.portable-package",
+            "air.runtime-input"
+          ]
+        },
+        {
+          "id": "model",
+          "title": "模型（只驗證參數抽取）",
+          "members": [
+            "air.model-adapter",
+            "agent.claude-code",
+            "ext.anthropic"
+          ]
+        },
+        {
+          "id": "cdc",
+          "title": "CDC",
+          "members": [
+            "cdc.runner",
+            "cdc.rule-assets",
+            "cdc.runtime-input-interface"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.AIR-01",
+          "D.AIR-04",
+          "D.AIR-02",
+          "D.AG-09",
+          "D.AG-06",
+          "D.AIR-07",
+          "D.AIR-08",
+          "D.AIR-03",
+          "D.CDC-01"
+        ]
+      },
+      "notes": [
+        "合約條文抽取品質沒有驗證；R01 用虛構合約＋fake_extract.py。",
+        "核准紀錄（approvals ledger）為空；formal_acceptance 永遠 false。"
+      ]
+    },
+    {
+      "id": "L2.runtime-input",
+      "level": "L2",
+      "title": "L2 · Runtime Input Integration",
+      "summary": "外部抽取結果如何經 AIR 驗證、綁定 bundle、交給 CDC，且不改 domain assets。",
+      "state": "CURRENT",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "air",
+          "title": "AIR",
+          "members": [
+            "air.runner",
+            "air.runtime-input",
+            "air.acceptance-harness"
+          ]
+        },
+        {
+          "id": "cdc",
+          "title": "CDC（worktree 分支，未併入）",
+          "members": [
+            "cdc.runtime-input-interface",
+            "cdc.runner",
+            "cdc.rule-assets",
+            "air.portable-package"
+          ]
+        }
+      ],
+      "edges": {
+        "mode": "explicit",
+        "sequence": [
+          "D.AIR-07",
+          "D.AIR-08",
+          "D.AIR-03",
+          "D.CDC-01",
+          "D.AIR-06",
+          "D.AIR-05"
+        ]
+      },
+      "notes": [
+        "R01–R15 15/15；CDC regression 47/47（依報告，本輪未重跑）。"
+      ]
+    },
+    {
+      "id": "L3.reqa-decision",
+      "level": "L3",
+      "title": "L3 · 複驗決策流程（QA）",
+      "summary": "由部署事件到工單結案／重開／保留的逐步判斷；黃綠＝程式，人工與失敗路徑獨立標示。",
+      "state": "CURRENT",
+      "type": "flow",
+      "groups": [
+        {
+          "id": "r1",
+          "title": "入口與閘門",
+          "members": [
+            {
+              "step": "event",
+              "component": "infra.gitlab",
+              "label": "部署事件",
+              "kind": "event",
+              "summary": "pipeline 完成"
+            },
+            {
+              "step": "filter",
+              "component": "qa.pipeline-filter",
+              "label": "過濾",
+              "kind": "gate",
+              "summary": "只放行該處理的事件"
+            },
+            {
+              "step": "deployed",
+              "component": "qa.after-deploy",
+              "label": "確認新版上站",
+              "kind": "gate",
+              "summary": "沒確認不掃描不複驗"
+            },
+            {
+              "step": "queue",
+              "component": "qa.morning-batch",
+              "label": "排進補掃名單",
+              "kind": "failure",
+              "summary": "隔天 06:05 批次處理"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "複驗與判斷",
+          "members": [
+            {
+              "step": "reqa",
+              "component": "qa.reqa-agent",
+              "label": "瀏覽器複驗",
+              "kind": "tool",
+              "summary": "照複驗方法操作、留證據"
+            },
+            {
+              "step": "judge",
+              "component": "qa.judge",
+              "label": "判官",
+              "kind": "tool",
+              "summary": "同意／不同意／缺證據"
+            },
+            {
+              "step": "blind",
+              "component": "qa.judge",
+              "label": "P0／P1 盲判",
+              "kind": "gate",
+              "summary": "看不到 QA 結論，自己判一次"
+            },
+            {
+              "step": "apply",
+              "component": "qa.apply-rules",
+              "label": "套用規則",
+              "kind": "gate",
+              "summary": "程式依規則表決定，不是模型"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "title": "結果",
+          "members": [
+            {
+              "step": "close",
+              "component": "qa.ticket-db",
+              "label": "結案",
+              "kind": "state",
+              "summary": "P0／P1 需盲判 PASS"
+            },
+            {
+              "step": "reopen",
+              "component": "qa.ticket-db",
+              "label": "重開並通知",
+              "kind": "state",
+              "summary": "判官確認未修好"
+            },
+            {
+              "step": "hold",
+              "component": "qa.morning-batch",
+              "label": "保留原狀、隔天重驗",
+              "kind": "failure",
+              "summary": "判官或盲判沒跑成"
+            },
+            {
+              "step": "human",
+              "component": "qa.apply-rules",
+              "label": "交給人",
+              "kind": "human",
+              "summary": "補證據後仍不確定"
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "event",
+          "to": "filter",
+          "label": "webhook"
+        },
+        {
+          "from": "filter",
+          "to": "deployed",
+          "label": "放行"
+        },
+        {
+          "from": "deployed",
+          "to": "reqa",
+          "label": "已上站"
+        },
+        {
+          "from": "deployed",
+          "to": "queue",
+          "label": "未確認上站",
+          "kind": "failure"
+        },
+        {
+          "from": "reqa",
+          "to": "judge",
+          "label": "證據"
+        },
+        {
+          "from": "judge",
+          "to": "blind",
+          "label": "P0／P1"
+        },
+        {
+          "from": "judge",
+          "to": "apply",
+          "label": "其餘"
+        },
+        {
+          "from": "blind",
+          "to": "apply",
+          "label": "盲判結論"
+        },
+        {
+          "from": "apply",
+          "to": "close",
+          "label": "通過"
+        },
+        {
+          "from": "apply",
+          "to": "reopen",
+          "label": "未修好"
+        },
+        {
+          "from": "apply",
+          "to": "hold",
+          "label": "沒跑成",
+          "kind": "failure"
+        },
+        {
+          "from": "apply",
+          "to": "human",
+          "label": "不確定",
+          "kind": "approval"
+        }
+      ],
+      "notes": [
+        "規則依據：eagle-qa 流程.md §7（Duck 12/12 決定、12/13 Codex 複驗補洞）。",
+        "新規則還沒有真的複驗走過（auto-reqa.jsonl 最後一筆 12/11）。"
+      ]
+    },
+    {
+      "id": "L3.air-run-lifecycle",
+      "level": "L3",
+      "title": "L3 · AIR 執行生命週期",
+      "summary": "一個 task 從 request 到 receipt；失敗、人工與續跑路徑。",
+      "state": "CURRENT",
+      "type": "flow",
+      "groups": [
+        {
+          "id": "r1",
+          "title": "進入",
+          "members": [
+            {
+              "step": "request",
+              "component": "air.runner",
+              "label": "Task request",
+              "kind": "state",
+              "summary": "intent、capability、scope"
+            },
+            {
+              "step": "valid",
+              "component": "air.runner",
+              "label": "驗證 request",
+              "kind": "gate",
+              "summary": "schema、未知 capability"
+            },
+            {
+              "step": "auth",
+              "component": "air.exec-env",
+              "label": "env 授權",
+              "kind": "gate",
+              "summary": "工具、路徑、budget；request 不能放寬"
+            },
+            {
+              "step": "route",
+              "component": "air.runner",
+              "label": "路由與 skill 選擇",
+              "kind": "tool",
+              "summary": "frontmatter＝package 宣告"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "執行",
+          "members": [
+            {
+              "step": "step",
+              "component": "air.runner",
+              "label": "執行步驟",
+              "kind": "tool",
+              "summary": "sandbox 內工具與模型"
+            },
+            {
+              "step": "verify",
+              "component": "air.runner",
+              "label": "gate 與 verify",
+              "kind": "gate",
+              "summary": "輸出需在原文內"
+            },
+            {
+              "step": "ckpt",
+              "component": "air.runner",
+              "label": "Checkpoint",
+              "kind": "state",
+              "summary": "記 input 與來源 digest"
+            },
+            {
+              "step": "receipt",
+              "component": "air.runner",
+              "label": "Receipt",
+              "kind": "state",
+              "summary": "sha、trace、usage"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "title": "結果",
+          "members": [
+            {
+              "step": "ok",
+              "component": "air.runner",
+              "label": "COMPLETED（0）",
+              "kind": "state"
+            },
+            {
+              "step": "needs",
+              "component": "air.runner",
+              "label": "NEEDS_HUMAN（10）",
+              "kind": "human",
+              "summary": "UNKNOWN／CONFLICT 不會變成 COMPLETED"
+            },
+            {
+              "step": "failed",
+              "component": "air.runner",
+              "label": "FAILED／REJECTED",
+              "kind": "failure",
+              "summary": "20／30；拒絕時 0 次工具呼叫"
+            },
+            {
+              "step": "resume",
+              "component": "air.runner",
+              "label": "中斷（137）→ resume",
+              "kind": "failure",
+              "summary": "digest 漂移 → RESUME_DRIFT"
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "request",
+          "to": "valid",
+          "label": ""
+        },
+        {
+          "from": "valid",
+          "to": "auth",
+          "label": "合法"
+        },
+        {
+          "from": "valid",
+          "to": "failed",
+          "label": "無效",
+          "kind": "failure"
+        },
+        {
+          "from": "auth",
+          "to": "route",
+          "label": "允許"
+        },
+        {
+          "from": "auth",
+          "to": "failed",
+          "label": "拒絕",
+          "kind": "failure"
+        },
+        {
+          "from": "route",
+          "to": "step",
+          "label": "步驟"
+        },
+        {
+          "from": "step",
+          "to": "verify",
+          "label": "輸出"
+        },
+        {
+          "from": "step",
+          "to": "ckpt",
+          "label": "每步"
+        },
+        {
+          "from": "verify",
+          "to": "receipt",
+          "label": "通過"
+        },
+        {
+          "from": "verify",
+          "to": "failed",
+          "label": "工具／輸出錯誤",
+          "kind": "failure"
+        },
+        {
+          "from": "receipt",
+          "to": "ok",
+          "label": "VERIFIED"
+        },
+        {
+          "from": "receipt",
+          "to": "needs",
+          "label": "UNKNOWN／CONFLICT",
+          "kind": "approval"
+        },
+        {
+          "from": "ckpt",
+          "to": "resume",
+          "label": "中斷",
+          "kind": "failure"
+        }
+      ],
+      "notes": [
+        "依據：agent-runner-lab README／REPORT；harness 42/42（依報告）。"
+      ]
+    },
+    {
+      "id": "L3.fr-revision-publish",
+      "level": "L3",
+      "title": "L3 · 報告修訂發行與失敗處理（PMS 現況）",
+      "summary": "從程式分析得到的行為：權限、鎖、寫入，以及並發、Task、寄信的缺口。",
+      "state": "CURRENT",
+      "type": "flow",
+      "groups": [
+        {
+          "id": "r1",
+          "title": "發行修訂版",
+          "members": [
+            {
+              "step": "edit",
+              "component": "prod.field-app",
+              "label": "作者修訂",
+              "kind": "tool",
+              "summary": "App 只讓原作者在原手機"
+            },
+            {
+              "step": "auth",
+              "component": "prod.pms-fr-api",
+              "label": "權限檢查",
+              "kind": "gate",
+              "summary": "作者或建案 OWNER（錯誤碼 60180）"
+            },
+            {
+              "step": "lock",
+              "component": "prod.pms-fr-api",
+              "label": "交易內鎖建案列",
+              "kind": "gate"
+            },
+            {
+              "step": "write",
+              "component": "prod.pms-db",
+              "label": "寫入新修訂版",
+              "kind": "state",
+              "summary": "觀察項換新 id"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "缺口與副作用",
+          "members": [
+            {
+              "step": "denied",
+              "component": "prod.pms-fr-api",
+              "label": "被拒",
+              "kind": "failure",
+              "summary": "非作者／OWNER"
+            },
+            {
+              "step": "race",
+              "component": "prod.pms-fr-api",
+              "label": "同時修訂",
+              "kind": "failure",
+              "summary": "後送整份蓋掉先送；無 idempotency"
+            },
+            {
+              "step": "task",
+              "component": "prod.pms-fr-api",
+              "label": "舊 Task 不跟到新版",
+              "kind": "failure",
+              "summary": "只從程式推論"
+            },
+            {
+              "step": "mail",
+              "component": "prod.pms-email",
+              "label": "寄信（使用者觸發）",
+              "kind": "tool",
+              "summary": "不自動寄；PDF 未綁版次"
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "edit",
+          "to": "auth",
+          "label": "report/add＋parentId"
+        },
+        {
+          "from": "auth",
+          "to": "lock",
+          "label": "通過"
+        },
+        {
+          "from": "auth",
+          "to": "denied",
+          "label": "拒絕",
+          "kind": "failure"
+        },
+        {
+          "from": "lock",
+          "to": "write",
+          "label": "取得鎖"
+        },
+        {
+          "from": "lock",
+          "to": "race",
+          "label": "兩人同時",
+          "kind": "failure"
+        },
+        {
+          "from": "write",
+          "to": "task",
+          "label": "修訂後",
+          "kind": "failure"
+        },
+        {
+          "from": "write",
+          "to": "mail",
+          "label": "使用者寄出"
+        }
+      ],
+      "notes": [
+        "依據：Discovery SIDE-EFFECTS §2–§3、ARCHITECTURE-OPTIONS F1–F3；沒有觀察線上行為。"
+      ]
+    }
+  ]
+}

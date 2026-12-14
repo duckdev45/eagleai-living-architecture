@@ -1,0 +1,163 @@
+# EagleAI／Mac mini Living Architecture
+
+架構的正本。**不是一次性的圖**：資料在 JSON，圖由程式生成，每次有架構影響的工作結束時同步。
+目前版本、更新日、證據截止日、各圖對應的 repo commit 都印在每張圖上。
+
+- 看圖：用瀏覽器開 `output/index.html`（單一檔案，電腦與手機都能讀；不需要伺服器）。單張 SVG 在 `output/svg/`。
+- 重跑：`python3 scripts/arch.py check`（驗證＋生成＋可重現檢查＋自我測試）。
+- 只需要 Python ≥ 3.9 標準函式庫。**不依賴 Hermes、Claude Code、Codex**，任何人／任何 agent 都用同一套指令。
+
+## 1. 目錄
+
+| 路徑 | 內容 |
+|---|---|
+| `architecture.json` | 元件、依賴、證據、缺口、信任邊界的**唯一正本** |
+| `views.json` | 各視圖的版面（哪些元件放哪一列）；**不含任何狀態**，狀態一律來自 architecture.json |
+| `schemas/` | 兩份 JSON Schema（驗證用） |
+| `decisions/` | ADR（`ADR-NNNN-*.md`） |
+| `history/` | `CHANGELOG.md`、`snapshots/`（每個版本的完整資料）、`deltas/`（每個版本的 Delta） |
+| `scripts/` | `arch.py`（CLI）與 `archlib/`（驗證、渲染、Delta、自我測試） |
+| `output/` | 生成的 `index.html`、`svg/*.svg`、`manifest.json`（**請勿手改**） |
+| `AGENTS.md` | 維護這份資料時 agent 必須遵守的規則 |
+| `bundle-allowlist.txt` | 對外交付包的 allowlist |
+
+## 2. 資料模型
+
+### 元件（`components[]`）
+
+必填：`id`（穩定、不改名）、`name`、`summary`、`description`、`layer`、`kind`、`responsibility`、`repository`、`source_path`、`commit`、`execution_environment`、四種狀態、`last_verified`＋`last_verified_basis`（DIRECT 本人查過／REPORT 引用報告／NONE）、`evidence[]`、`known_limitations[]`、`owner`。
+選填：`parent`（子系統包含關係）、`branch`、`approved_by`（ADR）、`status_basis`、`execution_note`、`tags`。
+元件的依賴**不存在元件裡**，由 `dependencies[]` 反向推出（避免兩份資料）。
+
+### 四種狀態（分開記錄，不互相推導）
+
+| 欄位 | 值 | 意義 |
+|---|---|---|
+| `implementation_status` | NOT_STARTED／PARTIAL／IMPLEMENTED／UNKNOWN／NOT_APPLICABLE | 程式是否存在、完整到哪 |
+| `verification_status` | UNVERIFIED／PARTIAL／VERIFIED／FAILED／UNKNOWN／NOT_APPLICABLE | 有沒有測試或實測**證據**，涵蓋範圍寫在 `status_basis` |
+| `deployment_status` | NOT_DEPLOYED／LAB_ONLY／DEPLOYED／UNKNOWN／NOT_APPLICABLE | 是否在預定環境實際運作 |
+| `lifecycle_status` | PROPOSED／APPROVED／EXPERIMENTAL／CANDIDATE／ACTIVE／FROZEN／DEPRECATED／REMOVED／UNKNOWN | 在架構中的位置 |
+
+子系統（`kind: subsystem`）可在前三欄寫 `ROLLUP`，由**現行**子元件推導（提案中的不計入）。
+
+硬規則（`arch.py validate` 會擋）：
+- 程式存在 ≠ VERIFIED：`VERIFIED`／`PARTIAL` 必須有 `TEST_RESULT` 證據與 `last_verified`。
+- POC 通過 ≠ DEPLOYED：`DEPLOYED` 必須有 `DEPLOYMENT` 證據。
+- `PROPOSED` 必須 NOT_STARTED／NOT_DEPLOYED；`APPROVED` 必須指向 `Status: APPROVED` 的 ADR（`approved_by`）。
+- 任何 `UNKNOWN` 都要在 `known_limitations` 說明未知什麼。缺證據就寫 UNKNOWN，**不推測為現況**。
+- 現行視圖（`state: CURRENT`）不得出現 PROPOSED／APPROVED 元件或非 CURRENT 依賴。
+
+### 依賴（`dependencies[]`）
+
+`source`、`target`、`type`、`flow_kind`（DATA／COMMAND／EVENT／FILE／CONTROL）、`flow`（流向內容）、`direction`（箭頭方向＝資料或指令流向）、`access`（READ／WRITE／READ_WRITE／EXECUTE／NONE）、`trust_boundary`、`evidence[]`、`status`（CURRENT／APPROVED／PROPOSED）。
+**未實作的依賴（APPROVED／PROPOSED）一律畫虛線**，與運作中的實線分開。CURRENT 依賴必須有證據；APPROVED 依賴必須指向 APPROVED 的 ADR。
+
+### 證據（`evidence[]`）
+
+`REPO_COMMIT`、`FILE`、`TEST_RESULT`、`DEPLOYMENT`、`ADR`、`DISCOVERY_REPORT`、`REPORT_DOC`、`HUMAN_DECISION`。只記出處、日期、`basis`（DIRECT／REPORT）、`underlying_access`（SHAREABLE／LOCAL_ONLY），**不貼內容**。
+
+### 其他
+
+- `gaps[]`：Known Gaps（`GAP-NNN`、優先級、是否阻擋）。
+- `trust_boundaries[]`：信任邊界登記（`crossing: true` 的邊在圖上畫粗線）。
+- ADR 狀態：`APPROVED`（有人核准）、`RECORDED`（把既有文件的決定記下來，核准無法獨立驗證）、`PROPOSED`、`SUPERSEDED`。
+
+## 3. 視圖
+
+| 層 | 內容 |
+|---|---|
+| L0 | 整體：產品、Agent Runtime、Domain Intelligence、Mac mini R&D、基礎設施（現況＋目標） |
+| L1 | Mac mini、Agent Harness／Runtime（含 AIR）、QA／MR、福寶 RAG、CDC、Field Report、產品與基礎設施 |
+| L2 | Field Report Edit Journey、Push to Procore、QA Ticket Lifecycle、RAG Retrieval、Contract Review、Runtime Input Integration |
+| L3 | 只在必要處：複驗決策、AIR 執行生命週期、報告修訂發行與失敗處理（含人工核准與失敗路徑） |
+| CT | Current vs Target（只存在於目標的元件與依賴） |
+| CHANGE | 最近一次版本差異（沒有前一版時顯示 Baseline） |
+
+同一個元件在所有視圖用同一個 ID。節點下方三顆圓點＝實作／驗證／部署；右下角小字＝生命週期。完整圖例在 `output/index.html#legend` 與每張 SVG 的底部。
+
+## 4. 指令
+
+```sh
+python3 scripts/arch.py validate      # Schema＋交叉參照＋狀態一致性＋洩漏掃描
+python3 scripts/arch.py build         # 重生成 output/
+python3 scripts/arch.py sync          # 完成點檢查點：鎖、驗證、必要時 release、生成、輸出 Delta
+python3 scripts/arch.py status        # 只檢查，不寫檔；0＝已同步
+python3 scripts/arch.py hash          # 資料內容雜湊（給 --base 用）
+python3 scripts/arch.py delta         # 與最近發行版的差異，或 ARCHITECTURE_UNCHANGED
+python3 scripts/arch.py release --baseline | [--bump minor|patch|major] [--note "..."]
+python3 scripts/arch.py selftest      # 在暫存副本上做一次合成狀態變更，驗證重生成、Delta、鎖
+python3 scripts/arch.py check         # validate＋build＋可重現＋selftest
+python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳的 dist/
+```
+
+## 5. Architecture Update Protocol（正本）
+
+> 各 agent 的全域指令**只引用本節**，不複製。規則有改只改這裡。
+
+### 5.1 什麼時候要同步（Trigger）
+
+研發任務（Work Package、POC、部署、架構決策）結束時，只要發生下列任一項，就要做 Architecture Sync：
+
+1. 新增、移除或重構系統元件。
+2. API、資料契約或資料流改變。
+3. 元件之間的依賴改變。
+4. Runtime、部署或基礎設施改變。
+5. 權限或信任邊界改變。
+6. 架構決策，或重要的驗收狀態改變（例如通過驗收、驗證失敗）。
+7. POC 完成、凍結（FROZEN）或淘汰（DEPRECATED）。
+8. 元件職責改變，或 Candidate／Frozen／Deprecated 狀態改變。
+
+**不需要同步**：一般問答、例行 QA、單純修正文字、沒有架構影響的 bug fix、只更新 commit 或測試數字（這類在下次同步時順帶刷新即可）。拿不準時：問「這件事會讓任何一張圖的方塊、箭頭、顏色或虛實線不同嗎？」不會就不用。
+
+### 5.2 流程
+
+**Before**
+1. 讀與本次工作相關的元件與依賴（`architecture.json`，用元件 ID 搜尋）。
+2. 記下 `python3 ~/architecture/scripts/arch.py hash` 的輸出（之後給 `--base`）。
+3. 只動本輪會影響的子系統；不修改無關元件。
+
+**During** — 記下有意義的變更：元件增減、依賴、資料流、信任邊界、職責、執行環境、驗收狀態、Candidate／Frozen／Deprecated。
+
+**After**（有觸發條件時）
+1. 依**實際程式與執行證據**改 `architecture.json`（必要時 `views.json`）。新增證據條目；狀態只能被證據推進（見 §2 硬規則）。保留原本的元件 ID，不要為了改名而刪建。
+2. 新的架構決策 → 在 `decisions/` 新增 ADR（沒有人核准就寫 `PROPOSED`）。
+3. 執行：`python3 ~/architecture/scripts/arch.py sync --base <Before 記下的 hash> --note "<Work Package 名稱>"`。
+   它會取得鎖、驗證、必要時發行新版本（快照＋Delta＋CHANGELOG）、重生成 HTML／SVG，並印出 Architecture Delta。
+4. 把 Delta 的重點附在任務回報裡。
+
+### 5.3 回報字串（固定三種，不得自創）
+
+| 情況 | 輸出 |
+|---|---|
+| 沒有架構變化 | `ARCHITECTURE_UNCHANGED`（不產生新版本、不改圖） |
+| 有變化且同步成功 | Architecture Delta（見 §6） |
+| 驗證失敗、鎖被占用、`--base` 不符、任何錯誤 | `ARCHITECTURE_SYNC_FAILED` ＋原因。**不得假裝已同步**；在任務回報中列為未完成項目 |
+
+### 5.4 多個 agent 同時更新
+
+- `sync` 以 `.arch.lock`（原子 mkdir）互斥；鎖滿 15 分鐘或持有者已不存在才會被接管。
+- `--base` 不符＝別的 agent 已改過資料：**重新讀 architecture.json，在最新內容上重做你的變更，再 sync**。不得硬覆蓋、不得刪鎖。
+- 一次只改自己的元件／依賴；不要重排或重寫整個檔案（用 `patch` 改局部）。
+
+### 5.5 與測試、安全閘門的關係
+
+架構同步是 Definition of Done 的一部分，**不取代也不放寬**既有測試與安全閘門。同步失敗不得拿來阻擋已通過閘門的部署，但必須如實回報。
+
+## 6. Architecture Delta（每次有變更時附上）
+
+只列非空的區塊：Added／Removed／Changed components、Status transitions、Added／Removed／Changed dependencies、Trust boundary changes、New architecture decisions、Unresolved blockers、Affected views，以及生成位置（`output/index.html`）。只在有實際變更時才有 Before／After（Change View）；不重新輸出整份系統報告。
+
+## 7. 治理
+
+- **不放**：密碼、token、金鑰、客戶原始資料、住戶個資、金額、廠商報價、私有合約內容、未核准跨公司分享的資料。證據條目只記出處。
+- `validate` 內建洩漏掃描（金鑰樣式、email、內網 IP、Slack ID、錯誤的公司名寫法）；另可在**本機**放 `~/.config/architecture/denylist.txt`（每行一個受限詞，例如案名、合約代碼）——這個檔案不在 repo 內。
+- 對外交付只用 allowlist：`arch.py bundle`（只複製 `bundle-allowlist.txt` 列的檔，並再掃一次）。
+- 資料分級標在證據的 `underlying_access`：`LOCAL_ONLY` 的原始資料只留在 Mac mini。
+- 不修改任何產品、QA、福寶、AIR、CDC；本目錄只讀它們的狀態。
+
+## 8. 已知限制（工具本身）
+
+- 自動版面是分層網格＋正交走線；邊很多時（L0）仍會有長線，靠編號與表格閱讀。版面順序在 `views.json` 調整。
+- `verification_status` 的「涵蓋範圍」只在 `status_basis` 文字，工具不檢查其內容。
+- 「Last verified」多數是引用 12/13–12/14 報告（basis=REPORT）；只有標 DIRECT 的是本輪親自查的。
+- 沒有排程、沒有服務：同步靠工作流程的完成點呼叫（見各 agent 的全域指令與 §5）。

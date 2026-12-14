@@ -1,0 +1,6 @@
+#!/bin/sh
+# Auto-push after each commit when an 'origin' remote exists. Never blocks the commit.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+git remote get-url origin >/dev/null 2>&1 || exit 0
+( git push -q origin HEAD:main >>.git/auto-push.log 2>&1 || echo "$(date) auto-push failed (see above)" >>.git/auto-push.log ) &
+exit 0

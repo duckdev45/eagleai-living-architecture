@@ -1,0 +1,33 @@
+{
+  "architecture_version": "0.1.0",
+  "counts": {
+    "components": 94,
+    "dependencies": 106,
+    "evidence": 49
+  },
+  "evidence_cutoff": "2026-12-14",
+  "index_sha256": "feb21864379eebdbb3574f8f5a28b46c06061a5b179deb9aea99f2b249ffd1c7",
+  "last_updated": "2026-12-14",
+  "views": {
+    "CHG.latest": "fca05f7859731052b5b258cbb3f4a0fc0a271986dad9ccc7e48cf0f9686a3e4e",
+    "CT.current-vs-target": "3b4d7de0235e5948828c98864e3c7acd7d3c346504a9f69f9f73c86838744bf4",
+    "L0.current": "8e8259f6c3a535ec77797618923d6309f260bab40a7b07e12513458a9bf29ff2",
+    "L0.target": "8307e7f16de771722fa9712483bec02641ec1cbd9d3e62bd382b152cab1491c9",
+    "L1.agent-runtime": "0bf597c2e029f48b09d43f60e2bb7f45db85c7f336334d6329680c47c2f5a20b",
+    "L1.cdc": "a0fce05187d7796d4cbc8583f0e519d682ddcc493a2c9bb8b75453f3205bb937",
+    "L1.field-report": "da5967cc1c50ddf35fbf969bd0797783880ba9aec99941a39cd533f5c4bcc566",
+    "L1.fubao-rag": "784b6c81d597a3a78889f4070402bdcba7c11c12c7412fc9c217fba906324046",
+    "L1.mini": "1a022381878203adcec78470c722ac8cf27a66aee9b81d723798b04141c98b12",
+    "L1.products-infra": "233a187e247bd23f490bb991c9da529ebbbeaceff761a50d7c763508bb9d57df",
+    "L1.qa-mr": "9a0d03ddaa9da7c099a2949fcd4ef3abe5bce07b448e71c2b1ccd700442db23b",
+    "L2.contract-review": "a8ed4dbb600b977e3e6387b3222b4e4f06e4598c5afe9410096e68ab9ad538d8",
+    "L2.fr-edit-journey": "9756bdbfcf12163f3673e9974ea1d799d301755091c6e02ce81009376b92c79b",
+    "L2.fr-push-procore": "f0721928413571ee32db4d5920a723b64dda1e280233142f2db7ff9bf8cf10e0",
+    "L2.qa-ticket-lifecycle": "0ac31825f34f8cd90d6f2cf47bd47de1e2f2e444176a487fb58893ff6802ea6a",
+    "L2.rag-retrieval": "8360c63e02d616d1185f6e259955da3deff01e371ff02f57b555eb7653e156d5",
+    "L2.runtime-input": "fe3b9644ca7551fb28f0dd0e975dcc658e39f996c367eef88248856881042c58",
+    "L3.air-run-lifecycle": "3c7282559f78792224dc81595b0b253445df0be710850d211b55a63efd3e0d31",
+    "L3.fr-revision-publish": "652b0d244f3a365b3a346f813ad2f6909b99883a07d38688c48b09dcb9e0bdfa",
+    "L3.reqa-decision": "050425b34130b54ca3c86a82784832b653884a241b29c9901b222dd8a76d19ab"
+  }
+}

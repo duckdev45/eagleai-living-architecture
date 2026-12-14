@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture.schema.json",
+  "title": "EagleAI / Mac mini architecture data (single source of truth)",
+  "type": "object",
+  "required": ["meta", "layers", "trust_boundaries", "components", "dependencies", "evidence", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "meta": {
+      "type": "object",
+      "required": ["architecture_version", "title", "last_updated", "evidence_cutoff", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "architecture_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "last_updated": {"$ref": "#/$defs/date"},
+        "evidence_cutoff": {"$ref": "#/$defs/date"},
+        "owner": {"type": "string"},
+        "description": {"type": "string"}
+      }
+    },
+    "layers": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "name", "order"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z-]*$"},
+          "name": {"type": "string"},
+          "order": {"type": "integer"},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "trust_boundaries": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "name", "description", "crossing"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^TB\\.[A-Z0-9-]+$"},
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "crossing": {"type": "boolean"}
+        }
+      }
+    },
+    "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component"}},
+    "dependencies": {"type": "array", "items": {"$ref": "#/$defs/dependency"}},
+    "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"},
+    "commit": {"type": "string", "pattern": "^([0-9a-f]{7,40}|UNKNOWN|NOT_VERSIONED|NOT_APPLICABLE)$"},
+    "component": {
+      "type": "object",
+      "required": ["id", "name", "summary", "description", "layer", "kind", "responsibility", "repository", "source_path", "commit", "execution_environment", "implementation_status", "verification_status", "deployment_status", "lifecycle_status", "last_verified", "last_verified_basis", "evidence", "known_limitations", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 28},
+        "summary": {"type": "string", "minLength": 1, "maxLength": 60},
+        "description": {"type": "string", "minLength": 1},
+        "layer": {"type": "string"},
+        "kind": {"enum": ["subsystem", "service", "job", "agent", "cli", "repo", "asset", "datastore", "external", "function", "host", "decision-gate"]},
+        "parent": {"$ref": "#/$defs/id"},
+        "responsibility": {"type": "string", "minLength": 1},
+        "repository": {"type": "string", "minLength": 1},
+        "source_path": {"type": "string", "minLength": 1},
+        "branch": {"type": "string"},
+        "commit": {"$ref": "#/$defs/commit"},
+        "execution_environment": {"enum": ["MINI_LAUNCHD", "MINI_HERMES_CRON", "MINI_CLI", "MINI_FILES", "AWS", "DEVICE", "BROWSER", "EXTERNAL_SAAS", "CORP_SERVER", "NOT_APPLICABLE", "UNKNOWN"]},
+        "execution_note": {"type": "string"},
+        "implementation_status": {"enum": ["NOT_STARTED", "PARTIAL", "IMPLEMENTED", "UNKNOWN", "NOT_APPLICABLE", "ROLLUP"]},
+        "verification_status": {"enum": ["UNVERIFIED", "PARTIAL", "VERIFIED", "FAILED", "UNKNOWN", "NOT_APPLICABLE", "ROLLUP"]},
+        "deployment_status": {"enum": ["NOT_DEPLOYED", "LAB_ONLY", "DEPLOYED", "UNKNOWN", "NOT_APPLICABLE", "ROLLUP"]},
+        "lifecycle_status": {"enum": ["PROPOSED", "APPROVED", "EXPERIMENTAL", "CANDIDATE", "ACTIVE", "FROZEN", "DEPRECATED", "REMOVED", "UNKNOWN"]},
+        "approved_by": {"type": "string", "pattern": "^ADR-[0-9]{4}$"},
+        "status_basis": {"type": "string"},
+        "last_verified": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "last_verified_basis": {"enum": ["DIRECT", "REPORT", "NONE"]},
+        "evidence": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}},
+        "known_limitations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "owner": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "tags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "required": ["id", "source", "target", "type", "flow_kind", "flow", "direction", "access", "trust_boundary", "evidence", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^D\\.[A-Z0-9-]+$"},
+        "source": {"$ref": "#/$defs/id"},
+        "target": {"$ref": "#/$defs/id"},
+        "type": {"enum": ["calls", "reads", "writes", "triggers", "hosts", "loads", "validates", "exports", "notifies", "authenticates", "consumes", "deploys", "monitors", "mounts", "produces"]},
+        "flow_kind": {"enum": ["DATA", "COMMAND", "EVENT", "FILE", "CONTROL"]},
+        "flow": {"type": "string", "minLength": 1, "maxLength": 120},
+        "direction": {"enum": ["SOURCE_TO_TARGET", "TARGET_TO_SOURCE", "BIDIRECTIONAL"]},
+        "access": {"enum": ["READ", "WRITE", "READ_WRITE", "EXECUTE", "NONE"]},
+        "trust_boundary": {"type": "string", "pattern": "^TB\\.[A-Z0-9-]+$"},
+        "evidence": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}},
+        "status": {"enum": ["CURRENT", "APPROVED", "PROPOSED"]},
+        "approved_by": {"type": "string", "pattern": "^ADR-[0-9]{4}$"},
+        "note": {"type": "string"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "kind", "title", "ref", "date", "basis", "underlying_access"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"},
+        "kind": {"enum": ["REPO_COMMIT", "FILE", "TEST_RESULT", "DEPLOYMENT", "ADR", "DISCOVERY_REPORT", "REPORT_DOC", "HUMAN_DECISION"]},
+        "title": {"type": "string", "minLength": 1},
+        "ref": {"type": "string", "minLength": 1},
+        "commit": {"$ref": "#/$defs/commit"},
+        "date": {"$ref": "#/$defs/date"},
+        "basis": {"enum": ["DIRECT", "REPORT"]},
+        "underlying_access": {"enum": ["SHAREABLE", "LOCAL_ONLY"]},
+        "note": {"type": "string"}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "required": ["id", "title", "description", "priority", "components", "blocker"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^GAP-[0-9]{3}$"},
+        "title": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "priority": {"enum": ["P0", "P1", "P2"]},
+        "components": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "evidence": {"type": "array", "items": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}},
+        "blocker": {"type": "boolean"},
+        "status": {"enum": ["OPEN", "CLOSED"]}
+      }
+    }
+  }
+}

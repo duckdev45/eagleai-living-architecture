@@ -1,0 +1,17 @@
+# Files that may leave this machine (arch.py bundle). Anything not listed is NOT shared.
+ARCHITECTURE.md
+AGENTS.md
+CLAUDE.md
+architecture.json
+views.json
+schemas/*.json
+decisions/*.md
+history/CHANGELOG.md
+history/snapshots/*.json
+history/deltas/*
+output/index.html
+output/manifest.json
+output/svg/*.svg
+scripts/*.py
+scripts/*.sh
+scripts/archlib/*.py

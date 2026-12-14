@@ -1,0 +1,4 @@
+#!/bin/sh
+# Block a push if the architecture data does not validate (includes the leak scan).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python3 scripts/arch.py validate >/dev/null 2>&1 || { echo "pre-push: arch.py validate failed - push blocked (run: python3 scripts/arch.py validate)" >&2; exit 1; }

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 406" width="980" height="406" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="Change View — 本次修改前後差異">
+<style>
+.bg{fill:#0b1020}.grp{fill:rgba(30,41,59,0.30);stroke:#334155;stroke-width:1}
+.gt{fill:#cbd5e1;font-size:12px;font-weight:600}.gtbg{fill:#0b1020}
+.nm{fill:#f1f5f9;font-size:13.5px;font-weight:700}.sm{fill:#a8b3c7;font-size:10.5px}
+.pl{fill:#94a3b8;font-size:8.5px}.tag{fill:#cbd5e1;font-size:8.5px;font-weight:700}
+.h1{fill:#f8fafc;font-size:23px;font-weight:700}.h2{fill:#94a3b8;font-size:12px}.h3{fill:#64748b;font-size:11px}
+.chip{font-size:11px;font-weight:700}.lg{fill:#94a3b8;font-size:10.5px}.el{fill:#cbd5e1;font-size:11px}
+.bd{fill:#0b1020;stroke:#e2e8f0;stroke-width:1.2}.bn{fill:#e2e8f0;font-size:10px;font-weight:700}
+.ln{fill:none}
+</style>
+<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(51,65,85,0.35)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="2"/></pattern>
+<marker id="CHG-latest-ah-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+<marker id="CHG-latest-ah-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60a5fa"/></marker>
+<marker id="CHG-latest-ah-q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e879f9"/></marker>
+<marker id="CHG-latest-ah-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/></marker>
+<marker id="CHG-latest-ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
+</defs>
+<rect class="bg" width="980" height="406"/>
+<text class="h1" x="24" y="40">Change View — 本次修改前後差異</text>
+<text class="h2" x="24" y="60">Baseline：第一版，沒有前一版可比較。之後每次有結構性變更，這張圖會列出新增／異動／移除。</text>
+<text class="h3" x="24" y="94">Architecture v0.1.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
+<rect x="867.5" y="22" width="88.5" height="22" rx="11" fill="none" stroke="#fbbf24" stroke-width="1.4"/><text class="chip" x="911.7" y="37" text-anchor="middle" fill="#fbbf24">CHANGE VIEW</text>
+<rect x="801.2" y="22" width="58.3" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="830.3" y="37" text-anchor="middle" fill="#94a3b8">CHANGE</text>
+<rect class="grp" x="24" y="112" width="932" height="150" rx="14"/>
+<g id="CHG-latest-n-baseline"><title>baseline
+Baseline v0.1.0
+implementation=NOT_APPLICABLE  verification=NOT_APPLICABLE  deployment=NOT_APPLICABLE  lifecycle=ACTIVE</title><g><rect x="64" y="152" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="152" width="212" height="88" rx="12" fill="rgba(30,41,59,0.55)" stroke="#64748b" stroke-width="1.6"/><text class="nm" x="76" y="174">Baseline v0.1.0</text><text class="sm" x="76" y="191">沒有前一版；無差異可顯示</text><circle cx="81.0" cy="227.0" r="4.6" fill="none" stroke="#64748b" stroke-width="1.2"/><path d="M81.0 227.0 h5" stroke="#64748b" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="88.5" y="230.0">I</text><circle cx="116.0" cy="227.0" r="4.6" fill="none" stroke="#64748b" stroke-width="1.2"/><path d="M116.0 227.0 h5" stroke="#64748b" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="123.5" y="230.0">V</text><circle cx="151.0" cy="227.0" r="4.6" fill="none" stroke="#64748b" stroke-width="1.2"/><path d="M151.0 227.0 h5" stroke="#64748b" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="158.5" y="230.0">D</text><text class="tag" x="265" y="230" text-anchor="end">ACTIVE</text></g></g>
+<rect class="gtbg" x="36" y="120" width="68.8" height="20" rx="8"/><text class="gt" x="44" y="134">Baseline</text>
+<text class="h3" x="24" y="302">狀態圖例（顏色＝由資料推導的元件狀態）</text>
+<rect x="24" y="312" width="22" height="13" rx="4" fill="rgba(30,41,59,0.55)" stroke="#64748b" stroke-width="1.4"/><text class="lg" x="52" y="323">外部系統（不評狀態）</text>
+<text class="lg" x="24" y="343" fill="#94a3b8" style="fill:#94a3b8">—</text><text class="lg" x="54" y="343">實線＝現行依賴</text>
+<text class="lg" x="143" y="343" fill="#e879f9" style="fill:#e879f9">- -</text><text class="lg" x="173" y="343">虛線＝尚未實作（目標：藍＝已核准／紫＝提案）</text>
+<text class="lg" x="420" y="343" fill="#94a3b8" style="fill:#94a3b8">━</text><text class="lg" x="450" y="343">粗線＝跨信任邊界</text>
+<text class="lg" x="550" y="343" fill="#94a3b8" style="fill:#94a3b8">●◐○</text><text class="lg" x="580" y="343">I 實作 · V 驗證 · D 部署（實心＝完成／半＝部分或僅 Lab／空心＝無）</text>
+<text class="h3" x="24" y="370">Repo commits：（本圖元件無已版控 commit）</text>
+<text class="h3" x="24" y="388">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
+</svg>
