@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.3.0",
+    "architecture_version": "0.4.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -2726,7 +2726,7 @@
       "id": "target.fr-procore-adapter",
       "name": "Procore 推送 adapter",
       "summary": "mapping、預覽、推送紀錄、可重送",
-      "description": "Push 單位（整份 PDF／逐筆觀察項）與 runtime 未決。",
+      "description": "契約已定為：後端依已發行版次＋同版 PDF＋產品 mapping 建 Export Plan，核准後執行，opId 去重、UNKNOWN 先對帳（ADR-0007 提案）。執行位置（PMS 或 sandbox 服務）未定。",
       "layer": "product",
       "kind": "function",
       "responsibility": "把報告或觀察項推到 Procore，並留下可對帳的紀錄。",
@@ -2743,10 +2743,13 @@
       "evidence": [
         "EV-FR-DISC-CAPABILITY",
         "EV-FR-DISC-OPTIONS",
-        "EV-ADR-0004"
+        "EV-ADR-0004",
+        "EV-ADR-0007",
+        "EV-SANDBOX-PROCORE"
       ],
       "known_limitations": [
-        "提案，未核准；沒有 Procore 帳號、sandbox、負責人"
+        "提案，未核准；目的位置 D-PC-1 與 opId 存放 D-PC-2 未決",
+        "sandbox 展示存在（prod.sandbox-procore-upload），但沒有正式身分、去重、對帳"
       ],
       "owner": null
     },
@@ -2780,30 +2783,35 @@
     },
     {
       "id": "target.product-agent-runtime",
-      "name": "產品 Agent runtime",
-      "summary": "傾向沿用現有 TS／AWS；SDK 未定",
-      "description": "Hermes 不當正式 B2B runtime；Vercel AI SDK 類為候選，LangChain／LangGraph 待評估。",
+      "name": "產品 Agent Core",
+      "summary": "Vercel AI SDK Core；在 pms-field-report-web 的 Next server",
+      "description": "Natt 已確認 runtime 與位置（ADR-0006）。agent-core 為純 TS，不 import React／Next；Next route 只做 adapter。介面契約見 ADR-0007（提案）。",
       "layer": "agent-runtime",
       "kind": "service",
-      "responsibility": "正式產品的 agent workflow，含 server 端多租戶、RBAC、核准、稽核。",
-      "repository": "UNKNOWN",
-      "source_path": "UNKNOWN",
+      "responsibility": "驗證 Context Envelope、提供 Read／Client-Draft／Server Action tools、以 data part 串流 UI；以使用者本人 token 呼叫 PMS。",
+      "repository": "gitlab eagle-ai/pms/field-report/pms-field-report-web",
+      "source_path": "frontend/src/agent-core/（尚未建立）",
       "commit": "UNKNOWN",
       "execution_environment": "AWS",
       "implementation_status": "NOT_STARTED",
       "verification_status": "UNVERIFIED",
       "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
+      "lifecycle_status": "APPROVED",
       "last_verified": null,
       "last_verified_basis": "NONE",
       "evidence": [
-        "EV-HANDOVER",
-        "EV-ADR-0002"
+        "EV-NATT-1214",
+        "EV-ADR-0006",
+        "EV-AGENT-CORE-SPEC",
+        "EV-HANDOVER"
       ],
       "known_limitations": [
-        "團隊方向，不是核准；週三會議再討論（HANDOVER）"
+        "尚未實作；介面契約待 Duck 拍板（ADR-0007）",
+        "模型供應商與資料外送（D-MODEL-1）未決",
+        "Phase 1 才考慮抽成 eagle-agent-service"
       ],
-      "owner": null
+      "owner": "Duck",
+      "approved_by": "ADR-0006"
     },
     {
       "id": "fr.lab-renderer-adapter",
@@ -2932,6 +2940,94 @@
         "PDF／Action Item 的 Procore 目的位置、操作 ID 存放欄位待決定"
       ],
       "owner": "Duck"
+    },
+    {
+      "id": "fr.agent-core-spec",
+      "name": "Agent Core Interface Spec",
+      "summary": "Envelope／Tool／UI Parts／Approval／Backend API 契約（草案）",
+      "description": "給 Jared（UI）與 Lee（REST）的介面契約與 mock payload；沒有任何實作。",
+      "layer": "mini-rnd",
+      "kind": "asset",
+      "responsibility": "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
+      "repository": "fr-agent-core-spec (local git, no remote)",
+      "source_path": "~/fr-agent-core-spec",
+      "commit": "730e505",
+      "execution_environment": "MINI_FILES",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "NOT_APPLICABLE",
+      "lifecycle_status": "CANDIDATE",
+      "status_basis": "文件與 schema 完成；check.py 33/33 只驗 schema 與 mock payload，不驗行為；待 Duck 拍板（ADR-0007 PROPOSED）",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-AGENT-CORE-SPEC",
+        "EV-AGENT-CORE-SPEC-CHECK",
+        "EV-ADR-0007"
+      ],
+      "known_limitations": [
+        "Jared 原型 field-web-review-3.html 原檔不在本機；UI 行為依 QA 推導清單",
+        "AI SDK API 依 ai-sdk.dev 文件，未安裝實測",
+        "E2E 缺『發行修訂版』步驟，待 Duck 決定（DUCK 2）"
+      ],
+      "owner": "Duck"
+    },
+    {
+      "id": "target.pms-agent-api",
+      "name": "PMS Agent API",
+      "summary": "/v1/agent/*：Threads、Approvals、Executions、Activity",
+      "description": "可信後端保存 ApprovalRequest 與 Execution；decision 與 execution 皆以使用者 token 重新驗證權限、digest、版次、期限。",
+      "layer": "product",
+      "kind": "service",
+      "responsibility": "Agent 對話保存、核准與執行分離的狀態正本、idempotency／opId／對帳、稽核紀錄。",
+      "repository": "UNKNOWN",
+      "source_path": "UNKNOWN",
+      "commit": "UNKNOWN",
+      "execution_environment": "AWS",
+      "implementation_status": "NOT_STARTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "PROPOSED",
+      "last_verified": null,
+      "last_verified_basis": "NONE",
+      "evidence": [
+        "EV-AGENT-CORE-SPEC",
+        "EV-ADR-0007"
+      ],
+      "known_limitations": [
+        "提案：介面待 Lee 對齊；表結構與模組位置由 Lee 決定",
+        "Procore 執行放 PMS 或呼叫 sandbox 服務未定（ALIGN-L 1）"
+      ],
+      "owner": null
+    },
+    {
+      "id": "prod.sandbox-procore-upload",
+      "name": "sandbox Procore 上傳展示",
+      "summary": "procore-upload：Documents 上傳、Observation＋附 PDF",
+      "description": "每位使用者一個 OAuth connection；X-Admin-Secret 門禁；前端用寫死的範例觀察項，沒有連到 FR 報告，沒有去重或對帳。",
+      "layer": "product",
+      "kind": "function",
+      "responsibility": "證明兩條 Procore 目的路徑可行的展示；不是 FR 正式路徑。",
+      "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
+      "source_path": "server/src/modules/procore-upload",
+      "branch": "origin/dev",
+      "commit": "6efa1f2",
+      "execution_environment": "UNKNOWN",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "UNKNOWN",
+      "deployment_status": "UNKNOWN",
+      "lifecycle_status": "EXPERIMENTAL",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-SANDBOX-PROCORE"
+      ],
+      "known_limitations": [
+        "執行環境與部署狀態：UNKNOWN（只讀程式）",
+        "驗證：UNKNOWN（repo 有 51 個 jest it，本輪未執行）",
+        "對 Procore 的實際寫入未畫成依賴：ext.procore 仍是 PROPOSED，現況圖不能連到提案元件"
+      ],
+      "owner": null
     }
   ],
   "dependencies": [
@@ -4528,12 +4624,13 @@
       "target": "prod.pms-fr-api",
       "type": "calls",
       "flow_kind": "COMMAND",
-      "flow": "經 PMS API 讀寫（server 端權限與核准）",
+      "flow": "以使用者本人 bearer 讀報告、案場、Task（不使用服務帳號）",
       "direction": "SOURCE_TO_TARGET",
       "access": "READ_WRITE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-HANDOVER"
+        "EV-HANDOVER",
+        "EV-ADR-0007"
       ],
       "status": "PROPOSED"
     },
@@ -4711,6 +4808,52 @@
       ],
       "status": "CURRENT",
       "note": "fake-target.ts 實作 export.ts 的 TargetAdapter，run-tests.ts 引用；測試結果未檢視"
+    },
+    {
+      "id": "D.T-10",
+      "source": "prod.field-web",
+      "target": "target.product-agent-runtime",
+      "type": "calls",
+      "flow_kind": "EVENT",
+      "flow": "useChat：ClientContext＋messages 進，UI parts 串流出（同 repo 的 Next route）",
+      "direction": "BIDIRECTIONAL",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.CLIENT-SERVER",
+      "evidence": [
+        "EV-ADR-0006"
+      ],
+      "status": "APPROVED",
+      "approved_by": "ADR-0006"
+    },
+    {
+      "id": "D.T-11",
+      "source": "target.product-agent-runtime",
+      "target": "target.pms-agent-api",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "建立 ApprovalRequest、轉送使用者 decision、啟動 execution、保存 thread（使用者 bearer）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.CLIENT-SERVER",
+      "evidence": [
+        "EV-ADR-0007"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "D.T-12",
+      "source": "target.pms-agent-api",
+      "target": "target.fr-procore-adapter",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "核准後執行 Export Plan（Idempotency-Key、opId、對帳）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-ADR-0007"
+      ],
+      "status": "PROPOSED"
     }
   ],
   "evidence": [
@@ -5237,6 +5380,65 @@
       "basis": "REPORT",
       "underlying_access": "LOCAL_ONLY",
       "note": "本機與 mock 驗證（L0–L2）；不是產品環境（P1–P3）驗證"
+    },
+    {
+      "id": "EV-NATT-1214",
+      "kind": "HUMAN_DECISION",
+      "title": "Natt 確認正式 Phase 0 架構：Duck 為 DRI、runtime 用 Vercel AI SDK Core、先放在 pms-field-report-web 單一 repo，Phase 1 才考慮抽出 eagle-agent-service",
+      "ref": "task brief 2026-12-14 (FR Phase 0 — Agent Core Interface Design), relayed by Duck",
+      "date": "2026-12-14",
+      "basis": "REPORT",
+      "underlying_access": "SHAREABLE",
+      "note": "Natt 的確認由 Duck 在任務指示轉述，本輪無法獨立查證"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC",
+      "kind": "FILE",
+      "title": "Agent Core Interface Spec（9 份交付物：Envelope、Tool、UI Parts、Approval、Backend API、E2E、Checklist）",
+      "ref": "~/fr-agent-core-spec @ 730e505 (tag spec-draft-v0, local git, no remote)",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "INTERFACE_SPEC_DRAFT：契約設計，沒有實作"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC-CHECK",
+      "kind": "TEST_RESULT",
+      "title": "Spec 自我檢查 33/33：2 份 schema 合法、14 個 mock UI payload、3 個 context 範例、13 個負向對照被拒、reword 提案符合 LAB fr.edit-proposal v0",
+      "ref": "~/fr-agent-core-spec @ 730e505: tools/check.py",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "只驗 schema 與 payload 形狀；不驗任何行為"
+    },
+    {
+      "id": "EV-SANDBOX-PROCORE",
+      "kind": "REPO_COMMIT",
+      "title": "sandbox-fullstack procore-upload 模組（OAuth connection、Documents 上傳、Observation 建立＋附 PDF；X-Admin-Secret 門禁；無去重）",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev 6efa1f2: server/src/modules/procore-upload/",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6efa1f2",
+      "note": "靜態讀程式；沒有執行 jest，也沒有呼叫 Procore"
+    },
+    {
+      "id": "EV-ADR-0006",
+      "kind": "ADR",
+      "title": "ADR-0006 產品 Agent Core runtime：Vercel AI SDK Core，放在 pms-field-report-web",
+      "ref": "decisions/ADR-0006-agent-core-runtime-ai-sdk.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-ADR-0007",
+      "kind": "ADR",
+      "title": "ADR-0007 Agent Core 介面契約（提案，待 Duck 拍板）",
+      "ref": "decisions/ADR-0007-agent-core-interface-contracts.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
     }
   ],
   "gaps": [
@@ -5295,7 +5497,7 @@
     {
       "id": "GAP-004",
       "title": "沒有 Procore 存取",
-      "description": "App／PMS／Web／DB 都沒有 Procore 程式或 schema；Mini 沒有憑證或 sandbox。Push to Procore 9 項能力只有 PDF 準備不是 MISSING。",
+      "description": "PMS／Web／App 沒有 Procore 程式；sandbox-fullstack 有 procore-upload 展示（per-user OAuth、X-Admin-Secret、無去重）。正式身分、目的位置（D-PC-1）、opId 存放（D-PC-2）都未定；Mini 沒有憑證。",
       "priority": "P0",
       "components": [
         "ext.procore",
@@ -5303,7 +5505,8 @@
       ],
       "evidence": [
         "EV-FR-DISC-INVENTORY",
-        "EV-FR-DISC-CAPABILITY"
+        "EV-FR-DISC-CAPABILITY",
+        "EV-SANDBOX-PROCORE"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -5447,14 +5650,15 @@
     },
     {
       "id": "GAP-014",
-      "title": "正式產品的 Agent runtime／SDK 未決定",
-      "description": "傾向沿用 TS／AWS；Vercel AI SDK 為候選，LangChain／LangGraph 待評估。Hermes 不當正式 runtime。",
+      "title": "正式產品的 Agent 模型供應商與資料外送未決定",
+      "description": "Runtime 已確認（ADR-0006：Vercel AI SDK Core，在 pms-field-report-web）。仍待決：模型供應商、合成或真實報告內容能否外送（D-MODEL-1）。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime"
       ],
       "evidence": [
-        "EV-HANDOVER"
+        "EV-HANDOVER",
+        "EV-NATT-1214"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -5582,6 +5786,22 @@
         "EV-FR-LAB-TESTS"
       ],
       "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-023",
+      "title": "Agent Core 第一條 E2E 缺『發行修訂版』，且介面待拍板",
+      "description": "Reword 只改 Working Copy，Push 只能推已發行版次；中間需要 Issue revision，依賴 PMS B1–B3。另有 Procore 執行位置、核准者規則、Open Items 定義待 Jared／Lee 對齊。",
+      "priority": "P1",
+      "components": [
+        "target.product-agent-runtime",
+        "target.pms-agent-api",
+        "target.fr-procore-adapter"
+      ],
+      "evidence": [
+        "EV-AGENT-CORE-SPEC"
+      ],
+      "blocker": true,
       "status": "OPEN"
     }
   ]

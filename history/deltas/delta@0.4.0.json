@@ -1,0 +1,121 @@
+{
+  "from": "0.3.0",
+  "to": "0.4.0",
+  "added_components": [
+    "fr.agent-core-spec",
+    "prod.sandbox-procore-upload",
+    "target.pms-agent-api"
+  ],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "target.product-agent-runtime",
+      "fields": {
+        "name": [
+          "產品 Agent runtime",
+          "產品 Agent Core"
+        ],
+        "responsibility": [
+          "正式產品的 agent workflow，含 server 端多租戶、RBAC、核准、稽核。",
+          "驗證 Context Envelope、提供 Read／Client-Draft／Server Action tools、以 data part 串流 UI；以使用者本人 token 呼叫 PMS。"
+        ],
+        "repository": [
+          "UNKNOWN",
+          "gitlab eagle-ai/pms/field-report/pms-field-report-web"
+        ],
+        "source_path": [
+          "UNKNOWN",
+          "frontend/src/agent-core/（尚未建立）"
+        ],
+        "lifecycle_status": [
+          "PROPOSED",
+          "APPROVED"
+        ],
+        "owner": [
+          null,
+          "Duck"
+        ],
+        "approved_by": [
+          null,
+          "ADR-0006"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "target.product-agent-runtime",
+      "field": "lifecycle_status",
+      "from": "PROPOSED",
+      "to": "APPROVED"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "target.fr-procore-adapter",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations",
+        "summary"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.T-10",
+    "D.T-11",
+    "D.T-12"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [
+    {
+      "id": "D.T-07",
+      "fields": {
+        "flow": [
+          "經 PMS API 讀寫（server 端權限與核准）",
+          "以使用者本人 bearer 讀報告、案場、Task（不使用服務帳號）"
+        ]
+      }
+    }
+  ],
+  "trust_boundary_changes": [],
+  "new_adrs": [
+    "ADR-0006",
+    "ADR-0007"
+  ],
+  "gaps_opened": [
+    "GAP-023"
+  ],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L0.target",
+    "L1.field-report",
+    "L2.fr-push-procore"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.field-report",
+    "L1.products-infra",
+    "L1.qa-mr",
+    "L2.fr-edit-journey",
+    "L2.fr-push-procore",
+    "L2.qa-ticket-lifecycle",
+    "L3.fr-revision-publish"
+  ]
+}

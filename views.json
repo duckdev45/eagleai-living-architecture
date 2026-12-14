@@ -158,7 +158,8 @@
           "members": [
             "target.fr-revision-guard",
             "target.fr-procore-adapter",
-            "target.fr-canonical-renderer"
+            "target.fr-canonical-renderer",
+            "target.pms-agent-api"
           ]
         },
         {
@@ -626,7 +627,8 @@
             "prod.field-app",
             "prod.field-web",
             "prod.fr-prototype",
-            "prod.fr-renderers"
+            "prod.fr-renderers",
+            "prod.sandbox-procore-upload"
           ]
         },
         {
@@ -666,7 +668,8 @@
             "fr.verification-cases",
             "data.pms-ro-tools",
             "cdc.rule-assets",
-            "infra.netbird-vpn"
+            "infra.netbird-vpn",
+            "fr.agent-core-spec"
           ]
         }
       ],
@@ -783,7 +786,7 @@
       "id": "L2.fr-push-procore",
       "level": "L2",
       "title": "L2 · Push to Procore（目標；方案未選型）",
-      "summary": "下半是提案：Procore 沒有任何整合。只有「PDF 準備」與 Lab 的模擬目標存在。",
+      "summary": "上半是現況（含 sandbox 展示）；下半是目標：Agent Core（已核准，未實作）→ PMS Agent API（提案）→ Procore adapter（提案）。",
       "state": "TARGET",
       "type": "graph",
       "groups": [
@@ -794,7 +797,8 @@
             "prod.field-web",
             "prod.pms-fr-api",
             "prod.pms-db",
-            "fr.lab-fake-target"
+            "fr.lab-fake-target",
+            "prod.sandbox-procore-upload"
           ]
         },
         {
@@ -804,7 +808,9 @@
             "target.fr-procore-adapter",
             "target.fr-revision-guard",
             "target.fr-canonical-renderer",
-            "fr.portable-assets"
+            "fr.portable-assets",
+            "target.product-agent-runtime",
+            "target.pms-agent-api"
           ]
         },
         {
@@ -825,12 +831,16 @@
           "D.T-03",
           "D.T-02",
           "D.T-09",
-          "D.T-06"
+          "D.T-06",
+          "D.T-10",
+          "D.T-11",
+          "D.T-12"
         ]
       },
       "notes": [
-        "ADR-0004 PROPOSED：方案 A／B／C 未選；圖中的邊是方案 A 的形狀，不代表決定。",
-        "Push 單位、Procore 帳號與 sandbox、代發身分都未決（P0）。"
+        "ADR-0006 APPROVED：Agent Core 用 Vercel AI SDK Core，放在 pms-field-report-web；ADR-0007（介面契約）PROPOSED。",
+        "核准與執行分離：ApprovalRequest／Execution 由 PMS 保存；AI SDK 的核准回應只是意圖訊號。",
+        "sandbox 展示可寫 Procore，但沒有連到 FR、沒有去重；目的位置與 opId 存放（D-PC-1／2）未決。"
       ]
     },
     {
