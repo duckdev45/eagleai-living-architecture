@@ -977,7 +977,7 @@
       ],
       "known_limitations": [
         "第三方軟體，不評驗證狀態",
-        "read-only reviewer 可讀整個磁碟（含宿主設定檔），內容會送模型（GAP-008）"
+        "審查用 agent 的存取範圍尚待收緊（GAP-008；細節只在本機紀錄）"
       ],
       "owner": "Duck"
     },
@@ -5081,8 +5081,8 @@
     },
     {
       "id": "GAP-008",
-      "title": "Codex reviewer 的 read-only sandbox 可讀整個磁碟",
-      "description": "含宿主設定檔；讀到的內容會送模型。要收緊需另訂 permission profile，尚未處理。",
+      "title": "審查用 agent 的存取範圍待收緊",
+      "description": "審查用 agent 的權限範圍尚待收緊；細節只記在本機紀錄，不放在這份文件。",
       "priority": "P1",
       "components": [
         "agent.codex-cli",
