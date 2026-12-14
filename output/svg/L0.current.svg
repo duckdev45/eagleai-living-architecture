@@ -19,7 +19,7 @@
 <rect class="bg" width="1428" height="1909"/>
 <text class="h1" x="24" y="40">L0 · Overall System Architecture（現況）</text>
 <text class="h2" x="24" y="60">產品、Agent Runtime、Domain Intelligence、Mac mini R&amp;D 與基礎設施的關係。只含有證據的現行元件與依賴。</text>
-<text class="h3" x="24" y="94">Architecture v0.1.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
+<text class="h3" x="24" y="94">Architecture v0.2.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
 <rect x="1303.3" y="22" width="100.6" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L0</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>
@@ -183,7 +183,7 @@ implementation=NOT_APPLICABLE  verification=NOT_APPLICABLE  deployment=NOT_APPLI
 <text class="el" x="24.0" y="1607">1  Agent Harness ↔ QA／MR 流水線 ｜×9：06:05 批次與補標排程</text>
 <text class="el" x="24.0" y="1622">2  Agent Harness → 福寶 RAG（Fu-bot） ｜05:30 知識庫同步</text>
 <text class="el" x="24.0" y="1637">3  Agent Harness → 資料管線（NAS／ERP／PMS） ｜nas-index、erp-uof、uof 排程</text>
-<text class="el" x="24.0" y="1652">4  Agent Harness ↔ Mac mini 宿主服務 ｜×3：git 追蹤白名單內的腳本、plugin、skills</text>
+<text class="el" x="24.0" y="1652">4  Agent Harness ↔ Mac mini 宿主服務 ｜×6：git 追蹤白名單內的腳本、plugin、skills</text>
 <text class="el" x="24.0" y="1667">5  獨立 Agent Runner（AIR） → Agent Harness ｜claude --model haiku --tools &quot;&quot;：參數抽取</text>
 <text class="el" x="24.0" y="1682">6  獨立 Agent Runner（AIR） ↔ Construction Domain Core ｜×3：tools.json：以 sandbox-exec 子行程呼叫 cdc.py</text>
 <text class="el" x="24.0" y="1697">7  Construction Domain Core → FR Phase 0（Mini Lab） ｜比對產品與 CDC 適配度（只讀）</text>

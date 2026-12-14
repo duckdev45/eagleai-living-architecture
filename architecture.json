@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.1.0",
+    "architecture_version": "0.2.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -2414,7 +2414,7 @@
       "id": "mini.living-architecture",
       "name": "Living Architecture",
       "summary": "architecture.json＋views.json→HTML／SVG",
-      "description": "只用 Python 標準函式庫；靜態輸出；無服務、無排程。",
+      "description": "只用 Python 標準函式庫；靜態輸出；無服務、無排程。 已接入 Claude Code／Codex／Hermes 的全域工程規範（ADR-0005）。",
       "layer": "mini-rnd",
       "kind": "asset",
       "parent": "sys.mini-host",
@@ -2427,16 +2427,22 @@
       "verification_status": "VERIFIED",
       "deployment_status": "LAB_ONLY",
       "lifecycle_status": "CANDIDATE",
-      "status_basis": "selftest：合成狀態變更、delta、鎖與 base 檢查",
+      "status_basis": "selftest 23 項；三個 agent 各實測 2 種任務",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-REQ-1214",
         "EV-ADR-0001",
-        "EV-ARCH-SELFTEST"
+        "EV-ARCH-SELFTEST",
+        "EV-ADR-0005",
+        "EV-AGENT-SYNC-TESTS",
+        "EV-REQ-1214B"
       ],
       "known_limitations": [
-        "commit 是它自己的 git 紀錄，不在資料中記錄（避免自我參照）"
+        "commit 是它自己的 git 紀錄，不在資料中記錄（避免自我參照）",
+        "「這次工作有沒有觸發同步」是 agent 的判斷；程式只強制「資料改了就要 sync」（Claude Code Stop hook）",
+        "Codex 沒裝 Stop hook（~/.codex 也被無人值守的審查使用），只靠全域規範",
+        "Hermes 的 terminal 工具不傳環境變數，ARCH_HOME 對它無效，固定用 ~/architecture"
       ],
       "owner": "Duck"
     },
@@ -4416,6 +4422,54 @@
         "EV-FR-DISC-OPTIONS"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "D.ARCH-01",
+      "source": "agent.claude-code",
+      "target": "mini.living-architecture",
+      "type": "writes",
+      "flow_kind": "FILE",
+      "flow": "工程任務結束時讀寫 architecture.json 並跑 arch.py sync；Stop hook 檢查未同步變更",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-AGENT-SYNC-TESTS",
+        "EV-ADR-0005"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.ARCH-02",
+      "source": "agent.codex-cli",
+      "target": "mini.living-architecture",
+      "type": "writes",
+      "flow_kind": "FILE",
+      "flow": "工程任務結束時讀寫 architecture.json 並跑 arch.py sync；僅全域規範（無 hook）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-AGENT-SYNC-TESTS",
+        "EV-ADR-0005"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.ARCH-03",
+      "source": "agent.hermes",
+      "target": "mini.living-architecture",
+      "type": "writes",
+      "flow_kind": "FILE",
+      "flow": "工程任務結束時讀寫 architecture.json 並跑 arch.py sync；SOUL.md 指標＋skill architecture-sync",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-AGENT-SYNC-TESTS",
+        "EV-ADR-0005"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -4882,6 +4936,34 @@
       "date": "2026-12-14",
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-REQ-1214B",
+      "kind": "HUMAN_DECISION",
+      "title": "Duck 2026-12-14 指示：把 Living Architecture 納入全域工程規範與研發生命週期",
+      "ref": "task brief 2026-12-14 (Integrate Living Architecture into Global Engineering Workflow)",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-ADR-0005",
+      "kind": "ADR",
+      "title": "ADR-0005 Architecture Sync 納入全域工程流程",
+      "ref": "decisions/ADR-0005-architecture-sync-in-global-workflow.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-AGENT-SYNC-TESTS",
+      "kind": "TEST_RESULT",
+      "title": "全域規範整合驗證：Claude Code／Codex／Hermes 各測「有架構變更」「無變更」兩種任務（任務 prompt 不含任何架構指令）＋Stop hook 對抗測試",
+      "ref": "~/.hermes/cache/scratch/arch-sync-test (24 小時後清除)",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "Claude Code、Codex 在沙盒副本（ARCH_HOME）；Hermes 在真實目錄後用 git 還原（其 terminal 工具不傳環境變數）"
     }
   ],
   "gaps": [

@@ -19,7 +19,7 @@
 <rect class="bg" width="1428" height="2398"/>
 <text class="h1" x="24" y="40">L0 · Overall System Architecture（目標）</text>
 <text class="h2" x="24" y="60">現況加上已提出的目標元件（虛線）。目前沒有任何 APPROVED 的目標；全部是 PROPOSED。</text>
-<text class="h3" x="24" y="94">Architecture v0.1.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
+<text class="h3" x="24" y="94">Architecture v0.2.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
 <rect x="1309.4" y="22" width="94.6" height="22" rx="11" fill="none" stroke="#e879f9" stroke-width="1.4" stroke-dasharray="5 3"/><text class="chip" x="1356.7" y="37" text-anchor="middle" fill="#e879f9">TARGET STATE</text>
 <rect x="1267.3" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1284.4" y="37" text-anchor="middle" fill="#94a3b8">L0</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>
@@ -217,7 +217,7 @@ implementation=NOT_STARTED  verification=UNVERIFIED  deployment=NOT_DEPLOYED  li
 <text class="el" x="24.0" y="2051">1  Agent Harness ↔ QA／MR 流水線 ｜×9：06:05 批次與補標排程</text>
 <text class="el" x="24.0" y="2066">2  Agent Harness → 福寶 RAG（Fu-bot） ｜05:30 知識庫同步</text>
 <text class="el" x="24.0" y="2081">3  Agent Harness → 資料管線（NAS／ERP／PMS） ｜nas-index、erp-uof、uof 排程</text>
-<text class="el" x="24.0" y="2096">4  Agent Harness ↔ Mac mini 宿主服務 ｜×3：git 追蹤白名單內的腳本、plugin、skills</text>
+<text class="el" x="24.0" y="2096">4  Agent Harness ↔ Mac mini 宿主服務 ｜×6：git 追蹤白名單內的腳本、plugin、skills</text>
 <text class="el" x="24.0" y="2111">5  獨立 Agent Runner（AIR） → Agent Harness ｜claude --model haiku --tools &quot;&quot;：參數抽取</text>
 <text class="el" x="24.0" y="2126">6  獨立 Agent Runner（AIR） ↔ Construction Domain Core ｜×3：tools.json：以 sandbox-exec 子行程呼叫 cdc.py</text>
 <text class="el" x="24.0" y="2141">7  產品 Agent runtime → PMS（NestJS＋前端） ｜經 PMS API 讀寫（server 端權限與核准）</text>

@@ -1,0 +1,47 @@
+{
+  "from": "0.1.0",
+  "to": "0.2.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [
+    {
+      "id": "mini.living-architecture",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations",
+        "status_basis"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.ARCH-01",
+    "D.ARCH-02",
+    "D.ARCH-03"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [
+    "ADR-0005"
+  ],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014"
+  ],
+  "view_definition_changes": [],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.mini",
+    "L1.qa-mr",
+    "L2.contract-review"
+  ]
+}
