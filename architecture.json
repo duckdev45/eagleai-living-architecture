@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.5.0",
+    "architecture_version": "0.6.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -2790,15 +2790,15 @@
       "kind": "service",
       "responsibility": "驗證 Context Envelope、提供 Read／Client-Draft／Server Action tools、以 data part 串流 UI；以使用者本人 token 呼叫 PMS。",
       "repository": "gitlab eagle-ai/pms/field-report/pms-field-report-web",
-      "source_path": "frontend/src/agent-core/（尚未建立）",
-      "commit": "UNKNOWN",
+      "source_path": "frontend/src/agent-core/（本機分支 feat/agent-core-slice1，未合併）",
+      "commit": "3979f41",
       "execution_environment": "AWS",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
+      "implementation_status": "PARTIAL",
+      "verification_status": "PARTIAL",
       "deployment_status": "NOT_DEPLOYED",
       "lifecycle_status": "APPROVED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-NATT-1214",
         "EV-ADR-0006",
@@ -2808,17 +2808,21 @@
         "EV-AI-SDK-V7-STATIC",
         "EV-E1-SDK-SPIKE",
         "EV-E1-PRODUCT-INSTALL-BLOCKED",
-        "EV-E1B-PRODUCT-VERIFY"
+        "EV-E1B-PRODUCT-VERIFY",
+        "EV-AC-SLICE1-CODE",
+        "EV-AC-SLICE1-HARNESS"
       ],
       "known_limitations": [
-        "尚未實作；介面待 Jared／Lee 對齊（ADR-0007）",
-        "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決",
-        "AI SDK v7（ai 7.1.5／@ai-sdk/react 4.0.201 exact）已在產品實驗分支驗證可鎖；尚未經 MR 寫入產品",
-        "SDK 預設風險需由 agent-core 強制（spec v0.2 SC-01–12）：sendReasoning 預設 true、registerTelemetry 後預設送事件（含推理）、字串 model id 走 gateway、未設 approval secret 時 SDK 會執行被竄改的 input",
+        "Slice 1 只在本機分支、未 MR、未部署；產品內 install／typecheck／lint／test／build 對此分支未驗證",
+        "沒有 route handler 與 React UI（Jared）；ALIGN-J 項目未對齊",
+        "Slice 3 的 approvals／executions／procore port 只有介面，呼叫即 NotInSliceError；PMS Agent API 未存在",
+        "最新修訂版以 report/query 的 reportNo＋revision 推算（列表無 parentId，ALIGN-L 2／X2）；預簽章 URL 是否每次重簽待 Lee 確認",
+        "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決：route 接真實模型前不得送真實報告",
         "Phase 1 才考慮抽成 eagle-agent-service"
       ],
       "owner": "Duck",
-      "approved_by": "ADR-0006"
+      "approved_by": "ADR-0006",
+      "status_basis": "Slice 1（Read＋Reword）程式在本機分支；只在產品外 harness 以合成資料＋mock model 驗過（67/67）；產品 build 對此分支未跑；Slice 2（Threads）、Slice 3（Procore Approval／Execution）未實作"
     },
     {
       "id": "fr.lab-renderer-adapter",
@@ -2980,8 +2984,7 @@
       ],
       "known_limitations": [
         "原型只做靜態閱讀，未在瀏覽器操作",
-        "SC-02／03／06／09 的啟動檢查、notice 對應、lint 只在規格，未實作",
-        "AI SDK 版本未鎖：產品 repo 實裝待 GAP-024",
+        "SC-02／05／06／07／09 已在 agent-core 程式與測試落實（harness）；SC-03 notice 已定義但要到 Slice 3 才會用到；SC-09 的 lint 以 boundary 測試＋ESLint 邊界代替，ESLint 尚未在產品跑",
         "E2E-FULL 依賴 PMS Revision Safety（B1–B3）"
       ],
       "owner": "Duck"
@@ -4646,7 +4649,9 @@
       "trust_boundary": "TB.LOCAL",
       "evidence": [
         "EV-HANDOVER",
-        "EV-ADR-0007"
+        "EV-ADR-0007",
+        "EV-AC-SLICE1-CODE",
+        "EV-AC-SLICE1-HARNESS"
       ],
       "status": "PROPOSED"
     },
@@ -5554,6 +5559,27 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "Duck 以自己 shell 的 read:packages token 執行，token 未落地、leak-scan clean。產品未合併、未部署；產品內尚無 agent-core（Vertical Slice 範圍）"
+    },
+    {
+      "id": "EV-AC-SLICE1-CODE",
+      "kind": "REPO_COMMIT",
+      "title": "pms-field-report-web 本機分支 feat/agent-core-slice1：56134fd 鎖 ai@7.1.5／@ai-sdk/react@4.0.201（同 E1b lockfile diff）＋3979f41 新增 frontend/src/agent-core（Context、BackendPort、PMS REST adapter、projects_list／reports_search／report_get／report_reword、createAgentRun）",
+      "ref": "~/e1-sdk-spike/web feat/agent-core-slice1 @ 3979f41（push 停用、未 MR）；接入說明 ~/agent-core-slice1/JARED-INTEGRATION.md、LEE-INTEGRATION.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "BackendPort 的 approvals／executions／procore 為 Slice 3 預留，現在一律 NotInSliceError；沒有 route、React UI、新 Backend API、Procore、真實模型",
+      "commit": "3979f41"
+    },
+    {
+      "id": "EV-AC-SLICE1-HARNESS",
+      "kind": "TEST_RESULT",
+      "title": "agent-core Slice 1 在產品外 harness（ai 7.1.5／zod 4.6.7，取自 E1 probe）：tsc exit 0；node --test 67/67（合成資料＋MockLanguageModelV4：Home 查詢→報告→改寫→結構化 Proposal→Accept／Undo、RJ-01–07、PM-01／03／05、SC-02／05／06／07／09、UI-PARTS v0.2 schema、邊界、FR Lab E01–E30）",
+      "ref": "~/agent-core-slice1/logs/harness-tsc.txt, agent-core-tests.txt",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "L2（mock）。產品內 install／typecheck／lint／test／build 尚未對這個分支跑（~/agent-core-slice1/run-slice1-verify.sh 待 Duck 以自己的 token 執行）。修正：snapshot digest 原本含預簽章 URL，正式環境每輪都會 SNAPSHOT_DIGEST_MISMATCH，已排除並加回歸測試"
     }
   ],
   "gaps": [

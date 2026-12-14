@@ -1,0 +1,81 @@
+{
+  "from": "0.5.0",
+  "to": "0.6.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "target.product-agent-runtime",
+      "fields": {
+        "source_path": [
+          "frontend/src/agent-core/（尚未建立）",
+          "frontend/src/agent-core/（本機分支 feat/agent-core-slice1，未合併）"
+        ],
+        "implementation_status": [
+          "NOT_STARTED",
+          "PARTIAL"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "PARTIAL"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "target.product-agent-runtime",
+      "field": "implementation_status",
+      "from": "NOT_STARTED",
+      "to": "PARTIAL"
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "PARTIAL"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "fr.agent-core-spec",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis"
+      ]
+    }
+  ],
+  "added_dependencies": [],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "structural": true,
+  "affected_views": [
+    "L0.target",
+    "L2.fr-push-procore"
+  ]
+}

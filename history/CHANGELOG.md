@@ -2,6 +2,27 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.6.0 — 2026-12-14
+
+Vertical Slice 1 implementation (agent-core on local branch, harness-verified)
+
+```
+ARCHITECTURE DELTA  v0.5.0 -> v0.6.0
+Changed components (1):
+  - target.product-agent-runtime: source_path frontend/src/agent-core/（尚未建立） -> frontend/src/agent-core/（本機分支 feat/agent-core-slice1，未合併）
+Status transitions (2):
+  - target.product-agent-runtime  implementation: NOT_STARTED -> PARTIAL
+  - target.product-agent-runtime  verification: UNVERIFIED -> PARTIAL
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (2):
+  - L0.target
+  - L2.fr-push-procore
+```
+
 ## v0.5.0 — 2026-12-14
 
 FR Phase 0 — Interface Decision & Integration Kickoff
