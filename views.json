@@ -1522,5 +1522,85 @@
         "依據：Discovery SIDE-EFFECTS §2–§3、ARCHITECTURE-OPTIONS F1–F3；沒有觀察線上行為。"
       ]
     }
-  ]
+  ],
+  "home": {
+    "title": "EagleAI Construction Domain — 現況",
+    "layers": [
+      {
+        "id": "entry",
+        "title": "入口：使用者與產品",
+        "style": "entry",
+        "tag_cdc": true,
+        "members": [
+          "sys.fubao",
+          "prod.eagle-vision",
+          "sys.field-report-product",
+          "prod.pms"
+        ]
+      },
+      {
+        "id": "domain",
+        "title": "Shared Construction Domain（已拆分）",
+        "caption": "營建 skill、規則與驗證；全部是候選，尚無核准的真實規則",
+        "style": "domain",
+        "members": [
+          "cdc.rule-assets",
+          "cdc.skills",
+          "cdc.evals",
+          "cdc.runner"
+        ]
+      },
+      {
+        "id": "ext",
+        "title": "延伸：已接上或可接上的地方",
+        "style": "ext",
+        "members": [
+          "cdc.fubao-consumer",
+          "cdc.runtime-input-interface",
+          "air.portable-package",
+          "fr.portable-assets"
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "Agent Execution",
+        "style": "agent",
+        "members": [
+          "agent.hermes",
+          "agent.claude-code",
+          "agent.codex-cli",
+          "sys.air"
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verification（驗證與把關）",
+        "style": "verify",
+        "members": [
+          "qa.judge",
+          "qa.apply-rules",
+          "air.acceptance-harness",
+          "fr.lab-pdf-verify"
+        ]
+      },
+      {
+        "id": "mini",
+        "title": "Mac mini 上現在在跑",
+        "style": "mini",
+        "members": [
+          "sys.qa-mr",
+          "sys.data-pipelines",
+          "sys.fr-phase0",
+          "sys.mini-host"
+        ]
+      },
+      {
+        "id": "target",
+        "title": "尚未做（目標・提案中）",
+        "caption": "自動列出所有提案中的元件",
+        "style": "target",
+        "auto": "proposed"
+      }
+    ]
+  }
 }

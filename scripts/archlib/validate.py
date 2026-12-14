@@ -232,6 +232,11 @@ def validate_all(root=ROOT, scan=True):
             if e not in A.ev:
                 errs.append("%s: unknown evidence %s" % (g["id"], e))
 
+    # ---- home stack ----
+    for ly in (views.get("home") or {}).get("layers", []):
+        for cid in ly.get("members", []):
+            if cid not in A.comps:
+                errs.append("views.json home layer %s: unknown component %s" % (ly["id"], cid))
     # ---- views ----
     shown_comps, shown_deps = set(), set()
     for vid, v in A.views.items():

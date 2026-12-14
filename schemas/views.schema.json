@@ -7,7 +7,22 @@
   "additionalProperties": false,
   "properties": {
     "$schema": {"type": "string"},
-    "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}}
+    "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}},
+    "home": {
+      "type": "object", "required": ["title", "layers"], "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string"},
+        "layers": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["id", "title", "style"], "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string"}, "title": {"type": "string"}, "caption": {"type": "string"},
+            "style": {"enum": ["entry", "domain", "ext", "agent", "verify", "mini", "target"]},
+            "members": {"type": "array", "items": {"type": "string"}},
+            "auto": {"enum": ["proposed"]},
+            "tag_cdc": {"type": "boolean"}
+          }}}
+      }
+    }
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"},

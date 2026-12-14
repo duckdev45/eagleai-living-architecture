@@ -101,6 +101,20 @@ a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-
 .hint{color:#64748b;font-size:12px;margin:4px 0}
 h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .svgwrap svg{width:100%;height:auto}
+.stk{background:#111827;border:1px solid #1e293b;border-radius:24px;padding:20px 20px 12px;margin:14px 0}
+.stk>h2{text-align:center;margin:0 0 14px;font-size:20px;color:#f8fafc}
+.ly{border-radius:18px;padding:12px 14px 14px;border:2px solid var(--c);background:var(--b)}
+.ly>h3{margin:0 0 2px;text-align:center;font-size:16px;color:var(--c)}.ly>.cap{text-align:center;color:#94a3b8;font-size:12.5px;margin-bottom:8px}
+.bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
+.b{border:1.5px solid var(--c);border-radius:14px;padding:10px 12px;text-align:center;background:rgba(15,23,42,.55)}
+.b.nb{border-style:dashed;opacity:.85}.b a{color:inherit;text-decoration:none}
+.b b{display:block;font-size:14.5px;color:#f1f5f9}.b .s{display:block;font-size:12px;color:#94a3b8;margin-top:3px;line-height:1.45}
+.b .st{display:block;font-size:11px;margin-top:6px;color:var(--c)}
+.cn{width:2px;height:16px;background:#475569;margin:0 auto}
+.entry{--c:#94a3b8;--b:transparent}.domain{--c:#3b82f6;--b:rgba(59,130,246,.07)}.ext{--c:#38bdf8;--b:rgba(56,189,248,.05)}
+.agent{--c:#10b981;--b:rgba(16,185,129,.07)}.verify{--c:#f59e0b;--b:rgba(245,158,11,.07)}.mini{--c:#94a3b8;--b:transparent}.target{--c:#a78bfa;--b:transparent}
+.ly.target{border-style:dashed}.stkn{font-size:12px;color:#64748b;text-align:center;margin:6px 0 2px}
+
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}@media(max-width:820px){.two{grid-template-columns:1fr}}
 .pan{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:20px 22px}
 .pan.dash{border-style:dashed;border-color:#475569;background:transparent}
@@ -142,6 +156,47 @@ def _home_item(A, cid, link=None, kids=True):
         out += "<details><summary>包含 %d 項</summary><ul>%s</ul></details>" % (len(ch), "".join(
             "<li>%s%s — %s</li>" % (_dot(A.classify(x["id"])), esc(x["name"]), esc(x["summary"])) for x in ch))
     return out + "</div>"
+
+
+DEP_ZH = {"DEPLOYED": "已部署", "LAB_ONLY": "僅在 Lab", "NOT_DEPLOYED": "尚未部署", "UNKNOWN": "部署 UNKNOWN"}
+HOME_LINK = {"sys.fubao": "L1.fubao-rag", "sys.qa-mr": "L1.qa-mr", "sys.fr-phase0": "L1.field-report", "sys.mini-host": "L1.mini",
+             "sys.field-report-product": "L1.field-report", "sys.air": "L1.agent-runtime", "agent.hermes": "L1.agent-runtime",
+             "cdc.rule-assets": "L1.cdc", "cdc.skills": "L1.cdc", "cdc.evals": "L1.cdc", "cdc.runner": "L1.cdc"}
+
+
+def _cdc_connected(A, cid):
+    mine = {cid} | {c["id"] for c in A.comps.values() if c.get("parent") == cid}
+    cdc = {c["id"] for c in A.comps.values() if c["id"].startswith("cdc.")} | {"sys.cdc"}
+    return any((d["source"] in mine and d["target"] in cdc) or (d["target"] in mine and d["source"] in cdc) for d in A.deps.values())
+
+
+def _stack(A, home):
+    out = ['<div class="stk"><h2>%s</h2>' % esc(home["title"])]
+    for i, ly in enumerate(home["layers"]):
+        ids = list(ly.get("members", []))
+        if ly.get("auto") == "proposed":
+            ids = sorted(c["id"] for c in A.comps.values() if c["lifecycle_status"] in ("PROPOSED", "APPROVED") and c["layer"] != "external")
+        boxes = []
+        for cid in ids:
+            c = A.comps[cid]
+            nb = c["lifecycle_status"] in ("PROPOSED", "APPROVED") or c["implementation_status"] in ("NOT_STARTED",)
+            st = [LIFE_ZH.get(c["lifecycle_status"], c["lifecycle_status"])]
+            if c["deployment_status"] in DEP_ZH:
+                st.append(DEP_ZH[c["deployment_status"]])
+            if ly.get("tag_cdc"):
+                st.append("已接 CDC（Lab 內）" if _cdc_connected(A, cid) else "尚未接 CDC")
+            name = esc(c["name"])
+            lk = HOME_LINK.get(cid)
+            if lk and lk in A.views:
+                name = '<a href="%s.html">%s</a>' % (esc(lk), name)
+            boxes.append('<div class="b%s"><b>%s</b><span class="s">%s</span><span class="st">%s</span></div>' % (
+                " nb" if nb else "", name, esc(c["summary"]), esc(" · ".join(st))))
+        if i:
+            out.append('<div class="cn"></div>')
+        out.append('<div class="ly %s"><h3>%s</h3>%s<div class="bx">%s</div></div>' % (
+            esc(ly["style"]), esc(ly["title"]), ('<div class="cap">%s</div>' % esc(ly["caption"])) if ly.get("caption") else "", "".join(boxes)))
+    out.append('<div class="stkn">層與層之間的線只表示分層，不表示每個方塊互相連接；實際依賴在下方詳細圖。虛線框＝尚未做。</div></div>')
+    return "".join(out)
 
 
 def _home(A):
@@ -240,10 +295,11 @@ def build_report(A, state_delta, change_res, adrs, root):
             ("decisions.html", "決策 ADR", "架構決策與核准狀態"),
             ("legend.html", "圖例", "顏色、線型、圓點的意思"),
             ("protocol.html", "更新規則", "每次工作結束時怎麼同步這份架構")))
-    home = ('<div class="card"><p style="margin:0">Mac mini 上現在實際在跑的東西，以及已拆分出來的營建 skill 和它們的延伸。'
-            '資料自動生成；圓點顏色＝驗證程度，標籤＝生命週期。</p>%s</div>' % nums + _minileg() + _home(A) +
-            '<details class="card"><summary style="cursor:pointer">所有詳細架構圖（L0 整體／L1 子系統／L2 功能／L3 流程）</summary>%s%s</details>' % (
-                '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。</div><div class="svgwrap">%s</div>' % l0svg, "".join(cards) + more))
+    home = ('<div class="card"><p style="margin:0">Mac mini 上現在實際在跑的東西，以及已拆分出來的營建 skill 和它們的延伸。資料自動生成。</p>%s</div>' % nums +
+            _stack(A, A.views_doc["home"]) +
+            '<details class="card"><summary style="cursor:pointer">展開：Mac mini 各系統細項、營建核心與延伸清單</summary>%s</details>' % _home(A) +
+            '<details class="card"><summary style="cursor:pointer">所有詳細架構圖（L0／L1／L2／L3，有線條與編號）</summary>%s%s%s</details>' % (
+                _minileg(), '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。</div><div class="svgwrap">%s</div>' % l0svg, "".join(cards) + more))
     pages["index.html"] = _page(meta, "EagleAI／Mac mini 架構", home, "index.html")
     # ---- reference pages --------------------------------------------------------------
     pages["legend.html"] = _page(meta, "圖例", _legend_html(), "legend.html")
