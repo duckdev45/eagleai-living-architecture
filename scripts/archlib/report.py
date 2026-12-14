@@ -4,6 +4,7 @@ import html
 import json
 import os
 
+from . import guide
 from .model import CLASS_LABEL, LEVEL_ORDER, STATUS_FIELDS
 from .render import COLORS, DASHED_CLASSES, render_svg, esc
 
@@ -115,10 +116,6 @@ h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .agent{--c:#10b981;--b:rgba(16,185,129,.07)}.verify{--c:#f59e0b;--b:rgba(245,158,11,.07)}.mini{--c:#94a3b8;--b:transparent}.target{--c:#a78bfa;--b:transparent}
 .ly.target{border-style:dashed}.stkn{font-size:12px;color:#64748b;text-align:center;margin:6px 0 2px}
 
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;border-bottom:1px solid #1e293b;position:sticky;top:0;background:#0b1120;z-index:5;padding-top:6px}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#94a3b8;font:inherit;font-size:14.5px;padding:10px 14px;cursor:pointer;white-space:nowrap}
-.tabs button.on{color:#f8fafc;border-bottom-color:#22d3ee;font-weight:600}
-.js .tabp{display:none}.js .tabp.on{display:block}
 .meter{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}.meter div{font-size:12.5px;color:#94a3b8}.meter b{display:block;font-size:24px;color:#f1f5f9;line-height:1.1}
 .row3{display:grid;grid-template-columns:1fr;gap:6px}.gl{border:1px solid #1e293b;border-radius:12px;padding:9px 12px;background:#0f172a}.gl b{color:#f1f5f9;font-size:14px}.gl .s{color:#94a3b8;font-size:12.5px;margin-top:2px;line-height:1.5}
 .gl .p{font-size:11px;border-radius:999px;padding:0 7px;margin-right:6px;border:1px solid #475569;color:#cbd5e1}.gl .p.blk{border-color:#f87171;color:#fca5a5}
@@ -136,10 +133,6 @@ h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .it details{margin:4px 0 0 16px}.it details summary{font-size:12px;color:#64748b;cursor:pointer}.it details ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:#94a3b8}.it details li{margin:2px 0}
 
 """
-TAB_JS = '''<script>(function(){var d=document.documentElement;d.classList.add('js');var bs=[].slice.call(document.querySelectorAll('.tabs button')),ps=[].slice.call(document.querySelectorAll('.tabp'));
-function go(id){bs.forEach(function(b){b.classList.toggle('on',b.dataset.t===id)});ps.forEach(function(p){p.classList.toggle('on',p.id==='tab-'+id)});}
-bs.forEach(function(b){b.addEventListener('click',function(){go(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)})});
-var h=location.hash.slice(1);go(bs.some(function(b){return b.dataset.t===h})?h:'now');})();</script>'''
 HL_JS = """<script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
 var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
 function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}
@@ -224,8 +217,8 @@ def _runner_tab(A, rn):
     comps = [A.comps[i] for i in scope]
     n = len(comps)
     cnt = lambda f, vals: sum(1 for c in comps if c[f] in vals)
-    meter = ('<div class="meter"><div><b>%d</b>個零件</div><div><b>%d</b>已驗證</div><div><b>%d</b>部分驗證</div><div><b>%d</b>已部署到產品</div></div>'
-             % (n, cnt("verification_status", ("VERIFIED",)), cnt("verification_status", ("PARTIAL", "UNVERIFIED", "UNKNOWN")),
+    meter = ('<div class="meter"><div><b>%d</b>個元件</div><div><b>%d</b>已驗證</div><div><b>%d</b>部分驗證</div><div><b>%d</b>已部署到產品</div></div>'
+             % (n, cnt("verification_status", ("VERIFIED",)), cnt("verification_status", ("PARTIAL",)),
                 cnt("deployment_status", ("DEPLOYED",))))
     def box(c):
         st = [LIFE_ZH.get(c["lifecycle_status"], c["lifecycle_status"]), VER_ZH.get(c["verification_status"], c["verification_status"]), DEP_ZH.get(c["deployment_status"], "")]
@@ -239,11 +232,23 @@ def _runner_tab(A, rn):
     gaps = sorted([g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN" and (set(g["components"]) & (set(scope) | set(rn.get("target", [])) | {"sys.cdc", "sys.air"}))],
                   key=lambda g: (not g["blocker"], g["priority"], g["id"]))
     stack = ('<div class="stk">' + layer("Domain Core（規則、skill、eval）", "domain", core) + '<div class="cn"></div>' +
-             layer("Runner（執行器，已凍結）", "agent", runner) + '<div class="cn"></div>' +
+             layer("Runner（任務執行器）", "agent", runner) + '<div class="cn"></div>' +
              layer("打包與驗證可攜性", "ext", pack, "是否真的不綁 Python／Hermes／某家公司的證明") + '<div class="cn"></div>' +
-             '<div class="ly target"><h3>要接去哪（目標・未決定）</h3><div class="bx">%s</div></div></div>' % tgt)
-    return ('<div class="card"><b>%s</b><p class="muted" style="margin:6px 0 0">%s</p>%s</div>' % (esc(rn["title"]), esc(rn["summary"]), meter) + stack +
-            '<h2 class="sec">還缺什麼才能獨立（%d 項開放缺口，依阻擋與優先度排序）</h2><div class="row3">%s</div>' % (len(gaps), "".join(_gl(g) for g in gaps)))
+             '<div class="ly target"><h3>產品整合目標</h3><div class="bx">%s</div></div></div>' % tgt)
+    intro = ('<div class="card"><h2>%s</h2><p>營建核心提供工種與規則，AIR 負責選擇工具、執行任務和留下回執。'
+             '目標是讓產品可以換用其他執行環境，不必依賴 Hermes。</p>'
+             '<div class="quick"><a href="#classify">試跑工種分類 →</a><a href="#contract">試跑合約檢查 →</a>'
+             '<a href="#inspect">試跑現場查驗 →</a><a href="L3.air-run-lifecycle.html">執行流程圖 →</a></div>'
+             '%s<p class="muted">驗證與部署分開計算。各元件的驗證範圍不同，數量無法換算成產品完成率。</p></div>'
+             % (esc(rn["title"]), meter))
+    proof = ''.join('<div class="gl"><b>%s</b><div class="s">%s</div></div>' %
+                    (label, esc(A.comps[key].get("status_basis") or "尚無驗證說明"))
+                    for key, label in (("air.runner", "執行器驗收"), ("air.runtime-input", "外部輸入檢查")))
+    return (intro + '<div class="row3">%s</div>' % proof +
+            '<h2 class="sec">距離產品整合還缺什麼（%d 項）</h2>'
+            '<p class="muted">依阻擋與優先度列出開放缺口，尚未核定執行計畫。</p><div class="row3">%s</div>' %
+            (len(gaps), "".join(_gl(g) for g in gaps)) +
+            '<h2 class="sec">元件分層與整合目標</h2>' + stack)
 
 
 def _wip_tab(A):
@@ -260,8 +265,8 @@ def _wip_tab(A):
         secs.append('<h3 style="font-size:14px;color:#cbd5e1;margin:18px 0 6px">%s</h3><div class="row3">%s</div>' % (esc(pc["name"]), items))
     blk = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN" and g["blocker"]]
     p0 = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN" and not g["blocker"] and g["priority"] == "P0"]
-    return ('<div class="card"><b>WIP：還在做、還沒定案的東西</b><p class="muted" style="margin:6px 0 0">實驗中或候選的元件（不含已凍結），以及卡住的缺口。全部尚未進產品。</p></div>'
-            '<h2 class="sec">卡住（阻擋）與 P0</h2><div class="row3">%s</div><h2 class="sec">實驗中／候選（%d 項）</h2>%s') % (
+    return ('<div class="card"><b>進行中的工作與待解問題</b><p class="muted" style="margin:6px 0 0">先列出阻擋進度或最優先處理的問題，再按系統列出實驗中與候選的元件。</p></div>'
+            '<h2 class="sec">阻擋進度或優先級為 P0</h2><div class="row3">%s</div><h2 class="sec">實驗中／候選（%d 項）</h2>%s') % (
         "".join(_gl(g) for g in blk + p0), len(live), "".join(secs))
 
 
@@ -290,12 +295,14 @@ def _home(A):
 
 def _page(meta, title, body, active=None, extra_head=""):
     nav = "".join('<a href="%s"%s>%s</a>' % (h, ' style="border-color:#22d3ee;color:#22d3ee"' if h == active else "", esc(t)) for h, t in NAV)
-    return ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    head = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s%s</style></head><body>'
-            '<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · 證據截止 <b>%s</b></div></header>'
-            '<main>%s</main>%s</body></html>') % (
-        esc(title + " · " + meta["title"]), CSS, PAGE_CSS, nav, esc(title), esc(meta["architecture_version"]),
-        esc(meta["last_updated"]), esc(meta["evidence_cutoff"]), body, HL_JS)
+            % (esc(title + " · " + meta["title"]), CSS, PAGE_CSS + (guide.STYLE if active == "index.html" else "")))
+    if active != "index.html":
+        body = ('<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · 證據截止 <b>%s</b></div></header>'
+                '<main>%s</main>' % (nav, esc(title), esc(meta["architecture_version"]),
+                                     esc(meta["last_updated"]), esc(meta["evidence_cutoff"]), body))
+    return head + body + HL_JS + '</body></html>'
 
 
 def _minileg():
@@ -362,14 +369,21 @@ def build_report(A, state_delta, change_res, adrs, root):
             ("legend.html", "圖例", "顏色、線型、圓點的意思"),
             ("protocol.html", "更新規則", "每次工作結束時怎麼同步這份架構")))
     hm = A.views_doc["home"]
-    tab_now = (_stack(A, hm) +
+    tab_now = (nums + '<div class="quick"><a href="L1.agent-runtime.html">Agent Harness 架構 →</a>'
+               '<a href="L1.mini.html">Mac mini 服務 →</a><a href="CT.current-vs-target.html">現況與目標 →</a>'
+               '<a href="CHG.latest.html">版本變更 →</a></div>' + _stack(A, hm) +
                '<details class="card"><summary style="cursor:pointer">展開：Mac mini 各系統細項、營建核心與延伸清單</summary>%s</details>' % _home(A) +
                '<details class="card"><summary style="cursor:pointer">所有詳細架構圖（L0／L1／L2／L3，有線條與編號）</summary>%s%s%s</details>' % (
                    _minileg(), '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。</div><div class="svgwrap">%s</div>' % l0svg, "".join(cards) + more))
-    home = (nums + '<div class="tabs"><button data-t="now">Mac mini 現在架構總覽</button><button data-t="runner">可獨立的 Construction Runner（plan）</button><button data-t="wip">WIP</button></div>'
-            '<section class="tabp on" id="tab-now">%s</section><section class="tabp" id="tab-runner">%s</section><section class="tabp" id="tab-wip">%s</section>' % (
-                tab_now, _runner_tab(A, hm["runner"]), _wip_tab(A)) + TAB_JS)
-    pages["index.html"] = _page(meta, "EagleAI／Mac mini 架構", home, "index.html")
+    def label(mapping, field):
+        return lambda c: esc(mapping.get(c[field], c[field]))
+
+    usage = guide.guide(A, label({**DEP_ZH, "LAB_ONLY": "僅供試跑"}, "deployment_status"),
+                        label({**VER_ZH, "UNVERIFIED": "缺少測試紀錄"}, "verification_status"),
+                        label(LIFE_ZH, "lifecycle_status"))
+    home = guide.landing(A, NAV, [("guide", "使用指南", usage), ("runner", "營建 Runner", _runner_tab(A, hm["runner"])),
+                                 ("wip", "待解問題", _wip_tab(A)), ("now", "架構總覽", tab_now)])
+    pages["index.html"] = _page(meta, "Agent Harness 進度與使用指南", home, "index.html")
     # ---- reference pages --------------------------------------------------------------
     pages["legend.html"] = _page(meta, "圖例", _legend_html(), "legend.html")
     pages["gaps.html"] = _page(meta, "Known Gaps", _gaps_html(A), "gaps.html")
