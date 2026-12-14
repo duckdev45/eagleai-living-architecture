@@ -107,6 +107,6 @@ implementation=NOT_STARTED  verification=UNVERIFIED  deployment=NOT_DEPLOYED  li
 <text class="el" x="850.0" y="833">8  Field Report Web ↔ 產品 Agent Core ｜useChat：ClientContext＋messages 進，UI parts 串流出（同 repo 的 Next route）</text>
 <text class="el" x="850.0" y="848">9  產品 Agent Core → PMS Agent API ｜建立 ApprovalRequest、轉送使用者 decision、啟動 execution、保存 thread（使用者 bearer）</text>
 <text class="el" x="850.0" y="863">10  PMS Agent API → Procore 推送 adapter ｜核准後執行 Export Plan（Idempotency-Key、opId、對帳）</text>
-<text class="h3" x="24" y="889">Repo commits：fr-phase0-lab@d445c1c · gitlab eagle-ai/pms/field-report/pms-field-report-web@3979f41 · gitlab eagle-ai/pms/field-report/pms-field-report-web@e2d027a · gitlab eagle-ai/pms/fullstack/pms@14d4d3a · gitlab eagle-ai/sandbox/sandbox-fullstack@6efa1f2</text>
+<text class="h3" x="24" y="889">Repo commits：fr-phase0-lab@d445c1c · gitlab eagle-ai/pms/field-report/pms-field-report-web@e2d027a · gitlab eagle-ai/pms/field-report/pms-field-report-web@f94800a · gitlab eagle-ai/pms/fullstack/pms@14d4d3a · gitlab eagle-ai/sandbox/sandbox-fullstack@6efa1f2</text>
 <text class="h3" x="24" y="907">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
 </svg>

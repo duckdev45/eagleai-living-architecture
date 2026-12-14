@@ -2791,7 +2791,7 @@
       "responsibility": "驗證 Context Envelope、提供 Read／Client-Draft／Server Action tools、以 data part 串流 UI；以使用者本人 token 呼叫 PMS。",
       "repository": "gitlab eagle-ai/pms/field-report/pms-field-report-web",
       "source_path": "frontend/src/agent-core/（本機分支 feat/agent-core-slice1，未合併）",
-      "commit": "3979f41",
+      "commit": "f94800a",
       "execution_environment": "AWS",
       "implementation_status": "PARTIAL",
       "verification_status": "PARTIAL",
@@ -2810,10 +2810,11 @@
         "EV-E1-PRODUCT-INSTALL-BLOCKED",
         "EV-E1B-PRODUCT-VERIFY",
         "EV-AC-SLICE1-CODE",
-        "EV-AC-SLICE1-HARNESS"
+        "EV-AC-SLICE1-HARNESS",
+        "EV-AC-SLICE1-PRODUCT-VERIFY"
       ],
       "known_limitations": [
-        "Slice 1 只在本機分支、未 MR、未部署；產品內 install／typecheck／lint／test／build 對此分支未驗證",
+        "Slice 1 只在本機分支（f94800a）、未推送／MR、未部署；產品內 install／typecheck／lint／test（443/443）／build 已 exit 0，但仍只有 mock 驗證",
         "沒有 route handler 與 React UI（Jared）；ALIGN-J 項目未對齊",
         "Slice 3 的 approvals／executions／procore port 只有介面，呼叫即 NotInSliceError；PMS Agent API 未存在",
         "最新修訂版以 report/query 的 reportNo＋revision 推算（列表無 parentId，ALIGN-L 2／X2）；預簽章 URL 是否每次重簽待 Lee 確認",
@@ -2822,7 +2823,7 @@
       ],
       "owner": "Duck",
       "approved_by": "ADR-0006",
-      "status_basis": "Slice 1（Read＋Reword）程式在本機分支；只在產品外 harness 以合成資料＋mock model 驗過（67/67）；產品 build 對此分支未跑；Slice 2（Threads）、Slice 3（Procore Approval／Execution）未實作"
+      "status_basis": "Slice 1（Read＋Reword）程式在本機分支 f94800a；產品內 install／typecheck／lint／test 443/443／build 通過，行為只以合成資料＋mock model 驗證；Slice 2（Threads）、Slice 3（Procore Approval／Execution）未實作"
     },
     {
       "id": "fr.lab-renderer-adapter",
@@ -5580,6 +5581,16 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "L2（mock）。產品內 install／typecheck／lint／test／build 尚未對這個分支跑（~/agent-core-slice1/run-slice1-verify.sh 待 Duck 以自己的 token 執行）。修正：snapshot digest 原本含預簽章 URL，正式環境每輪都會 SNAPSHOT_DIGEST_MISMATCH，已排除並加回歸測試"
+    },
+    {
+      "id": "EV-AC-SLICE1-PRODUCT-VERIFY",
+      "kind": "TEST_RESULT",
+      "title": "pms-field-report-web feat/agent-core-slice1 @ f94800a：install（3979f41 以 token 實裝；f94800a 以 --frozen-lockfile --offline）／typecheck／test 443/443（既有 375 與 E1b baseline 同名全過、新增 68）／lint 0 problems／build 全 exit 0",
+      "ref": "~/agent-core-slice1/product-verify（3979f41，Duck 執行）、product-verify-final（f94800a）；MR 套件 ~/agent-core-slice1/mr/",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "3979f41 原本 lint 有 21 errors（import 排序），已用 eslint --fix 修正（eaec076、7fd7dcb）；token 未落地、leak-scan clean。未推送、未 MR、未部署"
     }
   ],
   "gaps": [

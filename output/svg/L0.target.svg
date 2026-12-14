@@ -197,7 +197,7 @@ implementation=NOT_STARTED  verification=UNVERIFIED  deployment=NOT_DEPLOYED  li
 <text class="el" x="714.0" y="1949">17  Slack ↔ Agent Harness ｜Slack 訊息與按鈕事件進，回覆出</text>
 <text class="el" x="714.0" y="1964">18  Anthropic（Claude） ↔ Agent Harness ｜prompt 進、回應出</text>
 <text class="el" x="714.0" y="1979">19  Anthropic（Claude） ↔ fubot RAG ｜僅共用規範題、無案名／人名／金額才送 Claude</text>
-<text class="h3" x="24" y="2020">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · eagle-vision@9e4db16 · gitlab eagle-ai/pms/field-report/pms-field-report-web@3979f41 · gitlab eagle-ai/pms/fullstack/pms@14d4d3a · qa-tickets＋eagle-qa（本機 git，</text>
+<text class="h3" x="24" y="2020">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · eagle-vision@9e4db16 · gitlab eagle-ai/pms/field-report/pms-field-report-web@f94800a · gitlab eagle-ai/pms/fullstack/pms@14d4d3a · qa-tickets＋eagle-qa（本機 git，</text>
 <text class="h3" x="24" y="2034">無 remote）@7cbfe8e</text>
 <text class="h3" x="24" y="2052">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
 </svg>

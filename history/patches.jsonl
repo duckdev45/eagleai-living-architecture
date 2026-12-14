@@ -5,3 +5,4 @@
 {"digest":"76766c1559c42ae1fb96d8e4b3f5e56c1567556a5d55c140ed1bd4d154d78af5","note":"Agent Core spec v0.2: E1 D1–D10 folded in; product install still blocked (GAP-024)","patch_id":"agent-core-spec-v02-20261214-1","version":"0.5.0"}
 {"digest":"d10297f6f51100832b421cb4d3c5a6536a3b90b084c0fdbb25cada919a024c17","note":"E1b: AI SDK v7 verified in pms-field-report-web (experimental branch); GAP-024 closed","patch_id":"e1b-product-verify-20261214-1","version":"0.5.0"}
 {"digest":"567f12eaded157671aca3ae0040a0a46a4bffb6267ab46f040c173e6e9500c5e","note":"Vertical Slice 1 implementation (agent-core on local branch, harness-verified)","patch_id":"agent-core-slice1-20261214-1","version":"0.6.0"}
+{"digest":"93fc23ffed589959a6400677b83a4c189117b838f1a289b2c5b485c270ce4db5","note":"Slice 1 product verification on feat/agent-core-slice1","patch_id":"agent-core-slice1-20261214-2","version":"0.6.0"}
