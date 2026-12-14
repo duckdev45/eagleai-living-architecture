@@ -131,7 +131,7 @@ def build_report(A, state_delta, change_res, adrs, root):
     nav = ('<nav><a href="#summary">摘要</a><a href="#legend">圖例</a>%s<a href="#gaps">Known Gaps</a><a href="#protocol">更新規則</a>'
            '<a href="#adrs">ADR</a><a href="#register">元件清冊</a><a href="#evidence">證據</a></nav>') % "".join(toc)
     main = [_summary_html(A), _legend_html(), "".join(sections), _gaps_html(A), _protocol_html(), _adr_html(adrs), _register_html(A), _evidence_html(A)]
-    page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
             '<title>%s</title><style>%s</style></head><body>%s%s<main>%s</main></body></html>') % (
         esc(meta["title"]), CSS, head, nav, "\n".join(main))
     manifest = {"architecture_version": meta["architecture_version"], "last_updated": meta["last_updated"],

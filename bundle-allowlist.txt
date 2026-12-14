@@ -1,4 +1,6 @@
 # Files that may leave this machine (arch.py bundle). Anything not listed is NOT shared.
+README.md
+vercel.json
 ARCHITECTURE.md
 AGENTS.md
 CLAUDE.md
