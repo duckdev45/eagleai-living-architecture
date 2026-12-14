@@ -5,3 +5,5 @@ __pycache__/
 dist/
 .DS_Store
 .sync-stamp
+.arch.lock.*/
+.arch-txn

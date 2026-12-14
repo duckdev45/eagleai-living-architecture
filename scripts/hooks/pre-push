@@ -1,4 +1,14 @@
 #!/bin/sh
-# Block a push if the architecture data does not validate (includes the leak scan).
+# Publication gate: EVERY commit being pushed (not only the tip: intermediate commits become public history too)
+# must pass `arch.py publish-check` (publishable-data allowlist, leak scan incl. local denylist, valid model,
+# views generated from that model).
 cd "$(git rev-parse --show-toplevel)" || exit 1
-python3 scripts/arch.py validate >/dev/null 2>&1 || { echo "pre-push: arch.py validate failed - push blocked (run: python3 scripts/arch.py validate)" >&2; exit 1; }
+z=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$z" ] && continue
+  if [ "$rsha" = "$z" ]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  for c in $(git rev-list $range); do
+    python3 scripts/arch.py publish-check --ref "$c" >&2 || { echo "pre-push: publication blocked at commit $c" >&2; exit 1; }
+  done
+done
+exit 0

@@ -112,18 +112,26 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 ### 5.2 流程
 
 **Before**
-1. 讀與本次工作相關的元件與依賴（`architecture.json`，用元件 ID 搜尋）。
-2. 記下 `python3 ~/architecture/scripts/arch.py hash` 的輸出（＝最後一次 sync 的資料雜湊，之後給 `--base`）。
+1. **先**記下 `python3 ~/architecture/scripts/arch.py hash`（＝你讀到的資料雜湊，之後給 `--base`），**再**讀與本次工作相關的元件與依賴（`architecture.json`，用元件 ID 搜尋）。
 3. 只動本輪會影響的子系統；不修改無關元件。
 
 **During** — 記下有意義的變更：元件增減、依賴、資料流、信任邊界、職責、執行環境、驗收狀態、Candidate／Frozen／Deprecated。
 
 **After**（有觸發條件時）
-1. 依**實際程式與執行證據**改 `architecture.json`（必要時 `views.json`）。新增證據條目；狀態只能被證據推進（見 §2 硬規則）。保留原本的元件 ID，不要為了改名而刪建。
-2. 新的架構決策 → 在 `decisions/` 新增 ADR（沒有人核准就寫 `PROPOSED`）。
-3. 執行：`python3 ~/architecture/scripts/arch.py sync --base <Before 記下的 hash> --note "<Work Package 名稱>"`。
-   它會取得鎖、驗證、必要時發行新版本（快照＋Delta＋CHANGELOG）、重生成 HTML／SVG，並印出 Architecture Delta。
+1. 依**實際程式與執行證據**寫一個 patch 檔（JSON，放在你自己的工作目錄，不放進 `~/architecture`）。**不要直接編輯 `architecture.json`**：
+   ```json
+   {"patch_id": "<WP 名稱>-<日期>-<序號>", "note": "<Work Package 名稱>",
+    "ops": [{"op": "set", "collection": "components", "id": "<元件 ID>", "fields": {"verification_status": "PARTIAL", "...": "..."}},
+            {"op": "add", "collection": "evidence", "value": {"id": "EV-...", "...": "..."}},
+            {"op": "add_decision", "file": "ADR-0006-xxx.md", "text": "# ...\nStatus: PROPOSED\n..."}]}
+   ```
+   `collection`：components／dependencies／evidence／gaps／trust_boundaries／views。只能 `set`、`add`、`add_decision`；移除用 `lifecycle_status`，不刪條目。狀態只能被證據推進（見 §2 硬規則）；保留原本的元件 ID。新的架構決策沒有人核准就寫 `PROPOSED`。
+2. 執行：`python3 ~/architecture/scripts/arch.py apply --base <Before 記下的 hash> --patch <patch 檔>`。
+   **整個讀取—修改—寫入都在同一把鎖內**：比對 `--base` 與目前資料（compare-and-swap）→ 在暫存副本套用 → 驗證 → 必要時發行新版本（快照＋Delta＋CHANGELOG）→ 重生成 HTML／SVG → 全部成功才逐檔原子換入，並印出 Architecture Delta。任何一步失敗，正式目錄不變。
+3. 成功後 `git -C ~/architecture add -A && git -C ~/architecture commit -m "<WP>: <摘要>"`。commit 會自動推到 GitHub、由 Vercel 發布（Duck 授權，見 §7）；push 前 `pre-push` 會擋下不合格的 commit。
 4. 把 Delta 的重點附在任務回報裡。
+
+`sync` 只用在單一寫入者的情況：重生成圖、或完成一次中斷的 `apply`（`status` 會提示）。
 
 ### 5.3 回報字串（固定三種，不得自創）
 
@@ -131,13 +139,17 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 |---|---|
 | 沒有架構變化 | `ARCHITECTURE_UNCHANGED`（不產生新版本、不改圖） |
 | 有變化且同步成功 | Architecture Delta（見 §6） |
-| 驗證失敗、鎖被占用、`--base` 不符、任何錯誤 | `ARCHITECTURE_SYNC_FAILED` ＋原因。**不得假裝已同步**；在任務回報中列為未完成項目 |
+| 驗證失敗、鎖被占用、`--base` 不符、渲染失敗、架構根目錄設定錯誤、任何錯誤 | `ARCHITECTURE_SYNC_FAILED` ＋原因。**不得假裝已同步**；在任務回報中列為未完成項目 |
+
+同一個 `patch_id` 內容相同時重送 → `ARCHITECTURE_UNCHANGED (duplicate)`；內容不同 → 失敗。patch 套上去沒有任何差異 → `ARCHITECTURE_UNCHANGED`，不產生版本。
 
 ### 5.4 多個 agent 同時更新
 
-- `sync` 以 `.arch.lock`（原子 mkdir）互斥；鎖滿 15 分鐘或持有者已不存在才會被接管。
-- `--base` 不符＝在你讀完之後，別的 agent 已 sync 出新版本：**重新讀 architecture.json，在最新內容上重做你的變更，取新的 hash，再 sync**。你自己的修改不會讓 `--base` 不符。不得硬覆蓋、不得刪鎖。
-- 一次只改自己的元件／依賴；不要重排或重寫整個檔案（用 `patch` 改局部）。
+- `apply`／`sync` 以 `.arch.lock` 互斥：鎖目錄連同 owner 檔一次以 rename 原子出現；持有者行程已不存在或滿 15 分鐘才會被接管（接管本身也是 rename，只有一個人成功）；只有持有者會移除它。
+- `apply` 回 `stale base`＝在你讀完之後別的 agent 已套用變更：**重新取 hash、重新讀 architecture.json、在最新內容上重做 patch（新的 `patch_id`），再 apply**。不得硬覆蓋、不得刪鎖。
+- 有人直接改了 `architecture.json` 而沒有同步時，`apply` 一律拒絕（不會把別人的半成品一起發行）；先查明是誰的，確定合法才用 `sync` 收尾。
+- 中斷（行程被殺）：資料檔一定完整；留下 `.arch-txn` 時 `status` 會回 `ARCHITECTURE_SYNC_PENDING`，`apply` 會拒絕，直到有人 `sync` 收尾。
+- 驗收：`python3 tests/acceptance.py`（全部在一次性副本上；兩個／六個行程同時寫、過期 base、重送、no-op、中斷寫入、渲染失敗、根目錄 fail-closed、跨 Python 版本、發布閘門；最後確認正式目錄與全域設定沒被碰）。
 
 ### 5.5 與測試、安全閘門的關係
 
@@ -154,7 +166,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 | Hermes（default profile） | `~/.hermes/SOUL.md` 末段三行＋skill `architecture-sync`（只是指標） | work profile（1GO）刻意不動 |
 
 - 「這次工作有沒有觸發」是判斷題，無法由程式判定；程式能強制的只有「資料改了就必須 sync」（Stop hook）與「sync 不成功不得宣稱已同步」。
-- 環境變數 `ARCH_HOME` 可把整套指向另一份副本（測試用）。**Claude Code、Codex 會遵守；Hermes 的 terminal 工具不傳環境變數，所以固定用 `~/architecture`**（驗證 Hermes 時要在真實目錄做，之後用 git 還原）。
+- **測試一律用副本，設定錯誤就失敗（fail closed）**：`arch.py`／`arch-hook.py` 依序看 `--root`、從目前目錄往上找到的 `.arch-home` 標記檔（內容是副本路徑）、`ARCH_HOME`；任何一個有給但無效、或彼此不一致 → 直接失敗（exit 3），**不會退回 `~/architecture`**。都沒給時才用腳本所在的目錄。`arch.py where` 印出實際會動的目錄。Hermes 的 terminal 不傳環境變數，所以 Hermes 測試要在含 `.arch-home` 的工作目錄裡跑（不要再拿真實目錄測）。
 - 實測（12/14，任務 prompt 完全不提架構）：Claude Code、Codex、Hermes 各跑「新增本機服務」（有架構變更）與「改 README 錯字」（無變更）。前者三者都自行讀 §5、更新 architecture.json、跑 `sync` 並在回報附 Delta；後者都沒有動資料（Claude Code、Codex 回報 `ARCHITECTURE_UNCHANGED`；Hermes 第一次只說「不需要同步」，SOUL.md 改成「一律回報三種字串之一」後重跑通過）。Stop hook 對抗測試：prompt 明令不准跑 arch.py，hook 仍擋了一次，agent 如實回報 `ARCHITECTURE_SYNC_PENDING`，沒有假裝同步。
 - 第一版 `--base` 拿「目前內容」比對，agent 一改檔就必然不符（三個 agent 都踩到）；已改成比對「最後一次 sync 的狀態」。
 - 不新增排程、服務或 orchestrator；hook 只在 agent 回合結束時被動執行一次（毫秒級）。
@@ -167,7 +179,12 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 
 - **不放**：密碼、token、金鑰、客戶原始資料、住戶個資、金額、廠商報價、私有合約內容、未核准跨公司分享的資料。證據條目只記出處。
 - `validate` 內建洩漏掃描（金鑰樣式、email、內網 IP、Slack ID、錯誤的公司名寫法）；另可在**本機**放 `~/.config/architecture/denylist.txt`（每行一個受限詞，例如案名、合約代碼）——這個檔案不在 repo 內。
-- 對外交付只用 allowlist：`arch.py bundle`（只複製 `bundle-allowlist.txt` 列的檔，並再掃一次）。
+- **對外發布（Duck 2026-12-14 授權）**：本 repo 的 commit 由 `post-commit` 自動推到 GitHub，Vercel 從 `output/` 發布 https://eagleai-living-architecture.vercel.app/ 。不需要逐次人工核准，但每個被推送的 commit 都要通過 `pre-push` 的 `arch.py publish-check`：
+  - git 裡的每個檔都要列在 `bundle-allowlist.txt`（可發布資料 allowlist）；
+  - 每個文字檔過洩漏掃描（含本機 denylist）；
+  - 資料通過 `validate`，且 `output/manifest.json` 的 `model_hash` 等於該 commit 的資料雜湊（網站上的圖一定由同一版資料生成）。
+  不合格 → 不推送，記在 `.git/auto-push.log`。內部證據與受限原稿只留在本機：證據條目只記出處，不放內容。
+- `arch.py bundle` 用同一份 allowlist 產生離線交付包。
 - 資料分級標在證據的 `underlying_access`：`LOCAL_ONLY` 的原始資料只留在 Mac mini。
 - 不修改任何產品、QA、福寶、AIR、CDC；本目錄只讀它們的狀態。
 

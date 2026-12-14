@@ -10,7 +10,7 @@ import os
 import sys
 import time
 
-root = os.environ.get("ARCH_HOME") or os.path.expanduser("~/architecture")
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def out(obj):
@@ -25,12 +25,16 @@ try:
         data = {}
     if data.get("stop_hook_active"):
         out({})
-    sys.path.insert(0, os.path.join(root, "scripts"))
+    sys.path.insert(0, HERE)
     import arch as A  # noqa: E402
+    try:  # same fail-closed rule as arch.py: a misconfigured test root never falls back to the real tree
+        root = A.T.resolve_root(A.ROOT, cwd=data.get("cwd") or os.getcwd())
+    except A.T.RootError:
+        out({})
     lock = os.path.join(root, ".arch.lock")
     if os.path.isdir(lock) and time.time() - os.path.getmtime(lock) < 900:
         out({})  # another agent is syncing right now
-    if not os.path.isfile(os.path.join(root, "architecture.json")) or A.stamp_matches(root):
+    if not os.path.isfile(os.path.join(root, "architecture.json")) or A.synced(root):
         out({})
     cmd = "python3 %s/scripts/arch.py sync --base <hash> --note \"<work package>\"" % root
     out({"decision": "block", "reason":

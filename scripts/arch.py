@@ -7,7 +7,10 @@
   arch.py release [--baseline] [--bump minor|patch|major] [--note TEXT]
   arch.py sync [--base HASH] [--dry]   the completion checkpoint agents run (locks, validates, releases, builds)
   arch.py status              exit 0 only if data is validated, released and outputs are up to date
-  arch.py hash                hash of the last synced state (record it before you edit; pass it as --base)
+  arch.py hash                hash of the last synced state (record it before you read; pass it as --base)
+  arch.py apply --base H --patch F   locked read-modify-write: compare-and-swap, staged validate/release/render, atomic swap
+  arch.py where               print the architecture root this command would act on (fail-closed resolution)
+  arch.py publish-check [--ref R]    may commit R leave this machine? allowlist + leak scan + views match the model
   arch.py selftest            synthetic status change on a temp copy; proves views regenerate correctly
   arch.py check               validate + build + reproducibility + selftest
   arch.py bundle              allowlisted share package in dist/
@@ -18,7 +21,9 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +31,7 @@ sys.path.insert(0, HERE)
 from archlib import delta as D  # noqa: E402
 from archlib import report as R  # noqa: E402
 from archlib import validate as V  # noqa: E402
+from archlib import txn as T  # noqa: E402
 from archlib.model import Arch, ROOT, parse_adrs  # noqa: E402
 
 
@@ -61,6 +67,25 @@ def baseline_hash(root):
     return content_hash(root)
 
 
+def manifest_hash(root):
+    try:
+        with open(os.path.join(root, "output", "manifest.json"), "r", encoding="utf-8") as f:
+            return json.load(f).get("model_hash")
+    except (OSError, ValueError):
+        return None
+
+
+def synced(root):
+    """Released views were generated from exactly the current data (manifest model_hash), and no apply was interrupted."""
+    if os.path.exists(os.path.join(root, T.TXN)):
+        return False
+    ch = content_hash(root)
+    if os.path.isfile(os.path.join(root, STAMP)) and not stamp_matches(root):
+        return False  # edited (or only built) after the last sync on this machine
+    mh = manifest_hash(root)
+    return mh == ch if mh else stamp_matches(root)
+
+
 def stamp_matches(root):
     try:
         with open(os.path.join(root, STAMP)) as f:
@@ -87,6 +112,7 @@ def build(root, quiet=False):
             d = D.diff(old, latest)
     change_res = D.change_view_res(A, old, d)
     pages, svgs, manifest = R.build_report(A, d, change_res, parse_adrs(root), root)
+    manifest["model_hash"] = content_hash(root)  # which data these views were generated from
     out = os.path.join(root, "output")
     os.makedirs(os.path.join(out, "svg"), exist_ok=True)
     for fn in os.listdir(os.path.join(out, "svg")):
@@ -143,44 +169,63 @@ def outputs_current(root):
 
 
 class Lock(object):
-    """Cross-agent mutual exclusion: atomic mkdir; stale after 15 min or dead pid."""
+    """Cross-agent mutual exclusion. The lock directory appears atomically WITH its owner file (rename of a prepared
+    directory), so a waiting agent never sees an ownerless lock and mistakes it for stale. Stale = owner pid dead or
+    older than 15 min; breaking a stale lock is itself a rename, so only one waiter wins. Only the owner removes it."""
 
     def __init__(self, root, wait=None):
         self.path = os.path.join(root, ".arch.lock")
         self.wait = int(os.environ.get("ARCH_LOCK_WAIT", "60")) if wait is None else wait
+        self.token = "%d %s" % (os.getpid(), datetime.datetime.now().isoformat())
 
     def __enter__(self):
         end = time.time() + self.wait
         while True:
+            tmp = "%s.new-%d-%s" % (self.path, os.getpid(), os.urandom(4).hex())
+            os.mkdir(tmp)
+            with open(os.path.join(tmp, "owner"), "w") as f:
+                f.write(self.token + "\n")
             try:
-                os.mkdir(self.path)
-                with open(os.path.join(self.path, "owner"), "w") as f:
-                    f.write("%d %s\n" % (os.getpid(), datetime.datetime.now().isoformat()))
+                os.rename(tmp, self.path)  # fails while another agent's lock (non-empty dir) exists
                 return self
             except OSError:
-                if self._stale():
-                    shutil.rmtree(self.path, ignore_errors=True)
-                    continue
-                if time.time() > end:
-                    raise RuntimeError("architecture lock held by another agent (%s)" % self.path)
-                time.sleep(1)
+                shutil.rmtree(tmp, ignore_errors=True)
+            if self._stale():
+                dead = "%s.stale-%d-%s" % (self.path, os.getpid(), os.urandom(4).hex())
+                try:
+                    os.rename(self.path, dead)
+                    shutil.rmtree(dead, ignore_errors=True)
+                except OSError:
+                    pass
+                continue
+            if time.time() > end:
+                raise RuntimeError("architecture lock held by another agent (%s)" % self.path)
+            time.sleep(0.2)
 
     def _stale(self):
         try:
-            age = time.time() - os.path.getmtime(self.path)
             with open(os.path.join(self.path, "owner")) as f:
                 pid = int(f.read().split()[0])
-            try:
-                os.kill(pid, 0)
-                alive = True
-            except OSError:
-                alive = False
-            return age > 900 or not alive
+            age = time.time() - os.path.getmtime(self.path)
         except (OSError, ValueError, IndexError):
-            return True
+            return False  # gone or (legacy) being created: not ours to break; retry
+        try:
+            os.kill(pid, 0)
+            alive = True
+        except OSError:
+            alive = False
+        return age > 900 or not alive
 
     def __exit__(self, *a):
-        shutil.rmtree(self.path, ignore_errors=True)
+        try:
+            with open(os.path.join(self.path, "owner")) as f:
+                mine = f.read().strip() == self.token
+        except OSError:
+            mine = False
+        if mine:
+            dead = "%s.done-%d-%s" % (self.path, os.getpid(), os.urandom(4).hex())
+            os.rename(self.path, dead)
+            shutil.rmtree(dead, ignore_errors=True)
 
 
 def cmd_sync(root, base=None, dry=False, bump="minor", note=""):
@@ -214,6 +259,9 @@ def cmd_sync(root, base=None, dry=False, bump="minor", note=""):
                 print(D.format_delta(d) + ("" if was_current else "  [outputs refreshed]"))
             if not (d["structural"] and dry):
                 write_stamp(root)
+                if os.path.exists(os.path.join(root, T.TXN)):
+                    os.remove(os.path.join(root, T.TXN))
+                    print("  [completed an interrupted apply]")
             return 0
     except Exception as e:  # never pretend a sync happened
         print("ARCHITECTURE_SYNC_FAILED\n  %s: %s" % (type(e).__name__, e))
@@ -221,8 +269,11 @@ def cmd_sync(root, base=None, dry=False, bump="minor", note=""):
 
 
 def cmd_status(root, fast=False):
+    if os.path.exists(os.path.join(root, T.TXN)):
+        print("ARCHITECTURE_SYNC_PENDING: an apply was interrupted - run: python3 %s sync" % os.path.join(root, "scripts", "arch.py"))
+        return 1
     if fast:  # cheap drift check for completion hooks: was the data synced after its last edit?
-        if stamp_matches(root):
+        if synced(root):
             print("ARCHITECTURE_UNCHANGED")
             return 0
         print("ARCHITECTURE_SYNC_PENDING: architecture data changed since the last sync")
@@ -239,11 +290,136 @@ def cmd_status(root, fast=False):
     if d["structural"]:
         print("ARCHITECTURE_SYNC_PENDING: structural change not released — run: python3 %s sync" % os.path.join(root, "scripts", "arch.py"))
         return 1
+    if manifest_hash(root) not in (None, content_hash(root)):
+        print("ARCHITECTURE_SYNC_PENDING: output/ was generated from other data (manifest model_hash %s, data %s) - run: python3 %s sync"
+              % (manifest_hash(root), content_hash(root), os.path.join(root, "scripts", "arch.py")))
+        return 1
     if not outputs_current(root):
         print("ARCHITECTURE_SYNC_PENDING: output/ is stale — run: python3 %s sync" % os.path.join(root, "scripts", "arch.py"))
         return 1
     write_stamp(root)
     print("ARCHITECTURE_UNCHANGED")
+    return 0
+
+
+def cmd_apply(root, base, patch_path, bump="minor", note=""):
+    """The multi-agent write path: everything from the CAS check to the swap happens under one lock."""
+    tmp = None
+    try:
+        if not base or not patch_path:
+            print("ARCHITECTURE_SYNC_FAILED\n  apply needs --base <hash you recorded before reading> and --patch <file>")
+            return 2
+        patch = T.load_patch(patch_path)
+        digest = hashlib.sha256(T.canonical(patch).encode("utf-8")).hexdigest()
+        with Lock(root):
+            done = T.read_patch_log(root).get(patch["patch_id"])
+            if done:
+                if done["digest"] == digest:
+                    print("ARCHITECTURE_UNCHANGED (duplicate: patch %s was already applied in v%s)" % (patch["patch_id"], done["version"]))
+                    return 0
+                print("ARCHITECTURE_SYNC_FAILED\n  patch_id %s was already used for a different patch; choose a new patch_id" % patch["patch_id"])
+                return 2
+            if not synced(root):
+                print("ARCHITECTURE_SYNC_FAILED\n  the architecture data has changes that were not synced (a direct edit, or an interrupted apply). "
+                      "Nothing was applied. Find out whose they are; complete with `arch.py sync` only if they are legitimate.")
+                return 2
+            cur = content_hash(root)
+            if base != cur:
+                print("ARCHITECTURE_SYNC_FAILED\n  stale base: you read %s, the architecture is now %s (another agent applied a change). "
+                      "Nothing was applied. Re-read architecture.json, rebuild your patch on the current data, apply again." % (base, cur))
+                return 2
+            tmp, stage = T.stage_copy(root)
+            arch = R_load(stage, "architecture.json")
+            views = R_load(stage, "views.json")
+            before = (T.canonical(arch), T.canonical(views))
+            decisions = T.apply_ops(arch, views, patch["ops"], os.path.join(stage, "decisions"))
+            if (T.canonical(arch), T.canonical(views)) == before and not decisions:
+                print("ARCHITECTURE_UNCHANGED (no-op patch: nothing differs from the current model)")
+                return 0
+            dump(arch, os.path.join(stage, "architecture.json"))
+            dump(views, os.path.join(stage, "views.json"))
+            for fn, text in decisions:
+                with open(os.path.join(stage, "decisions", fn), "w", encoding="utf-8") as f:
+                    f.write(text)
+            errs, _ = V.validate_all(stage)
+            if errs:
+                print("ARCHITECTURE_SYNC_FAILED (validation; nothing was applied)\n  " + "\n  ".join(errs[:25]))
+                return 2
+            old = D.load_snapshot(stage, D.list_snapshots(stage)[-1])
+            d = D.diff(old, D.current_state(stage))
+            if d["structural"]:
+                code, text = D.release(stage, bump=bump, note=note or patch.get("note", ""))
+                if code:
+                    print("ARCHITECTURE_SYNC_FAILED (release; nothing was applied)\n  " + text)
+                    return 2
+            version = R_load(stage, "architecture.json")["meta"]["architecture_version"]
+            with open(os.path.join(stage, T.PATCH_LOG), "a", encoding="utf-8") as f:
+                f.write(T.canonical({"patch_id": patch["patch_id"], "digest": digest, "version": version,
+                                     "note": note or patch.get("note", "")}) + "\n")
+            build(stage, quiet=True)  # a rendering failure raises here, before anything is swapped in
+            T.swap_in(stage, root)
+            write_stamp(root)
+            print(D.format_delta(D.diff(old, D.current_state(root))) if d["structural"] else
+                  D.format_delta(d) + "  [non-structural; no new version]")
+            print("model %s  views: %s" % (content_hash(root), os.path.join(root, "output", "index.html")))
+            return 0
+    except Exception as e:  # never pretend a sync happened
+        print("ARCHITECTURE_SYNC_FAILED\n  %s: %s" % (type(e).__name__, e))
+        return 2
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def R_load(root, rel):
+    with open(os.path.join(root, rel), "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def dump(obj, path):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def cmd_publish_check(root, ref="HEAD"):
+    """Run by the pre-push hook for each pushed commit. Judges the COMMIT (git objects), not the working tree."""
+    import fnmatch
+    probs = []
+    try:
+        pats = T.allowlist(T.git(root, "show", "%s:bundle-allowlist.txt" % ref))
+        files = [f for f in T.git(root, "ls-tree", "-r", "--name-only", ref).splitlines() if f]
+    except Exception as e:
+        print("PUBLISH_BLOCKED\n  cannot read %s: %s" % (ref, e))
+        return 1
+    for f in files:
+        if not any(fnmatch.fnmatch(f, p) for p in pats):
+            probs.append("%s: not in bundle-allowlist.txt (publishable-data allowlist)" % f)
+            continue
+        if f in V.SCAN_SELF_EXEMPT or not f.endswith(V.SCAN_EXT + (".jsonl",)):
+            continue
+        try:
+            text = T.git(root, "show", "%s:%s" % (ref, f), binary=True).decode("utf-8")
+        except UnicodeDecodeError:
+            probs.append("%s: not UTF-8 text" % f)
+            continue
+        probs += V.scan_text(f, text)
+    tmp = tempfile.mkdtemp(prefix="arch-publish-")
+    try:
+        a = subprocess.Popen(["git", "-C", root, "archive", ref], stdout=subprocess.PIPE)
+        subprocess.run(["tar", "-x", "-C", tmp], stdin=a.stdout, check=True)
+        a.wait()
+        errs, _ = V.validate_all(tmp, scan=False)
+        probs += ["validate: " + e for e in errs[:10]]
+        if manifest_hash(tmp) != content_hash(tmp):
+            probs.append("output/ in %s was not generated from the committed model (manifest %s, model %s)"
+                         % (ref, manifest_hash(tmp), content_hash(tmp)))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if probs:
+        print("PUBLISH_BLOCKED %s\n  " % ref + "\n  ".join(probs[:40]))
+        return 1
+    print("PUBLISH_OK %s (%d files, model %s)" % (ref, len(files), content_hash(root) if ref == "HEAD" else "-"))
     return 0
 
 
@@ -275,8 +451,11 @@ def cmd_bundle(root):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["validate", "build", "delta", "release", "sync", "status", "hash", "selftest", "check", "bundle"])
-    ap.add_argument("--root", default=ROOT)
+    ap.add_argument("cmd", choices=["validate", "build", "delta", "release", "sync", "status", "hash", "selftest", "check", "bundle",
+                                    "apply", "where", "publish-check"])
+    ap.add_argument("--root", default=None, help="architecture root (default: .arch-home marker, ARCH_HOME, else this script's tree)")
+    ap.add_argument("--patch", default=None)
+    ap.add_argument("--ref", default="HEAD")
     ap.add_argument("--baseline", action="store_true")
     ap.add_argument("--bump", default="minor", choices=["minor", "patch", "major"])
     ap.add_argument("--note", default="")
@@ -285,7 +464,18 @@ def main(argv=None):
     ap.add_argument("--fast", action="store_true", help="status: only compare the data hash with the last sync stamp")
     ap.add_argument("--date", default=None)
     a = ap.parse_args(argv)
-    root = os.path.abspath(a.root)
+    try:
+        root = T.resolve_root(ROOT, a.root)
+    except T.RootError as e:  # fail closed: never fall back to the real tree when a test root is misconfigured
+        print("ARCHITECTURE_SYNC_FAILED\n  architecture root: %s" % e)
+        return 3
+    if a.cmd == "where":
+        print(root)
+        return 0
+    if a.cmd == "apply":
+        return cmd_apply(root, a.base, a.patch, a.bump, a.note)
+    if a.cmd == "publish-check":
+        return cmd_publish_check(root, a.ref)
     if a.cmd == "validate":
         return cmd_validate(root)
     if a.cmd == "build":

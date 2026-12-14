@@ -25,7 +25,7 @@ LEAK_PATTERNS = [
     ("slack-style id", r"\b(?=[A-Z0-9]*\d)[CUWGF][A-Z0-9]{9,10}\b"),
     ("wrong company name (must be 福懋)", "富茂"),
 ]
-SCAN_EXT = (".json", ".md", ".html", ".svg", ".py", ".sh", ".txt")
+SCAN_EXT = (".json", ".jsonl", ".md", ".html", ".svg", ".py", ".sh", ".txt")
 SCAN_SKIP_DIRS = {".git", "__pycache__", "dist"}
 # files that legitimately talk about the patterns themselves
 SCAN_SELF_EXEMPT = {os.path.join("scripts", "archlib", "validate.py")}
@@ -62,13 +62,22 @@ def leak_scan(root, files=None):
                 text = f.read()
         except (UnicodeDecodeError, OSError):
             continue
-        for name, pat in LEAK_PATTERNS:
-            if re.search(pat, text):
-                findings.append("%s: matches '%s'" % (rel, name))
-        for t in terms:
-            if t in text:
-                findings.append("%s: contains a local-denylist term" % rel)
+        findings += scan_text(rel, text, terms)
     return findings
+
+
+def scan_text(rel, text, terms=None):
+    """Leak rules for one file's content (also used on git objects by publish-check)."""
+    if terms is None:
+        terms, _ = local_denylist()
+    out = []
+    for name, pat in LEAK_PATTERNS:
+        if re.search(pat, text):
+            out.append("%s: matches '%s'" % (rel, name))
+    for t in terms:
+        if t in text:
+            out.append("%s: contains a local-denylist term" % rel)
+    return out
 
 
 def _days(a, b):

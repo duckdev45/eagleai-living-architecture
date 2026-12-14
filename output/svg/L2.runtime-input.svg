@@ -23,7 +23,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <text class="h1" x="24" y="40">L2 · Runtime Input Integration</text>
 <text class="h2" x="24" y="60">外部抽取結果如何經 AIR 驗證、綁定 bundle、交給 CDC，且不改 domain assets。</text>
 <text class="h3" x="24" y="94">Architecture v0.2.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
-<rect x="1031.3" y="22" width="100.6" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1081.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
+<rect x="1031.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1081.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="989.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1006.3" y="37" text-anchor="middle" fill="#94a3b8">L2</text>
 <rect class="grp" x="24" y="112" width="1108" height="150" rx="14"/>
 <rect class="grp" x="24" y="328" width="1108" height="150" rx="14"/>

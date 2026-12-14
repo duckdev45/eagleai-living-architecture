@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""Acceptance for the write path and publication gate (D1-D4). Every scenario runs on a DISPOSABLE copy.
+
+usage: python3 tests/acceptance.py [--real ~/architecture] [--json out.json]
+The tree this file lives in is the code under test; --real is only fingerprinted before/after to prove it was not touched
+(together with the agents' global settings)."""
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOME = os.path.expanduser("~")
+REAL = os.path.expanduser(sys.argv[sys.argv.index("--real") + 1]) if "--real" in sys.argv else os.path.join(HOME, "architecture")
+GLOBALS = [os.path.join(HOME, p) for p in (".claude/CLAUDE.md", ".claude/settings.json", ".hermes/SOUL.md",
+                                           ".hermes/skills/devops/architecture-sync/SKILL.md")]
+PY = sys.executable
+results = []
+TMP = tempfile.mkdtemp(prefix="arch-accept-")
+
+
+def check(name, ok, detail=""):
+    results.append({"name": name, "ok": bool(ok), "detail": "" if ok else str(detail)[:400]})
+
+
+def fingerprint():
+    h = hashlib.sha256()
+    for p in [os.path.join(REAL, x) for x in ("architecture.json", "views.json", "output/manifest.json", "history/CHANGELOG.md")] + GLOBALS:
+        h.update(p.encode())
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                h.update(f.read())
+    for d in ("history/snapshots", "decisions"):
+        h.update(repr(sorted(os.listdir(os.path.join(REAL, d))) if os.path.isdir(os.path.join(REAL, d)) else "").encode())
+    if os.path.isdir(os.path.join(REAL, ".git")):
+        h.update(subprocess.run(["git", "-C", REAL, "rev-parse", "HEAD"], capture_output=True).stdout)
+    return h.hexdigest()
+
+
+def copy(name):
+    dst = os.path.join(TMP, name)
+    shutil.copytree(SRC, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", ".arch.lock", ".build-check", "dist", "tests"))
+    r = arch(dst, "sync")
+    assert r.returncode == 0, r.stdout
+    return dst
+
+
+def arch(root, *a, env=None, cwd=None, py=PY):
+    e = dict(os.environ)
+    e.pop("ARCH_HOME", None)
+    e.update(env or {})
+    args = [py, os.path.join(root, "scripts", "arch.py")] + list(a)
+    if "--root" not in a and not (env and "ARCH_HOME" in env) and cwd is None:
+        args += ["--root", root]
+    return subprocess.run(args, capture_output=True, text=True, env=e, cwd=cwd or TMP, timeout=300)
+
+
+def h(root):
+    return arch(root, "hash").stdout.strip()
+
+
+def comp(root, cid, field="summary"):
+    with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+        return next(c for c in json.load(f)["components"] if c["id"] == cid)[field]
+
+
+def patch(root, pid, sets, note="test"):
+    p = os.path.join(TMP, "patch-%s-%s.json" % (os.path.basename(root), pid))
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump({"patch_id": pid, "note": note,
+                   "ops": [{"op": "set", "collection": "components", "id": c, "fields": fl} for c, fl in sets]}, f, ensure_ascii=False)
+    return p
+
+
+def tree_digest(root):
+    hh = hashlib.sha256()
+    for p in sorted(glob.glob(os.path.join(root, "**", "*"), recursive=True)):
+        if os.path.isfile(p) and "/scripts/" not in p and not p.endswith(".sync-stamp"):
+            hh.update(p[len(root):].encode())
+            with open(p, "rb") as f:
+                hh.update(f.read())
+    return hh.hexdigest()
+
+
+def consistent(root):
+    r = arch(root, "status")
+    return r.returncode == 0 and "ARCHITECTURE_UNCHANGED" in r.stdout, r.stdout
+
+
+AGENT = r'''
+import json, subprocess, sys, time
+root, pid, cid, text, base, start = sys.argv[1:7]
+while time.time() < float(start): time.sleep(0.005)
+p = root + "/../patch-" + pid + ".json"
+json.dump({"patch_id": pid, "note": pid, "ops": [{"op": "set", "collection": "components", "id": cid, "fields": {"summary": text}}]}, open(p, "w"))
+r = subprocess.run([sys.executable, root + "/scripts/arch.py", "--root", root, "apply", "--base", base, "--patch", p], capture_output=True, text=True)
+print(json.dumps({"pid": pid, "rc": r.returncode, "out": r.stdout}))
+'''
+
+
+def two_agents(root, a, b):
+    """Two independent processes, same base, released at the same instant."""
+    ag = os.path.join(TMP, "agent.py")
+    with open(ag, "w") as f:
+        f.write(AGENT)
+    base, start = h(root), str(time.time() + 1.0)
+    procs = [subprocess.Popen([PY, ag, root, pid, cid, text, base, start], stdout=subprocess.PIPE, text=True) for pid, cid, text in (a, b)]
+    return [json.loads(p.communicate()[0]) for p in procs]
+
+
+def scenario_concurrency():
+    for label, a, b in (("different components", ("A1", "fr.discovery", "EDIT-A"), ("B1", "fr.lab-core", "EDIT-B")),
+                        ("same component", ("A2", "fr.discovery", "EDIT-A"), ("B2", "fr.discovery", "EDIT-B"))):
+        root = copy("conc-" + label.replace(" ", "-"))
+        res = two_agents(root, a, b)
+        ok = [r for r in res if r["rc"] == 0]
+        rej = [r for r in res if r["rc"] != 0]
+        check("concurrent apply (%s): exactly one wins, the other is explicitly rejected as stale" % label,
+              len(ok) == 1 and len(rej) == 1 and "stale base" in rej[0]["out"], res)
+        winner = ok[0]["pid"] if ok else None
+        wa = a if winner == a[0] else b
+        check("concurrent apply (%s): the winner's change is in the model" % label, ok and comp(root, wa[1]) == wa[2])
+        # the loser reconciles: re-read, rebuild the patch on the current data, apply again
+        la = b if wa is a else a
+        r = arch(root, "apply", "--base", h(root), "--patch", patch(root, la[0] + "-retry", [(la[1], {"summary": la[2]})]))
+        check("concurrent apply (%s): the rejected agent re-applies on the current data" % label, r.returncode == 0, r.stdout)
+        if label == "different components":
+            check("no lost update: both changes present", comp(root, a[1]) == a[2] and comp(root, b[1]) == b[2])
+        else:
+            check("same component: the later, explicitly re-applied value wins (no silent overwrite)", comp(root, la[1]) == la[2])
+        c, out = consistent(root)
+        check("after concurrent applies: model valid, views generated from the committed model digest", c, out)
+
+
+def scenario_stale_dup_noop():
+    root = copy("stale")
+    old = h(root)
+    r = arch(root, "apply", "--base", old, "--patch", patch(root, "S1", [("fr.discovery", {"summary": "first"})]))
+    check("apply with the current base succeeds", r.returncode == 0, r.stdout)
+    before = tree_digest(root)
+    r = arch(root, "apply", "--base", old, "--patch", patch(root, "S2", [("fr.lab-core", {"summary": "late"})]))
+    check("stale base -> ARCHITECTURE_SYNC_FAILED, nothing written", r.returncode == 2 and "stale base" in r.stdout and tree_digest(root) == before, r.stdout)
+    p = patch(root, "S1", [("fr.discovery", {"summary": "first"})])
+    r = arch(root, "apply", "--base", h(root), "--patch", p)
+    check("duplicate patch (same id, same content) -> ARCHITECTURE_UNCHANGED, nothing written",
+          r.returncode == 0 and "duplicate" in r.stdout and tree_digest(root) == before, r.stdout)
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S1", [("fr.discovery", {"summary": "other"})]))
+    check("patch_id reused for different content -> rejected", r.returncode == 2 and "already used" in r.stdout and tree_digest(root) == before, r.stdout)
+    snaps = sorted(os.listdir(os.path.join(root, "history", "snapshots")))
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "N1", [("fr.discovery", {"summary": "first"})]))
+    check("no-op patch -> ARCHITECTURE_UNCHANGED, no new version, nothing written",
+          r.returncode == 0 and "no-op" in r.stdout and tree_digest(root) == before and sorted(os.listdir(os.path.join(root, "history", "snapshots"))) == snaps, r.stdout)
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S3", [("fr.lab-core", {"lifecycle_status": "FROZEN"})]))
+    check("structural patch -> new version + delta", r.returncode == 0 and "ARCHITECTURE DELTA" in r.stdout and
+          len(os.listdir(os.path.join(root, "history", "snapshots"))) == len(snaps) + 1, r.stdout)
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S4", [("fr.lab-core", {"implementation_status": "BOGUS"})]))
+    check("invalid result -> ARCHITECTURE_SYNC_FAILED (validation), nothing written", r.returncode == 2 and "validation" in r.stdout, r.stdout)
+    with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+        d = json.load(f)
+    d["components"][0]["summary"] += " (direct edit)"
+    with open(os.path.join(root, "architecture.json"), "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S5", [("fr.lab-core", {"summary": "x"})]))
+    check("unsynced direct edit present -> apply refuses explicitly", r.returncode == 2 and "not synced" in r.stdout, r.stdout)
+
+
+RETRY = r'''
+import json, subprocess, sys, time
+root, pid, cid, start = sys.argv[1:5]
+while time.time() < float(start): time.sleep(0.005)
+for attempt in range(40):
+    base = subprocess.run([sys.executable, root + "/scripts/arch.py", "--root", root, "hash"], capture_output=True, text=True).stdout.strip()
+    p = "%s/../patch-%s-%d.json" % (root, pid, attempt)
+    json.dump({"patch_id": "%s-%d" % (pid, attempt), "ops": [{"op": "set", "collection": "components", "id": cid, "fields": {"summary": "STRESS " + pid}}]}, open(p, "w"))
+    r = subprocess.run([sys.executable, root + "/scripts/arch.py", "--root", root, "apply", "--base", base, "--patch", p], capture_output=True, text=True)
+    if r.returncode == 0:
+        print(json.dumps({"pid": pid, "attempts": attempt + 1})); sys.exit(0)
+    if "stale base" not in r.stdout and "lock held" not in r.stdout:
+        print(json.dumps({"pid": pid, "error": r.stdout})); sys.exit(1)
+print(json.dumps({"pid": pid, "error": "gave up"})); sys.exit(1)
+'''
+
+
+def scenario_stress():
+    root = copy("stress")
+    with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+        ids = [c["id"] for c in json.load(f)["components"]][:6]
+    ag = os.path.join(TMP, "retry.py")
+    with open(ag, "w") as f:
+        f.write(RETRY)
+    start = str(time.time() + 1.5)
+    procs = [subprocess.Popen([PY, ag, root, "P%d" % i, cid, start], stdout=subprocess.PIPE, text=True) for i, cid in enumerate(ids)]
+    res = [json.loads(p.communicate()[0] or "{}") for p in procs]
+    lost = [cid for i, cid in enumerate(ids) if comp(root, cid) != "STRESS P%d" % i]
+    check("stress: 6 processes contend (reject stale -> re-read -> retry); every change lands, none lost",
+          all("attempts" in r for r in res) and not lost, {"res": res, "lost": lost})
+    c, out = consistent(root)
+    check("stress: model valid and views match the final model digest", c and not glob.glob(os.path.join(root, ".arch.lock*")), out)
+
+
+FAULT = r'''
+import os, sys
+root, mode, base, patch = sys.argv[1:5]
+sys.path.insert(0, root + "/scripts")
+sys.argv = ["arch.py", "--root", root, "apply", "--base", base, "--patch", patch]
+import arch as A
+if mode == "render":
+    def boom(*a, **k): raise RuntimeError("synthetic renderer failure")
+    A.R.build_report = boom
+elif mode == "kill-mid-swap":
+    real = A.T._atomic_copy
+    n = {"i": 0}
+    def flaky(src, dst):
+        real(src, dst)
+        n["i"] += 1
+        if dst.endswith("architecture.json"):
+            os._exit(9)  # killed after the data file, before history and views
+    A.T._atomic_copy = flaky
+elif mode == "kill-before-swap":
+    def die(*a, **k): os._exit(9)
+    A.T.swap_in = die
+sys.exit(A.main(sys.argv[1:]))
+'''
+
+
+def scenario_faults():
+    fp = os.path.join(TMP, "fault.py")
+    with open(fp, "w") as f:
+        f.write(FAULT)
+    root = copy("render")
+    before = tree_digest(root)
+    r = subprocess.run([PY, fp, root, "render", h(root), patch(root, "R1", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])],
+                       capture_output=True, text=True)
+    check("rendering failure -> ARCHITECTURE_SYNC_FAILED, no success claimed, real tree byte-identical",
+          r.returncode == 2 and "ARCHITECTURE_SYNC_FAILED" in r.stdout and "DELTA" not in r.stdout and tree_digest(root) == before, r.stdout + r.stderr)
+    c, out = consistent(root)
+    check("after rendering failure: still consistent", c, out)
+
+    root = copy("kill-before")
+    before = tree_digest(root)
+    r = subprocess.run([PY, fp, root, "kill-before-swap", h(root), patch(root, "K0", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])])
+    check("process killed before the swap -> real tree byte-identical", r.returncode == 9 and tree_digest(root) == before)
+    shutil.rmtree(os.path.join(root, ".arch.lock"), ignore_errors=True)  # dead owner: Lock would also take it over
+
+    root = copy("kill-mid")
+    r = subprocess.run([PY, fp, root, "kill-mid-swap", h(root), patch(root, "K1", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])])
+    try:
+        with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+            json.load(f)
+        valid = True
+    except ValueError:
+        valid = False
+    check("interrupted write (killed mid-swap): architecture.json is complete, valid JSON", r.returncode == 9 and valid)
+    st = arch(root, "status")
+    check("interrupted write: status reports it (no silent success)", st.returncode == 1 and "interrupted" in st.stdout, st.stdout)
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "K2", [("fr.discovery", {"summary": "after crash"})]))
+    check("interrupted write: next apply refuses until recovered", r.returncode == 2, r.stdout)
+    r = arch(root, "sync")
+    c, out = consistent(root)
+    check("interrupted write: `sync` completes it; model and views consistent", r.returncode == 0 and c and comp(root, "fr.lab-core", "lifecycle_status") == "FROZEN", r.stdout + out)
+
+
+def scenario_fail_closed():
+    root = copy("fc")
+    prod = copy("fc-prod")  # stands in for the production tree whose scripts an agent might call by absolute path
+    pbefore = tree_digest(prod)
+    for label, env in (("ARCH_HOME missing dir", {"ARCH_HOME": "/nonexistent/arch"}), ("ARCH_HOME empty", {"ARCH_HOME": " "})):
+        r = arch(prod, "hash", env=env)
+        check("fail closed: %s -> exit 3, no fallback to the default tree" % label, r.returncode == 3 and "architecture root" in r.stdout, r.stdout)
+    work = os.path.join(TMP, "work-marker")
+    os.makedirs(os.path.join(work, "sub"))
+    with open(os.path.join(work, ".arch-home"), "w") as f:
+        f.write(root)
+    r = arch(prod, "where", cwd=os.path.join(work, "sub"))
+    check("marker: production script run inside a test workdir acts on the test copy", r.returncode == 0 and r.stdout.strip() == os.path.realpath(root), r.stdout)
+    r = arch(prod, "apply", "--base", h(root), "--patch", patch(root, "M1", [("fr.discovery", {"summary": "via marker"})]), cwd=os.path.join(work, "sub"))
+    check("marker: apply via the production script lands in the copy; production untouched",
+          r.returncode == 0 and comp(root, "fr.discovery") == "via marker" and tree_digest(prod) == pbefore, r.stdout)
+    r = arch(prod, "where", cwd=work, env={"ARCH_HOME": prod})
+    check("marker and ARCH_HOME disagree -> exit 3", r.returncode == 3 and "conflicting" in r.stdout, r.stdout)
+    with open(os.path.join(work, ".arch-home"), "w") as f:
+        f.write("/nonexistent/arch")
+    r = arch(prod, "hash", cwd=work)
+    check("invalid marker -> exit 3", r.returncode == 3, r.stdout)
+    with open(os.path.join(work, ".arch-home"), "w") as f:
+        f.write("")
+    r = arch(prod, "where", cwd=work)
+    check("empty marker -> exit 3", r.returncode == 3, r.stdout)
+    e = dict(os.environ, ARCH_HOME="/nonexistent/arch")
+    hk = subprocess.run([PY, os.path.join(prod, "scripts", "arch-hook.py")], input="{}", capture_output=True, text=True, env=e)
+    check("Stop hook with an invalid ARCH_HOME does nothing (no fallback, no block)", hk.returncode == 0 and hk.stdout.strip() == "{}", hk.stdout)
+    check("fail-closed scenarios left the production stand-in untouched", tree_digest(prod) == pbefore)
+
+
+def scenario_determinism():
+    pys = [p for p in ("/usr/bin/python3", os.path.join(HOME, ".hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"),
+                       shutil.which("python3")) if p and os.path.isfile(p)]
+    manifests = {}
+    for i, p in enumerate(pys):
+        root = os.path.join(TMP, "det%d" % i)
+        shutil.copytree(SRC, root, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests"))
+        v = subprocess.run([p, "--version"], capture_output=True, text=True).stdout.strip()
+        subprocess.run([p, os.path.join(root, "scripts", "arch.py"), "--root", root, "build"], capture_output=True, text=True)
+        with open(os.path.join(root, "output", "manifest.json"), encoding="utf-8") as f:
+            manifests[v] = f.read()
+    check("views byte-identical across %s" % ", ".join(manifests), len(set(manifests.values())) == 1 and len(manifests) >= 2, list(manifests))
+    root = os.path.join(TMP, "det0")
+    st = subprocess.run([pys[0], os.path.join(root, "scripts", "arch.py"), "--root", root, "status"], capture_output=True, text=True)
+    st2 = subprocess.run([pys[-1], os.path.join(root, "scripts", "arch.py"), "--root", root, "status"], capture_output=True, text=True)
+    check("status agrees across interpreters (no false 'stale')", st.returncode == 0 and st2.returncode == 0, st.stdout + st2.stdout)
+
+
+def scenario_publish():
+    root = copy("pub")
+    remote = os.path.join(TMP, "remote.git")
+    g = lambda *a, c=root: subprocess.run(["git", "-C", c] + list(a), capture_output=True, text=True)
+    subprocess.run(["git", "init", "-q", "--bare", remote])
+    shutil.copytree(os.path.join(SRC, "tests"), os.path.join(root, "tests"))
+    for x in (["init", "-q", "-b", "main"], ["config", "user.email", "lab" + "@" + "example.invalid"], ["config", "user.name", "lab"],
+              ["remote", "add", "origin", remote]):
+        g(*x)
+    os.remove(os.path.join(root, ".sync-stamp")) if os.path.exists(os.path.join(root, ".sync-stamp")) else None
+    subprocess.run(["sh", os.path.join(root, "scripts", "install-hooks.sh")], capture_output=True)
+    os.remove(os.path.join(root, ".git", "hooks", "post-commit"))  # push explicitly below (no background race in the test)
+    g("add", "-A")
+    g("commit", "-q", "-m", "clean")
+    r = arch(root, "publish-check")
+    check("publish-check: clean commit -> PUBLISH_OK", r.returncode == 0 and "PUBLISH_OK" in r.stdout, r.stdout)
+    r = g("push", "-q", "origin", "main")
+    check("pre-push: clean commit is pushed", r.returncode == 0, r.stderr)
+
+    def bad(label, mutate, expect):
+        mutate()
+        g("add", "-A")
+        g("commit", "-q", "-m", label)
+        rr = g("push", "-q", "origin", "main")
+        remote_head = subprocess.run(["git", "--git-dir", remote, "rev-parse", "main"], capture_output=True, text=True).stdout.strip()
+        local_head = g("rev-parse", "HEAD").stdout.strip()
+        check("pre-push blocks: %s" % label, rr.returncode != 0 and expect in rr.stderr and remote_head != local_head, rr.stderr[-300:])
+        g("reset", "-q", "--hard", "HEAD~1")
+
+    def add_file():
+        with open(os.path.join(root, "internal-notes.md"), "w") as f:
+            f.write("local only\n")
+    bad("file outside the publishable allowlist", add_file, "not in bundle-allowlist")
+
+    def add_secret():
+        with open(os.path.join(root, "README.md"), "a") as f:
+            f.write("\ncontact: someone" + "@" + "example.com\n")
+    bad("leak-scan hit (email) in an allowlisted file", add_secret, "email address")
+
+    def stale_views():
+        with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        d["components"][0]["summary"] += " (not rendered)"
+        with open(os.path.join(root, "architecture.json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+    bad("views not generated from the committed model", stale_views, "not generated from the committed model")
+
+    deny = os.path.join(TMP, "deny.txt")
+    with open(deny, "w", encoding="utf-8") as f:
+        f.write("RESTRICTED-PROBE-TERM\n")
+    os.environ["ARCH_DENYLIST"] = deny
+
+    def add_term():
+        with open(os.path.join(root, "README.md"), "a") as f:
+            f.write("\nRESTRICTED-PROBE-TERM\n")
+    bad("local-denylist term", add_term, "denylist")
+    del os.environ["ARCH_DENYLIST"]
+
+    def hidden_in_middle():  # a leak in an intermediate commit, removed again before the tip
+        with open(os.path.join(root, "README.md"), "a") as f:
+            f.write("\ncontact: someone" + "@" + "example.com\n")
+        g("add", "-A")
+        g("commit", "-q", "-m", "leak")
+        g("revert", "--no-edit", "HEAD")
+        g("reset", "-q", "--soft", "HEAD~1")
+    bad("leak in an intermediate commit (tip is clean)", hidden_in_middle, "email address")
+    g("reset", "-q", "--hard", "HEAD~1")
+
+
+def main():
+    before = fingerprint()
+    try:
+        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
+            try:
+                s()
+            except Exception as e:
+                check("%s ran without crashing" % s.__name__, False, "%s: %s" % (type(e).__name__, e))
+    finally:
+        shutil.rmtree(TMP, ignore_errors=True)
+    after = fingerprint()
+    check("real architecture tree and global agent settings untouched", after == before,
+          "changed during the run - another writer? HEAD %s" % subprocess.run(["git", "-C", REAL, "log", "-1", "--format=%h %ci %s"],
+                                                                               capture_output=True, text=True).stdout.strip())
+    bad = [r for r in results if not r["ok"]]
+    for r in results:
+        print("%s  %s%s" % ("PASS" if r["ok"] else "FAIL", r["name"], "   [%s]" % r["detail"] if r["detail"] else ""))
+    print("acceptance: %d/%d passed" % (len(results) - len(bad), len(results)))
+    if "--json" in sys.argv:
+        with open(sys.argv[sys.argv.index("--json") + 1], "w", encoding="utf-8") as f:
+            json.dump({"passed": len(results) - len(bad), "total": len(results), "results": results}, f, ensure_ascii=False, indent=2)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

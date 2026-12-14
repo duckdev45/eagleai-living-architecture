@@ -4,6 +4,7 @@ All colours come from the component's DERIVED class (model.classify), never from
 Output must be byte-stable for identical input (no timestamps, no randomness).
 """
 import html
+import math
 
 NW, NH = 212, 88
 PITCH = 272
@@ -58,7 +59,7 @@ def _tw(ch):
 
 
 def text_width(s, size):
-    return sum(_tw(c) for c in s) * size
+    return math.fsum(_tw(c) for c in s) * size  # fsum: identical on every Python (3.12+ changed float sum)
 
 
 def wrap(text, max_px, size, max_lines):

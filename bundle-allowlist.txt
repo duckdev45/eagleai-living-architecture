@@ -1,6 +1,10 @@
-# Files that may leave this machine (arch.py bundle). Anything not listed is NOT shared.
+# Publishable-data allowlist. Everything that leaves this machine (git push -> GitHub -> Vercel, or arch.py bundle)
+# must match a line here AND pass the leak scan; the pre-push hook runs `arch.py publish-check` on every pushed commit.
+# Internal evidence stays local: evidence entries only cite where it is (path, commit, date), never its content.
 README.md
 vercel.json
+.gitignore
+bundle-allowlist.txt
 ARCHITECTURE.md
 AGENTS.md
 CLAUDE.md
@@ -9,11 +13,15 @@ views.json
 schemas/*.json
 decisions/*.md
 history/CHANGELOG.md
+history/patches.jsonl
 history/snapshots/*.json
 history/deltas/*
-output/index.html
+output/*.html
 output/manifest.json
 output/svg/*.svg
 scripts/*.py
 scripts/*.sh
 scripts/archlib/*.py
+scripts/hooks/*
+scripts/git-credential-github-file
+tests/*.py
