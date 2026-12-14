@@ -3,3 +3,4 @@
 {"digest":"1b128748e937dad0bfeb96cb095a49eba99c8606ef245f62660486dc9aa201e0","note":"FR Phase 0 — Interface Decision & Integration Kickoff","patch_id":"fr-agent-core-iface-v01-20261214-1","version":"0.5.0"}
 {"digest":"df305b69a55d80e6a80f9757176e3a1856d05de0cee16ab8c54acba61250b30c","note":"E1 Agent Core SDK Compatibility Spike (PARTIAL)","patch_id":"e1-sdk-spike-20261214-1","version":"0.5.0"}
 {"digest":"76766c1559c42ae1fb96d8e4b3f5e56c1567556a5d55c140ed1bd4d154d78af5","note":"Agent Core spec v0.2: E1 D1–D10 folded in; product install still blocked (GAP-024)","patch_id":"agent-core-spec-v02-20261214-1","version":"0.5.0"}
+{"digest":"d10297f6f51100832b421cb4d3c5a6536a3b90b084c0fdbb25cada919a024c17","note":"E1b: AI SDK v7 verified in pms-field-report-web (experimental branch); GAP-024 closed","patch_id":"e1b-product-verify-20261214-1","version":"0.5.0"}

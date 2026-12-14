@@ -2807,13 +2807,14 @@
         "EV-ADR-0008",
         "EV-AI-SDK-V7-STATIC",
         "EV-E1-SDK-SPIKE",
-        "EV-E1-PRODUCT-INSTALL-BLOCKED"
+        "EV-E1-PRODUCT-INSTALL-BLOCKED",
+        "EV-E1B-PRODUCT-VERIFY"
       ],
       "known_limitations": [
         "尚未實作；介面待 Jared／Lee 對齊（ADR-0007）",
         "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決",
-        "AI SDK v7（ai 7.1.5／@ai-sdk/react 4.0.201）probe 相容已驗；產品 repo 安裝被 GitHub Packages token 卡住，未鎖版",
-        "SDK 預設風險需由 agent-core 強制：sendReasoning 預設 true、registerTelemetry 後預設送事件（含推理）、字串 model id 走 gateway（ai 會載入 @ai-sdk/gateway＋@vercel/oidc）、未設 approval secret 時 SDK 會執行被竄改的 input",
+        "AI SDK v7（ai 7.1.5／@ai-sdk/react 4.0.201 exact）已在產品實驗分支驗證可鎖；尚未經 MR 寫入產品",
+        "SDK 預設風險需由 agent-core 強制（spec v0.2 SC-01–12）：sendReasoning 預設 true、registerTelemetry 後預設送事件（含推理）、字串 model id 走 gateway、未設 approval secret 時 SDK 會執行被竄改的 input",
         "Phase 1 才考慮抽成 eagle-agent-service"
       ],
       "owner": "Duck",
@@ -5543,6 +5544,16 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "L2（mock）；只驗 schema、payload 與 SDK 介面相容。SDK 驗收 SC-01–12 已寫入規格，產品端 NOT_RUN"
+    },
+    {
+      "id": "EV-E1B-PRODUCT-VERIFY",
+      "kind": "TEST_RESULT",
+      "title": "E1b：pms-field-report-web e2d027a 在本機實驗分支 baseline 與加入 ai@7.1.5＋@ai-sdk/react@4.0.201（exact）後，install／typecheck／test 375/375／build 全 exit 0；lockfile 只新增 16 個 SDK 依賴、既有套件無改版",
+      "ref": "~/e1-sdk-spike @ 8aba6bd: product-verify/summary.txt, 01–09-*.log, package.diff, sdk-add.patch; web-verify spike/e1-ai-sdk-v7 @ 73197bf (local, push disabled)",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "Duck 以自己 shell 的 read:packages token 執行，token 未落地、leak-scan clean。產品未合併、未部署；產品內尚無 agent-core（Vertical Slice 範圍）"
     }
   ],
   "gaps": [
@@ -5914,7 +5925,7 @@
     {
       "id": "GAP-024",
       "title": "AI SDK v7 未在產品 repo 實裝驗證",
-      "description": "E1 probe 已驗相容；spec v0.2 已納入 D1–D10。2026-12-14 第二輪仍無 GitHub Packages read:packages 憑證（env、~/.npmrc、產品 .npmrc 皆無），pms-field-report-web 仍未 install。待 Duck 以 env 注入 NPM_TOKEN 後，在 spike/e1-ai-sdk-v7 補跑 baseline install／typecheck／test／build、pnpm add --save-exact、lockfile diff、重跑，才鎖版。",
+      "description": "已關閉（2026-12-14 E1b）：產品 repo 實驗分支 baseline＋加 SDK 後 install／typecheck／test 375/375／build 全通過，lockfile 無既有套件改版。剩餘工作（開 MR 寫入產品）屬 Vertical Slice，不在本 gap。",
       "priority": "P2",
       "components": [
         "target.product-agent-runtime"
@@ -5922,10 +5933,11 @@
       "evidence": [
         "EV-E1-SDK-SPIKE",
         "EV-E1-PRODUCT-INSTALL-BLOCKED",
-        "EV-AGENT-CORE-SPEC-V02"
+        "EV-AGENT-CORE-SPEC-V02",
+        "EV-E1B-PRODUCT-VERIFY"
       ],
       "blocker": false,
-      "status": "OPEN"
+      "status": "CLOSED"
     }
   ]
 }
