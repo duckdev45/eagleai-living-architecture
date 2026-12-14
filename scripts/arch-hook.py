@@ -38,10 +38,11 @@ try:
         out({})
     cmd = "python3 %s/scripts/arch.py sync --base <hash> --note \"<work package>\"" % root
     out({"decision": "block", "reason":
-         "Architecture data in %s changed since the last sync. If the change is yours: run `%s` "
-         "(rules: %s/ARCHITECTURE.md section 5) and put its output (Delta / ARCHITECTURE_UNCHANGED / ARCHITECTURE_SYNC_FAILED) "
+         "Architecture data in %s was edited directly and not synced. Direct edits are not the protocol: architecture changes go "
+         "through a patch and `arch.py apply` (rules: %s/ARCHITECTURE.md section 5.2). If the edit is yours and you are the only writer, "
+         "finish it with `%s`; put the output (Delta / ARCHITECTURE_UNCHANGED / ARCHITECTURE_SYNC_FAILED) "
          "in your final report. If the change is not yours (another agent is mid-edit), say ARCHITECTURE_SYNC_PENDING (not mine) "
-         "in your report and do not touch it." % (root, cmd, root)})
+         "in your report and do not touch it." % (root, root, cmd)})
 except SystemExit:
     raise
 except Exception:  # a broken checkpoint must never break the session
