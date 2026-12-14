@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1428" height="940"/>
 <text class="h1" x="24" y="40">L2 · QA Ticket Lifecycle</text>
 <text class="h2" x="24" y="60">從部署事件到工單狀態：誰觸發、誰判斷、誰寫入。</text>
-<text class="h3" x="24" y="94">Architecture v0.6.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
+<text class="h3" x="24" y="94">Architecture v0.7.0 · Last updated 2026-12-14 · Evidence cutoff 2026-12-14</text>
 <rect x="1303.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L2</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>

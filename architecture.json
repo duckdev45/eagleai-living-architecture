@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.6.0",
+    "architecture_version": "0.7.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-14",
     "evidence_cutoff": "2026-12-14",
@@ -3048,6 +3048,39 @@
         "對 Procore 的實際寫入未畫成依賴：ext.procore 仍是 PROPOSED，現況圖不能連到提案元件"
       ],
       "owner": null
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "name": "FR Agent Sandbox（mock）",
+      "summary": "sandbox FR Agent 整合展示：Slice 1 改寫＋Slice 2 Procore Push（mock）",
+      "description": "React UI 接 vendored agent-core；Slice 2 加 procore_prepare_push／procore_push（SDK tool approval）、in-process mock backend（approvals／executions／procore，Lab export.ts 執行）、mock Procore adapter（取 fe-mock-pc 行為，未 merge）、/api/fr-agent/agent/* 模擬 Lee /v1/agent/*。狀態存在 server memory，程序重啟即清空。",
+      "layer": "product",
+      "kind": "function",
+      "responsibility": "在產品實作前驗證 Agent Core 與 UI、Approval、Procore Push 的整合行為；不是正式路徑，也不是程式碼正本（產品 MR 以 agent-core-slice2.patch 為準）。",
+      "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
+      "source_path": "frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent",
+      "branch": "feat/fr-agent-procore-integration（本機，未推送）",
+      "commit": "fa31105",
+      "execution_environment": "UNKNOWN",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "EXPERIMENTAL",
+      "status_basis": "MOCK_VERIFIED：tests 116/116、browser journey 36/36；未呼叫真實或 sandbox Procore／PMS／模型",
+      "last_verified": "2026-12-14",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-SBX-FR-SLICE2-TESTS",
+        "EV-SBX-FR-SLICE2-BROWSER"
+      ],
+      "known_limitations": [
+        "只在開發者本機 pnpm dev 執行，未部署",
+        "mock 狀態存在 server memory，程序重啟即清空；沒有 Threads API",
+        "Procore 目的位置 D-PC-1、opId 存放 D-PC-2 未決：sandbox 以 mock 旗標放行，正式環境決定前 execution 一律 REFUSED",
+        "Push 用 PDF 為後端合成 bytes；正式來源 ALIGN-L 11（Web 產生後上傳）未實作",
+        "不代表產品 Agent Core（target.product-agent-runtime）的實作或驗證狀態；產品端 Slice 2 尚未套用"
+      ],
+      "owner": "Duck"
     }
   ],
   "dependencies": [
@@ -5591,6 +5624,25 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "3979f41 原本 lint 有 21 errors（import 排序），已用 eslint --fix 修正（eaec076、7fd7dcb）；token 未落地、leak-scan clean。未推送、未 MR、未部署"
+    },
+    {
+      "id": "EV-SBX-FR-SLICE2-TESTS",
+      "kind": "TEST_RESULT",
+      "title": "sandbox-fullstack FR Agent Slice 2（Procore Push mock）：tsc 0 error、lint 0 error、vitest agent-core＋fr-agent 116/116（Lab export-evals X01–X21、Slice 2 mock backend 10、sandbox journey 6、Slice 1 原有全過）、next build 通過、client bundle 無 server-only 符號",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack feat/fr-agent-procore-integration @ fa31105（本機分支，未推送）；docs/fr-agent-integration/slice2-procore-push.md",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "Procore／PMS／模型皆為 mock；未推送、未 MR、未部署"
+    },
+    {
+      "id": "EV-SBX-FR-SLICE2-BROWSER",
+      "kind": "TEST_RESULT",
+      "title": "sandbox-fullstack FR Agent Slice 2 本機瀏覽器 journey 36/36（兩次）：Issued → Export Plan → Approval → Execute → Receipt、取消／拒絕／過期／權限不足、重複 Push、部分失敗 retry、timeout UNKNOWN → reconcile、重整後由 mock backend 取回狀態、Slice 1 回歸",
+      "ref": "sandbox-fullstack fa31105：frontend/e2e/fr-agent/browser-journey.cjs（執行說明同目錄 README.md）",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
     }
   ],
   "gaps": [

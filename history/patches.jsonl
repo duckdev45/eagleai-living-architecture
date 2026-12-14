@@ -6,3 +6,4 @@
 {"digest":"d10297f6f51100832b421cb4d3c5a6536a3b90b084c0fdbb25cada919a024c17","note":"E1b: AI SDK v7 verified in pms-field-report-web (experimental branch); GAP-024 closed","patch_id":"e1b-product-verify-20261214-1","version":"0.5.0"}
 {"digest":"567f12eaded157671aca3ae0040a0a46a4bffb6267ab46f040c173e6e9500c5e","note":"Vertical Slice 1 implementation (agent-core on local branch, harness-verified)","patch_id":"agent-core-slice1-20261214-1","version":"0.6.0"}
 {"digest":"93fc23ffed589959a6400677b83a4c189117b838f1a289b2c5b485c270ce4db5","note":"Slice 1 product verification on feat/agent-core-slice1","patch_id":"agent-core-slice1-20261214-2","version":"0.6.0"}
+{"digest":"53458ff252cccd35e739889373f96c2f40d154d2651bfc54668170d2bd209f28","note":"FR Agent Sandbox：Slice 2 Procore Push mock integration","patch_id":"fr-agent-sandbox-slice2-20261214-2","version":"0.7.0"}

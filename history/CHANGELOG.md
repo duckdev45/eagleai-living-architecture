@@ -2,6 +2,21 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.7.0 — 2026-12-14
+
+FR Agent Sandbox：Slice 2 Procore Push mock integration
+
+```
+ARCHITECTURE DELTA  v0.6.0 -> v0.7.0
+Added components (1):
+  - sbx.fr-agent-integration
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+```
+
 ## v0.6.0 — 2026-12-14
 
 Vertical Slice 1 implementation (agent-core on local branch, harness-verified)
