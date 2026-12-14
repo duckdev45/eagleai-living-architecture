@@ -43,6 +43,9 @@ CSS = """
 .chip{font-size:11px;font-weight:700}.lg{fill:#94a3b8;font-size:10.5px}.el{fill:#cbd5e1;font-size:11px}
 .bd{fill:#0b1020;stroke:#e2e8f0;stroke-width:1.2}.bn{fill:#e2e8f0;font-size:10px;font-weight:700}
 .ln{fill:none}
+.edge{transition:opacity .15s}
+svg[data-hl] .edge{opacity:.4}svg[data-hl] .edge.hi{opacity:1;stroke-width:3}svg[data-hl] .edge.lo{opacity:.07}
+svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[data-hl="hover"] .bdg.hi{display:inline}
 """
 
 
@@ -136,7 +139,7 @@ def _rounded(points, r=6):
     return d
 
 
-def layout(res):
+def layout(res, header=HEADER):
     """Compute node boxes, gutters and routed edge polylines. Returns a dict."""
     groups = [g for g in res["groups"] if g["nodes"]]
     R = len(groups)
@@ -232,7 +235,7 @@ def layout(res):
         n = nlanes.get(g, 0)
         gh.append(0 if g == 0 else (26 if n == 0 else 30 + 12 * n))
     GH = GTOP + NH + GBOT
-    tops, y = [], HEADER + 8
+    tops, y = [], header + 8
     bottoms = []
     for ri in range(R):
         y += gh[ri]
@@ -241,7 +244,7 @@ def layout(res):
         bottoms.append(y)
     y += gh[R]
     body_bottom = y
-    gut_top = lambda g: (HEADER + 8 if g == 0 else bottoms[g - 1])
+    gut_top = lambda g: (header + 8 if g == 0 else bottoms[g - 1])
 
     # ---- pass 2: coordinates ---------------------------------------------------------
     used_ch = {}
@@ -275,12 +278,16 @@ def layout(res):
             "bottoms": bottoms, "width": width, "body_bottom": body_bottom, "colx": colx}
 
 
+def nid(uid, key):
+    return "%s-n-%s" % (uid, esc(key.replace(":", "-").replace(".", "-")))
+
+
 def _node_svg(n, x, y, uid, link_href):
     stroke, fill = COLORS[n["cls"]]
     dashed = n["cls"] in DASHED_CLASSES
     tip = "%s\n%s\nimplementation=%s  verification=%s  deployment=%s  lifecycle=%s" % (
         n["comp"], n["label"], n["impl"], n["ver"], n["dep"], n["life"])
-    s = ['<g id="%s-n-%s">' % (uid, esc(n["key"].replace(":", "-").replace(".", "-"))), "<title>%s</title>" % esc(tip)]
+    s = ['<g class="node" id="%s">' % nid(uid, n["key"]), "<title>%s</title>" % esc(tip)]
     if link_href:
         s.append('<a href="%s">' % esc(link_href))
     opacity = ' opacity="0.6"' if n["life"] == "DEPRECATED" else ""
@@ -330,9 +337,11 @@ def _edge_style(e):
 def render_svg(res, ctx):
     """ctx: meta, commits[str], link_fn(view_id)->href|None, uid, title_extra"""
     v = res["view"]
-    L = layout(res)
+    compact = bool(ctx.get("compact"))
+    L = layout(res, 16 if compact else HEADER)
     W = L["width"]
     uid = ctx["uid"]
+    hl = ctx.get("badges", "all")
     present = []
     for g in L["groups"]:
         for n in g["nodes"]:
@@ -340,8 +349,8 @@ def render_svg(res, ctx):
                 present.append(n["cls"])
     ed = L["edges"]
     H = "@@H@@"
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d @@H@@" width="%d" height="@@H@@" font-family="%s" role="img" aria-label="%s">' % (
-        W, W, FONT, esc(v["title"]))]
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d @@H@@" width="%d" height="@@H@@" font-family="%s" role="img" aria-label="%s"%s>' % (
+        W, W, FONT, esc(v["title"]), (' data-hl="%s"' % hl) if compact else "")]
     out.append("<style>%s</style>" % CSS)
     out.append('<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
                '<rect width="7" height="7" fill="rgba(51,65,85,0.35)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="2"/></pattern>')
@@ -353,20 +362,21 @@ def render_svg(res, ctx):
     # header
     state = v["state"]
     chip_col = {"CURRENT": "#22d3ee", "TARGET": "#e879f9", "CHANGE": "#fbbf24"}[state]
-    out.append('<text class="h1" x="%d" y="40">%s</text>' % (MARGIN, esc(v["title"])))
-    for k, ln in enumerate(wrap(v["summary"], W - 2 * MARGIN - 220, 12, 2)):
-        out.append('<text class="h2" x="%d" y="%d">%s</text>' % (MARGIN, 60 + k * 16, esc(ln)))
-    m = ctx["meta"]
-    out.append('<text class="h3" x="%d" y="94">Architecture v%s · Last updated %s · Evidence cutoff %s</text>' % (
-        MARGIN, esc(m["architecture_version"]), esc(m["last_updated"]), esc(m["evidence_cutoff"])))
-    cx = W - MARGIN
-    for label, col, dash in ((state + (" STATE" if state != "CHANGE" else " VIEW"), chip_col, state == "TARGET"), (v["level"], "#94a3b8", False)):
-        w = text_width(label, 11) + 22
-        cx -= w
-        out.append('<rect x="%.1f" y="22" width="%.1f" height="22" rx="11" fill="none" stroke="%s" stroke-width="1.4"%s/>'
-                   '<text class="chip" x="%.1f" y="37" text-anchor="middle" fill="%s">%s</text>' % (
-                       cx, w, col, ' stroke-dasharray="5 3"' if dash else "", cx + w / 2.0, col, esc(label)))
-        cx -= 8
+    if not compact:
+        out.append('<text class="h1" x="%d" y="40">%s</text>' % (MARGIN, esc(v["title"])))
+        for k, ln in enumerate(wrap(v["summary"], W - 2 * MARGIN - 220, 12, 2)):
+            out.append('<text class="h2" x="%d" y="%d">%s</text>' % (MARGIN, 60 + k * 16, esc(ln)))
+        m = ctx["meta"]
+        out.append('<text class="h3" x="%d" y="94">Architecture v%s · Last updated %s · Evidence cutoff %s</text>' % (
+            MARGIN, esc(m["architecture_version"]), esc(m["last_updated"]), esc(m["evidence_cutoff"])))
+        cx = W - MARGIN
+        for label, col, dash in ((state + (" STATE" if state != "CHANGE" else " VIEW"), chip_col, state == "TARGET"), (v["level"], "#94a3b8", False)):
+            w = text_width(label, 11) + 22
+            cx -= w
+            out.append('<rect x="%.1f" y="22" width="%.1f" height="22" rx="11" fill="none" stroke="%s" stroke-width="1.4"%s/>'
+                       '<text class="chip" x="%.1f" y="37" text-anchor="middle" fill="%s">%s</text>' % (
+                           cx, w, col, ' stroke-dasharray="5 3"' if dash else "", cx + w / 2.0, col, esc(label)))
+            cx -= 8
     # groups
     for ri, g in enumerate(L["groups"]):
         top = L["tops"][ri]
@@ -377,8 +387,8 @@ def render_svg(res, ctx):
         sw = 2.6 if e["crossing"] else 1.6
         d = _rounded(r["pts"])
         ms = ' marker-start="url(#%s-ah-%s)"' % (uid, mk) if e["both"] else ""
-        out.append('<path class="ln" d="%s" stroke="%s" stroke-width="%s"%s marker-end="url(#%s-ah-%s)"%s opacity="0.95"/>' % (
-            d, color, sw, ' stroke-dasharray="6 4"' if dashed else "", uid, mk, ms))
+        out.append('<path class="ln edge" data-a="%s" data-b="%s" d="%s" stroke="%s" stroke-width="%s"%s marker-end="url(#%s-ah-%s)"%s opacity="0.95"/>' % (
+            nid(uid, e["src"]), nid(uid, e["dst"]), d, color, sw, ' stroke-dasharray="6 4"' if dashed else "", uid, mk, ms))
     # nodes
     for ri, g in enumerate(L["groups"]):
         top = L["tops"][ri]
@@ -394,53 +404,56 @@ def render_svg(res, ctx):
     # badges
     for e, r in zip(L["edges"], L["routes"]):
         bx, by = r["badge"]
-        out.append('<circle class="bd" cx="%.1f" cy="%.1f" r="8"/><text class="bn" x="%.1f" y="%.1f" text-anchor="middle">%d</text>' % (bx, by, bx, by + 3.5, e["n"]))
-    # footer
-    y = L["body_bottom"] + 6
-    out.append('<text class="h3" x="%d" y="%d">狀態圖例（顏色＝由資料推導的元件狀態）</text>' % (MARGIN, y + 8))
-    y += 18
-    lx = MARGIN
-    ly = y
-    from .model import CLASS_LABEL
-    for cls in present:
-        stroke, fill = COLORS[cls]
-        label = CLASS_LABEL[cls]
-        w = 34 + text_width(label, 10.5)
-        if lx + w > W - MARGIN:
-            lx, ly = MARGIN, ly + 20
-        out.append('<rect x="%d" y="%d" width="22" height="13" rx="4" fill="%s" stroke="%s" stroke-width="1.4"%s/><text class="lg" x="%d" y="%d">%s</text>' % (
-            lx, ly, fill, stroke, ' stroke-dasharray="4 3"' if cls in DASHED_CLASSES else "", lx + 28, ly + 11, esc(label)))
-        lx += w + 14
-    ly += 20
-    items = [("—", "實線＝現行依賴", "#94a3b8", False), ("- -", "虛線＝尚未實作（目標：藍＝已核准／紫＝提案）", "#e879f9", True),
-             ("━", "粗線＝跨信任邊界", "#94a3b8", False), ("●◐○", "I 實作 · V 驗證 · D 部署（實心＝完成／半＝部分或僅 Lab／空心＝無）", "#94a3b8", False)]
-    lx = MARGIN
-    for sym, label, col, dash in items:
-        w = 30 + text_width(label, 10.5)
-        if lx + w > W - MARGIN:
-            lx, ly = MARGIN, ly + 18
-        out.append('<text class="lg" x="%d" y="%d" fill="%s" style="fill:%s">%s</text><text class="lg" x="%d" y="%d">%s</text>' % (
-            lx, ly + 11, col, col, esc(sym), lx + 30, ly + 11, esc(label)))
-        lx += w + 16
-    ly += 26
-    if ed:
-        out.append('<text class="h3" x="%d" y="%d">依賴／步驟（編號對應圖上圓圈；箭頭＝資料或指令流向）</text>' % (MARGIN, ly + 4))
-        ly += 14
-        half = (len(ed) + 1) // 2 if len(ed) > 6 else len(ed)
-        colw = (W - 2 * MARGIN) / (2.0 if len(ed) > 6 else 1.0)
-        for k, e in enumerate(ed):
-            a, b = L["nodes"][e["src"]], L["nodes"][e["dst"]]
-            cxk, cyk = (k // half), (k % half)
-            lab = "%d  %s %s %s ｜%s" % (e["n"], a["label"], "↔" if e["both"] else "→", b["label"], e["label"])
-            lab = wrap(lab, colw - 16, 11, 1)[0]
-            out.append('<text class="el" x="%.1f" y="%d">%s</text>' % (MARGIN + cxk * colw, ly + cyk * 15 + 11, esc(lab)))
-        ly += half * 15 + 10
-    # commits + provenance
-    commits = ctx["commits"]
-    cl = wrap("Repo commits：" + (" · ".join(commits) if commits else "（本圖元件無已版控 commit）"), W - 2 * MARGIN, 10.5, 2)
-    for k, ln in enumerate(cl):
-        out.append('<text class="h3" x="%d" y="%d">%s</text>' % (MARGIN, ly + 12 + k * 14, esc(ln)))
-    out.append('<text class="h3" x="%d" y="%d">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>' % (MARGIN, ly + 12 + len(cl) * 14 + 4))
-    final_h = ly + 12 + len(cl) * 14 + 22
+        out.append('<g class="bdg" data-a="%s" data-b="%s"><circle class="bd" cx="%.1f" cy="%.1f" r="8"/><text class="bn" x="%.1f" y="%.1f" text-anchor="middle">%d</text></g>' % (
+            nid(uid, e["src"]), nid(uid, e["dst"]), bx, by, bx, by + 3.5, e["n"]))
+    # footer (standalone SVG only)
+    final_h = L["body_bottom"] + 8
+    if not compact:
+        y = L["body_bottom"] + 6
+        out.append('<text class="h3" x="%d" y="%d">狀態圖例（顏色＝由資料推導的元件狀態）</text>' % (MARGIN, y + 8))
+        y += 18
+        lx = MARGIN
+        ly = y
+        from .model import CLASS_LABEL
+        for cls in present:
+            stroke, fill = COLORS[cls]
+            label = CLASS_LABEL[cls]
+            w = 34 + text_width(label, 10.5)
+            if lx + w > W - MARGIN:
+                lx, ly = MARGIN, ly + 20
+            out.append('<rect x="%d" y="%d" width="22" height="13" rx="4" fill="%s" stroke="%s" stroke-width="1.4"%s/><text class="lg" x="%d" y="%d">%s</text>' % (
+                lx, ly, fill, stroke, ' stroke-dasharray="4 3"' if cls in DASHED_CLASSES else "", lx + 28, ly + 11, esc(label)))
+            lx += w + 14
+        ly += 20
+        items = [("—", "實線＝現行依賴", "#94a3b8", False), ("- -", "虛線＝尚未實作（目標：藍＝已核准／紫＝提案）", "#e879f9", True),
+                 ("━", "粗線＝跨信任邊界", "#94a3b8", False), ("●◐○", "I 實作 · V 驗證 · D 部署（實心＝完成／半＝部分或僅 Lab／空心＝無）", "#94a3b8", False)]
+        lx = MARGIN
+        for sym, label, col, dash in items:
+            w = 30 + text_width(label, 10.5)
+            if lx + w > W - MARGIN:
+                lx, ly = MARGIN, ly + 18
+            out.append('<text class="lg" x="%d" y="%d" fill="%s" style="fill:%s">%s</text><text class="lg" x="%d" y="%d">%s</text>' % (
+                lx, ly + 11, col, col, esc(sym), lx + 30, ly + 11, esc(label)))
+            lx += w + 16
+        ly += 26
+        if ed:
+            out.append('<text class="h3" x="%d" y="%d">依賴／步驟（編號對應圖上圓圈；箭頭＝資料或指令流向）</text>' % (MARGIN, ly + 4))
+            ly += 14
+            half = (len(ed) + 1) // 2 if len(ed) > 6 else len(ed)
+            colw = (W - 2 * MARGIN) / (2.0 if len(ed) > 6 else 1.0)
+            for k, e in enumerate(ed):
+                a, b = L["nodes"][e["src"]], L["nodes"][e["dst"]]
+                cxk, cyk = (k // half), (k % half)
+                lab = "%d  %s %s %s ｜%s" % (e["n"], a["label"], "↔" if e["both"] else "→", b["label"], e["label"])
+                lab = wrap(lab, colw - 16, 11, 1)[0]
+                out.append('<text class="el" x="%.1f" y="%d">%s</text>' % (MARGIN + cxk * colw, ly + cyk * 15 + 11, esc(lab)))
+            ly += half * 15 + 10
+        # commits + provenance
+        commits = ctx["commits"]
+        cl = wrap("Repo commits：" + (" · ".join(commits) if commits else "（本圖元件無已版控 commit）"), W - 2 * MARGIN, 10.5, 2)
+        for k, ln in enumerate(cl):
+            out.append('<text class="h3" x="%d" y="%d">%s</text>' % (MARGIN, ly + 12 + k * 14, esc(ln)))
+        out.append('<text class="h3" x="%d" y="%d">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>' % (MARGIN, ly + 12 + len(cl) * 14 + 4))
+        final_h = ly + 12 + len(cl) * 14 + 22
     out.append("</svg>")
     return "\n".join(out).replace("@@H@@", str(final_h))

@@ -86,7 +86,7 @@ def build(root, quiet=False):
             old = D.load_snapshot(root, snaps[-2])  # last release vs the one before it
             d = D.diff(old, latest)
     change_res = D.change_view_res(A, old, d)
-    page, svgs, manifest = R.build_report(A, d, change_res, parse_adrs(root), root)
+    pages, svgs, manifest = R.build_report(A, d, change_res, parse_adrs(root), root)
     out = os.path.join(root, "output")
     os.makedirs(os.path.join(out, "svg"), exist_ok=True)
     for fn in os.listdir(os.path.join(out, "svg")):
@@ -95,13 +95,17 @@ def build(root, quiet=False):
     for vid, s in svgs.items():
         with open(os.path.join(out, "svg", vid + ".svg"), "w", encoding="utf-8") as f:
             f.write(s + "\n")
-    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+    for fn in os.listdir(out):
+        if fn.endswith(".html") and fn not in pages:
+            os.remove(os.path.join(out, fn))
+    for fn, html_text in pages.items():
+        with open(os.path.join(out, fn), "w", encoding="utf-8") as f:
+            f.write(html_text)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")
     if not quiet:
-        print("built %d view(s) -> %s" % (len(manifest["views"]), os.path.join(out, "index.html")))
+        print("built %d view(s), %d page(s) -> %s" % (len(manifest["views"]), len(pages), os.path.join(out, "index.html")))
     return manifest
 
 

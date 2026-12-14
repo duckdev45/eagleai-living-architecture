@@ -297,9 +297,6 @@ def validate_all(root=ROOT, scan=True):
     for cid in A.comps:
         if cid not in shown_comps:
             warns.append("component %s appears in no view" % cid)
-    for did, d in A.deps.items():
-        if d["status"] == "CURRENT" and not errs and did not in shown_deps:
-            warns.append("dependency %s is drawn in no view" % did)
     for e in arch["evidence"]:
         if e["id"] not in used_ev and e["kind"] != "ADR":
             warns.append("evidence %s is referenced by nothing" % e["id"])

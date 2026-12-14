@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Change View · 本次修改前後差異 · EagleAI／Mac mini Living Architecture</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e2e8f0;font:14px/1.6 'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif}
+header{padding:22px 20px 12px;border-bottom:1px solid #1e293b}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:18px;margin:0 0 6px}h3{font-size:14px;margin:14px 0 4px;color:#cbd5e1}
+.meta{color:#94a3b8;font-size:12.5px}.meta b{color:#e2e8f0}
+nav{position:sticky;top:0;z-index:5;background:#0b1020ee;border-bottom:1px solid #1e293b;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#cbd5e1;text-decoration:none;border:1px solid #334155;border-radius:999px;padding:2px 11px;font-size:12.5px}
+nav a:hover{border-color:#22d3ee;color:#22d3ee}
+main{max-width:1500px;margin:0 auto;padding:6px 20px 60px}
+section{margin:26px 0;padding-top:6px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;margin:10px 0}
+.svgwrap{overflow-x:auto;border:1px solid #1e293b;border-radius:14px;background:#0b1020}
+.svgwrap svg{display:block;min-width:980px;max-width:none;height:auto}
+.chip{display:inline-block;border:1px solid #334155;border-radius:999px;padding:0 9px;font-size:12px;margin-right:6px}
+.chip.cur{border-color:#22d3ee;color:#22d3ee}.chip.tgt{border:1px dashed #e879f9;color:#e879f9}.chip.chg{border-color:#fbbf24;color:#fbbf24}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid #1e293b;padding:5px 8px;text-align:left;vertical-align:top}
+th{color:#94a3b8;font-weight:600;position:sticky;top:0;background:#0f172a}
+.tw{overflow-x:auto}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.k-bad{color:#fb7185}.k-warn{color:#fbbf24}.k-ok{color:#34d399}.muted{color:#94a3b8}
+details>summary{cursor:pointer;color:#cbd5e1;margin:6px 0}
+ul.tight{margin:4px 0 4px 18px;padding:0}
+@media(max-width:700px){main{padding:6px 10px}header{padding:14px 10px}nav{padding:6px 10px}table{font-size:12px}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:10px 0 4px}
+a.vc{display:block;text-decoration:none;color:inherit;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px 14px}
+a.vc:hover{border-color:#22d3ee}a.vc b{display:block;font-size:14px;color:#f1f5f9;margin-bottom:3px}
+a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nums{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 2px}.nums div{font-size:12.5px;color:#94a3b8}.nums b{display:block;font-size:26px;color:#f1f5f9;line-height:1.1}
+.crumb{font-size:12.5px;color:#94a3b8;margin:14px 0 4px}.crumb a{color:#22d3ee;text-decoration:none}
+.minileg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#94a3b8;margin:6px 0 10px;align-items:center}
+.hint{color:#64748b;font-size:12px;margin:4px 0}
+h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
+.svgwrap svg{width:100%;height:auto}
+</style></head><body><nav><a href="index.html">總覽</a><a href="legend.html">圖例</a><a href="gaps.html">Known Gaps</a><a href="components.html">元件與證據</a><a href="decisions.html">決策 ADR</a><a href="protocol.html">更新規則</a></nav><header><h1>Change View · 本次修改前後差異</h1><div class="meta">Architecture <b>v0.2.0</b> · 更新 <b>2026-12-14</b> · 證據截止 <b>2026-12-14</b></div></header><main><div class="crumb"><a href="index.html">總覽</a> / 版本變更</div><div class="card"><span class="chip chg">CHANGE</span><span class="chip">CHANGE</span><span class="muted"></span></div><div class="minileg"><span><span class="dot" style="border:1.5px solid #34d399;background:rgba(6,78,59,0.45)"></span>運作＋已驗證</span><span><span class="dot" style="border:1.5px solid #fbbf24;background:rgba(120,53,15,0.40)"></span>運作／驗證不完整</span><span><span class="dot" style="border:1.5px solid #22d3ee;background:rgba(8,51,68,0.50)"></span>Lab 內驗證</span><span><span class="dot" style="border:1.5px solid #a78bfa;background:rgba(76,29,149,0.38)"></span>未驗證</span><span><span class="dot" style="border:1.5px solid #94a3b8;background:rgba(100,116,139,.4)"></span>UNKNOWN</span><span><span class="dot" style="border:1.5px dashed #e879f9;background:rgba(112,26,117,0.18)"></span>目標（虛線）</span><span>實線＝現行 · 虛線＝尚未實作 · <a href="legend.html" style="color:#22d3ee">完整圖例</a></span></div><div class='hint'>點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 32" width="980" height="32" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="Change View — 本次修改前後差異" data-hl="hover">
+<style>
+.bg{fill:#0b1020}.grp{fill:rgba(30,41,59,0.30);stroke:#334155;stroke-width:1}
+.gt{fill:#cbd5e1;font-size:12px;font-weight:600}.gtbg{fill:#0b1020}
+.nm{fill:#f1f5f9;font-size:13.5px;font-weight:700}.sm{fill:#a8b3c7;font-size:10.5px}
+.pl{fill:#94a3b8;font-size:8.5px}.tag{fill:#cbd5e1;font-size:8.5px;font-weight:700}
+.h1{fill:#f8fafc;font-size:23px;font-weight:700}.h2{fill:#94a3b8;font-size:12px}.h3{fill:#64748b;font-size:11px}
+.chip{font-size:11px;font-weight:700}.lg{fill:#94a3b8;font-size:10.5px}.el{fill:#cbd5e1;font-size:11px}
+.bd{fill:#0b1020;stroke:#e2e8f0;stroke-width:1.2}.bn{fill:#e2e8f0;font-size:10px;font-weight:700}
+.ln{fill:none}
+.edge{transition:opacity .15s}
+svg[data-hl] .edge{opacity:.4}svg[data-hl] .edge.hi{opacity:1;stroke-width:3}svg[data-hl] .edge.lo{opacity:.07}
+svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[data-hl="hover"] .bdg.hi{display:inline}
+</style>
+<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(51,65,85,0.35)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="2"/></pattern>
+<marker id="CHG-latest-ah-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+<marker id="CHG-latest-ah-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60a5fa"/></marker>
+<marker id="CHG-latest-ah-q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e879f9"/></marker>
+<marker id="CHG-latest-ah-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/></marker>
+<marker id="CHG-latest-ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
+</defs>
+<rect class="bg" width="980" height="32"/>
+</svg></div><pre class='mono' style='white-space:pre-wrap'>ARCHITECTURE DELTA  v0.1.0 -&gt; v0.2.0
+Added dependencies (3):
+  - D.ARCH-01
+  - D.ARCH-02
+  - D.ARCH-03
+New architecture decisions (1):
+  - ADR-0005
+Unresolved blockers (3):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+Affected views (6):
+  - L0.current
+  - L0.target
+  - L1.agent-runtime
+  - L1.mini
+  - L1.qa-mr
+  - L2.contract-review</pre></main><script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
+var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
+function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}
+function on(id){edges.concat(bdgs).forEach(function(e){var h=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('hi',h);e.classList.toggle('lo',!h)});cur=id}
+svg.querySelectorAll('.node').forEach(function(n){n.addEventListener('mouseenter',function(){on(n.id)});n.addEventListener('mouseleave',off);
+n.addEventListener('click',function(ev){if(cur===n.id){off()}else{on(n.id)}})});
+svg.addEventListener('click',function(ev){if(!ev.target.closest('.node'))off()})})})();</script></body></html>

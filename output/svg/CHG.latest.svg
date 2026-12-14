@@ -8,6 +8,9 @@
 .chip{font-size:11px;font-weight:700}.lg{fill:#94a3b8;font-size:10.5px}.el{fill:#cbd5e1;font-size:11px}
 .bd{fill:#0b1020;stroke:#e2e8f0;stroke-width:1.2}.bn{fill:#e2e8f0;font-size:10px;font-weight:700}
 .ln{fill:none}
+.edge{transition:opacity .15s}
+svg[data-hl] .edge{opacity:.4}svg[data-hl] .edge.hi{opacity:1;stroke-width:3}svg[data-hl] .edge.lo{opacity:.07}
+svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[data-hl="hover"] .bdg.hi{display:inline}
 </style>
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(51,65,85,0.35)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="2"/></pattern>
 <marker id="CHG-latest-ah-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>

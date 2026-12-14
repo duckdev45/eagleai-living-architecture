@@ -86,59 +86,120 @@ def _comp_cards(A, res):
             % (len(rows), "".join(rows)))
 
 
+NAV = [("index.html", "總覽"), ("legend.html", "圖例"), ("gaps.html", "Known Gaps"),
+       ("components.html", "元件與證據"), ("decisions.html", "決策 ADR"), ("protocol.html", "更新規則")]
+LEVEL_TITLE = {"L0": "L0 整體架構", "L1": "L1 子系統", "L2": "L2 功能流程", "L3": "L3 詳細執行流程",
+               "CT": "現況 vs 目標", "CHANGE": "版本變更"}
+PAGE_CSS = """
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:10px 0 4px}
+a.vc{display:block;text-decoration:none;color:inherit;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px 14px}
+a.vc:hover{border-color:#22d3ee}a.vc b{display:block;font-size:14px;color:#f1f5f9;margin-bottom:3px}
+a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nums{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 2px}.nums div{font-size:12.5px;color:#94a3b8}.nums b{display:block;font-size:26px;color:#f1f5f9;line-height:1.1}
+.crumb{font-size:12.5px;color:#94a3b8;margin:14px 0 4px}.crumb a{color:#22d3ee;text-decoration:none}
+.minileg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#94a3b8;margin:6px 0 10px;align-items:center}
+.hint{color:#64748b;font-size:12px;margin:4px 0}
+h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
+.svgwrap svg{width:100%;height:auto}
+"""
+HL_JS = """<script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
+var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
+function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}
+function on(id){edges.concat(bdgs).forEach(function(e){var h=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('hi',h);e.classList.toggle('lo',!h)});cur=id}
+svg.querySelectorAll('.node').forEach(function(n){n.addEventListener('mouseenter',function(){on(n.id)});n.addEventListener('mouseleave',off);
+n.addEventListener('click',function(ev){if(cur===n.id){off()}else{on(n.id)}})});
+svg.addEventListener('click',function(ev){if(!ev.target.closest('.node'))off()})})})();</script>"""
+
+
+def _page(meta, title, body, active=None, extra_head=""):
+    nav = "".join('<a href="%s"%s>%s</a>' % (h, ' style="border-color:#22d3ee;color:#22d3ee"' if h == active else "", esc(t)) for h, t in NAV)
+    return ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s%s</style></head><body>'
+            '<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · 證據截止 <b>%s</b></div></header>'
+            '<main>%s</main>%s</body></html>') % (
+        esc(title + " · " + meta["title"]), CSS, PAGE_CSS, nav, esc(title), esc(meta["architecture_version"]),
+        esc(meta["last_updated"]), esc(meta["evidence_cutoff"]), body, HL_JS)
+
+
+def _minileg():
+    items = [("live-verified", "運作＋已驗證"), ("live-unverified", "運作／驗證不完整"), ("lab-verified", "Lab 內驗證"),
+             ("built-unverified", "未驗證"), ("unknown", "UNKNOWN"), ("proposed", "目標（虛線）")]
+    return '<div class="minileg">%s<span>實線＝現行 · 虛線＝尚未實作 · <a href="legend.html" style="color:#22d3ee">完整圖例</a></span></div>' % "".join(
+        "<span>%s%s</span>" % (_dot(k), esc(t)) for k, t in items)
+
+
 def build_report(A, state_delta, change_res, adrs, root):
-    """Returns (index_html, per_view_svgs{vid:svg}, manifest dict)."""
+    """Returns (pages{filename: html}, per_view_svgs{vid: svg}, manifest). Standalone SVGs are full; page SVGs are compact."""
     meta = A.arch["meta"]
-    svgs, sections, toc = {}, [], []
+    svgs, pages, manifest_views = {}, {}, {}
     link_file = lambda vid: "svg/%s.svg" % vid
-    link_anchor = lambda vid: "#v-%s" % vid.replace(".", "-")
-    levels = {}
+    link_page = lambda vid: "%s.html" % vid
+    by_level = {}
     for vid, v in A.views.items():
-        levels.setdefault(v["level"], []).append(vid)
-    manifest_views = {}
-    titles = {"L0": "L0 — Overall System Architecture", "L1": "L1 — Subsystem Architecture", "L2": "L2 — Feature Architecture",
-              "L3": "L3 — Detailed Execution Flow", "CT": "Current vs Target", "CHANGE": "Change View"}
+        by_level.setdefault(v["level"], []).append(vid)
+    for vid, v in A.views.items():
+        chipc = {"CURRENT": "cur", "TARGET": "tgt", "CHANGE": "chg"}[v["state"]]
+        spec = v.get("edges") or {}
+        badges = "all" if (v["type"] == "flow" or spec.get("sequence")) else "hover"
+        if v["type"] == "compare":
+            body = _compare_html(A, v)
+            manifest_views[vid] = hashlib.sha256(body.encode("utf-8")).hexdigest()
+            diagram = body
+            extra = ""
+        else:
+            override = change_res if v["type"] == "change" else None
+            res = override or A.resolve_view(vid)
+            ctx_full = {"meta": meta, "commits": commits_for(A, res), "link_fn": link_file, "uid": vid.replace(".", "-")}
+            svgs[vid] = render_svg(res, ctx_full)
+            manifest_views[vid] = hashlib.sha256(svgs[vid].encode("utf-8")).hexdigest()
+            ctx_c = {"meta": meta, "commits": [], "link_fn": link_page, "uid": vid.replace(".", "-"), "compact": True, "badges": badges}
+            inline = render_svg(res, ctx_c)
+            hint = ("<div class='hint'>點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div>"
+                    if badges == "hover" else "<div class='hint'>編號＝步驟／依賴順序，對應下方表格。手機可左右滑動。</div>")
+            diagram = hint + '<div class="svgwrap">%s</div>' % inline
+            extra = _edge_table(res) + (_comp_cards(A, res) if v["type"] != "change" else _change_table(state_delta))
+        notes = ("<ul class=tight>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in v.get("notes", []))) if v.get("notes") else ""
+        crumb = '<div class="crumb"><a href="index.html">總覽</a> / %s</div>' % esc(LEVEL_TITLE[v["level"]])
+        head = '<span class="chip %s">%s</span><span class="chip">%s</span><span class="muted">%s</span>' % (chipc, esc(v["state"]), esc(v["level"]), esc(v["summary"]))
+        body_html = crumb + '<div class="card">%s</div>' % head + _minileg() + diagram + ('<div class="card">%s</div>' % notes if notes else "") + extra
+        pages["%s.html" % vid] = _page(meta, v["title"], body_html)
+    # ---- landing --------------------------------------------------------------------
+    open_gaps = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN"]
+    unk = sum(1 for c in A.comps.values() if "UNKNOWN" in [c[f] for f in STATUS_FIELDS])
+    nums = ('<div class="nums"><div><b>%d</b>元件</div><div><b>%d</b>依賴</div><div><b>%d</b>待解缺口（%d 個阻擋）</div><div><b>%d</b>缺證據（UNKNOWN）</div></div>') % (
+        len(A.comps), len(A.deps), len(open_gaps), sum(1 for g in open_gaps if g["blocker"]), unk)
+    l0 = A.resolve_view("L0.current")
+    l0svg = render_svg(l0, {"meta": meta, "commits": [], "link_fn": link_page, "uid": "home", "compact": True, "badges": "hover"})
+    cards = []
     for lv in LEVEL_ORDER:
-        vids = levels.get(lv, [])
+        vids = [x for x in by_level.get(lv, []) if not (lv == "L0" and x == "L0.current")]
         if not vids:
             continue
-        sections.append('<h2 id="lv-%s" style="margin-top:34px;border-top:1px solid #1e293b;padding-top:18px">%s</h2>' % (lv, esc(titles[lv])))
-        toc.append('<a href="#lv-%s">%s</a>' % (lv, esc({"L0": "L0 Overall", "L1": "L1 Subsystem", "L2": "L2 Feature", "L3": "L3 Flow", "CT": "Current vs Target", "CHANGE": "Change"}[lv])))
-        for vid in vids:
-            v = A.views[vid]
-            slug = vid.replace(".", "-")
-            chipc = {"CURRENT": "cur", "TARGET": "tgt", "CHANGE": "chg"}[v["state"]]
-            body = ""
-            if v["type"] == "compare":
-                body = _compare_html(A, v)
-                svgs_for_manifest = body
-                manifest_views[vid] = hashlib.sha256(body.encode("utf-8")).hexdigest()
-            else:
-                override = change_res if v["type"] == "change" else None
-                standalone, res = build_view_svg(A, vid, link_file, slug, override)
-                inline, _ = build_view_svg(A, vid, link_anchor, slug, override)
-                svgs[vid] = standalone
-                manifest_views[vid] = hashlib.sha256(standalone.encode("utf-8")).hexdigest()
-                body = '<div class="svgwrap">%s</div>%s%s' % (inline, _edge_table(res), _comp_cards(A, res) if v["type"] != "change" else _change_table(state_delta))
-            sections.append('<section id="v-%s"><div class="card"><span class="chip %s">%s</span><span class="chip">%s</span><b>%s</b> <span class="muted mono">%s</span><p class="muted" style="margin:6px 0">%s</p>%s%s</div></section>' % (
-                slug, chipc, esc(v["state"]), esc(v["level"]), esc(v["title"]), esc(vid), esc(v["summary"]),
-                body, ("<ul class=tight>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in v.get("notes", []))) if v.get("notes") else ""))
-    head = ('<header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · Last updated <b>%s</b> · Evidence cutoff <b>%s</b> · Owner <b>%s</b> · '
-            '元件 <b>%d</b> · 依賴 <b>%d</b> · 證據 <b>%d</b></div>'
-            '<div class="meta">%s</div></header>') % (
-        esc(meta["title"]), esc(meta["architecture_version"]), esc(meta["last_updated"]), esc(meta["evidence_cutoff"]), esc(meta["owner"]),
-        len(A.comps), len(A.deps), len(A.ev), esc(meta.get("description", "")))
-    nav = ('<nav><a href="#summary">摘要</a><a href="#legend">圖例</a>%s<a href="#gaps">Known Gaps</a><a href="#protocol">更新規則</a>'
-           '<a href="#adrs">ADR</a><a href="#register">元件清冊</a><a href="#evidence">證據</a></nav>') % "".join(toc)
-    main = [_summary_html(A), _legend_html(), "".join(sections), _gaps_html(A), _protocol_html(), _adr_html(adrs), _register_html(A), _evidence_html(A)]
-    page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
-            '<title>%s</title><style>%s</style></head><body>%s%s<main>%s</main></body></html>') % (
-        esc(meta["title"]), CSS, head, nav, "\n".join(main))
+        cs = "".join('<a class="vc" href="%s.html"><b>%s</b><span>%s</span></a>' % (esc(x), esc(A.views[x]["title"]), esc(A.views[x]["summary"])) for x in vids)
+        cards.append('<h2 class="sec">%s</h2><div class="cards">%s</div>' % (esc(LEVEL_TITLE[lv]), cs))
+    more = ('<h2 class="sec">其他</h2><div class="cards">%s</div>') % "".join(
+        '<a class="vc" href="%s"><b>%s</b><span>%s</span></a>' % (h, esc(t), esc(d)) for h, t, d in (
+            ("gaps.html", "Known Gaps", "已登記的缺口與狀態為 UNKNOWN 的元件"),
+            ("components.html", "元件與證據", "全部元件的四種狀態、路徑、commit，以及證據出處"),
+            ("decisions.html", "決策 ADR", "架構決策與核准狀態"),
+            ("legend.html", "圖例", "顏色、線型、圓點的意思"),
+            ("protocol.html", "更新規則", "每次工作結束時怎麼同步這份架構")))
+    home = ('<div class="card"><p style="margin:0">EagleAI／Mac mini 目前的系統架構（有證據的現況）與已提出的目標。'
+            '每張圖由資料自動生成；下方先看整體，再往下鑽。</p>%s</div>' % nums +
+            _minileg() + '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div>'
+            '<div class="svgwrap">%s</div>' % l0svg + "".join(cards) + more)
+    pages["index.html"] = _page(meta, "EagleAI／Mac mini 架構", home, "index.html")
+    # ---- reference pages --------------------------------------------------------------
+    pages["legend.html"] = _page(meta, "圖例", _legend_html(), "legend.html")
+    pages["gaps.html"] = _page(meta, "Known Gaps", _gaps_html(A), "gaps.html")
+    pages["components.html"] = _page(meta, "元件與證據", _register_html(A) + _deps_html(A) + _evidence_html(A), "components.html")
+    pages["decisions.html"] = _page(meta, "決策 ADR", _adr_html(adrs), "decisions.html")
+    pages["protocol.html"] = _page(meta, "更新規則", _protocol_html(), "protocol.html")
     manifest = {"architecture_version": meta["architecture_version"], "last_updated": meta["last_updated"],
                 "evidence_cutoff": meta["evidence_cutoff"], "views": manifest_views,
-                "index_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
+                "pages": {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(pages.items())},
                 "counts": {"components": len(A.comps), "dependencies": len(A.deps), "evidence": len(A.ev)}}
-    return page, svgs, manifest
+    return pages, svgs, manifest
 
 
 def _compare_html(A, v):
@@ -242,6 +303,17 @@ def _register_html(A):
             esc(c["source_path"]), esc(c["commit"]), esc(c["owner"] or "—"), esc("；".join(c["known_limitations"])),
             esc(c["last_verified"] or "—") + " " + esc(c["last_verified_basis"])))
     return ('<section id="register"><h2>元件清冊</h2><div class="card"><div class="tw"><table><tr><th>元件</th><th>層</th><th>環境</th><th>I / V / D / L</th><th>路徑 / commit</th><th>Owner</th><th>已知限制</th><th>最後查證</th></tr>%s</table></div></div></section>') % "".join(rows)
+
+
+def _deps_html(A):
+    rows = []
+    for did, d in sorted(A.deps.items()):
+        s, t = A.comps[d["source"]], A.comps[d["target"]]
+        arrow = {"SOURCE_TO_TARGET": "→", "TARGET_TO_SOURCE": "←", "BIDIRECTIONAL": "↔"}[d["direction"]]
+        rows.append("<tr><td class=mono>%s</td><td>%s %s %s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            esc(did), esc(s["name"]), arrow, esc(t["name"]), esc(d["flow"]), esc(d["type"] + " · " + d["access"]),
+            esc(d["trust_boundary"]), esc(d["status"] + ("（虛線）" if d["status"] != "CURRENT" else ""))))
+    return ('<section id="deps"><h2>全部依賴（%d）</h2><div class="card"><p class="muted">圖上只畫主要關係；這裡是完整清單。箭頭＝資料或指令流向。</p><div class="tw"><table><tr><th>ID</th><th>來源 ↔ 目標</th><th>流向內容</th><th>類型 · R/W</th><th>信任邊界</th><th>狀態</th></tr>%s</table></div></div></section>') % (len(rows), "".join(rows))
 
 
 def _evidence_html(A):

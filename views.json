@@ -82,9 +82,29 @@
         "prod.pms": "L1.products-infra"
       },
       "notes": [
+        "只畫主要關係；完整依賴清單在「元件與證據」頁，單一元件的依賴可在 L2／L3 看。",
         "子系統節點是彙總：狀態由現行子元件推導（提案中的不計入），點擊可展開到 L1。",
         "Mini 是內部 Lab；正式產品 runtime 未定（ADR-0002）。Lab 與產品之間目前沒有任何依賴（規則 B6）。"
-      ]
+      ],
+      "edges": {
+        "mode": "explicit",
+        "deps": [
+          "D.QA-13",
+          "D.QA-07",
+          "D.QA-12",
+          "D.AG-01",
+          "D.AG-06",
+          "D.FB-06",
+          "D.DATA-01",
+          "D.DATA-02",
+          "D.DATA-03",
+          "D.AIR-03",
+          "D.NET-01",
+          "D.NET-03",
+          "D.FR-10",
+          "D.HOST-01"
+        ]
+      }
     },
     {
       "id": "L0.target",
@@ -184,8 +204,33 @@
         "prod.pms": "L1.products-infra"
       },
       "notes": [
+        "只畫主要關係；完整依賴清單在「元件與證據」頁，單一元件的依賴可在 L2／L3 看。",
         "虛線＝尚未實作；紫＝提案（ADR-0004 待決）。目標元件的位置（PMS／App／Web／獨立 runner）未選型，圖中的邊只是方案 A 的形狀。"
-      ]
+      ],
+      "edges": {
+        "mode": "explicit",
+        "deps": [
+          "D.QA-13",
+          "D.QA-07",
+          "D.QA-12",
+          "D.AG-01",
+          "D.AG-06",
+          "D.FB-06",
+          "D.DATA-01",
+          "D.DATA-02",
+          "D.DATA-03",
+          "D.AIR-03",
+          "D.NET-01",
+          "D.NET-03",
+          "D.FR-10",
+          "D.HOST-01",
+          "D.T-01",
+          "D.T-02",
+          "D.T-04",
+          "D.T-07",
+          "D.T-08"
+        ]
+      }
     },
     {
       "id": "CT.current-vs-target",
@@ -290,9 +335,30 @@
         "sys.fr-phase0": "L1.field-report"
       },
       "notes": [
+        "只畫主要關係；完整依賴清單在「元件與證據」頁，單一元件的依賴可在 L2／L3 看。",
         "邊界規則 B1–B6 與目前不符合之處見 ~/ARCHITECTURE.md §4–5，缺口登記在 Known Gaps。",
         "掛載點、排程與 webhook 的定義不在 git（GAP-011）。"
-      ]
+      ],
+      "edges": {
+        "mode": "explicit",
+        "deps": [
+          "D.HOST-01",
+          "D.HOST-02",
+          "D.HOST-08",
+          "D.HOST-09",
+          "D.HOST-10",
+          "D.HOST-11",
+          "D.HOST-13",
+          "D.AG-01",
+          "D.AG-04",
+          "D.AG-06",
+          "D.AG-07",
+          "D.FB-05",
+          "D.DATA-01",
+          "D.NET-01",
+          "D.QA-13"
+        ]
+      }
     },
     {
       "id": "L1.agent-runtime",
@@ -430,9 +496,29 @@
         }
       ],
       "notes": [
+        "只畫主要關係；完整依賴清單在「元件與證據」頁，單一元件的依賴可在 L2／L3 看。",
         "能不能結案、要不要重開由綠／黃色的程式決定，不是模型（L3 流程圖有逐步）。",
         "三條保險：MR 輪詢（2 分鐘）、早上批次（06:05）、健檢（09:00）。"
-      ]
+      ],
+      "edges": {
+        "mode": "explicit",
+        "deps": [
+          "D.HOST-02",
+          "D.QA-01",
+          "D.QA-02",
+          "D.QA-03",
+          "D.QA-04",
+          "D.QA-05",
+          "D.QA-06",
+          "D.QA-07",
+          "D.QA-12",
+          "D.QA-13",
+          "D.QA-14",
+          "D.HOST-11",
+          "D.AG-01",
+          "D.AG-04"
+        ]
+      }
     },
     {
       "id": "L1.fubao-rag",
