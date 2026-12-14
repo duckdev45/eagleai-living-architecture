@@ -1601,6 +1601,28 @@
         "style": "target",
         "auto": "proposed"
       }
-    ]
+    ],
+    "runner": {
+      "title": "可獨立的 Construction Runner",
+      "summary": "把營建領域核心＋執行器做成不綁 Hermes、可搬到產品環境的一包。這頁列出已經有的、還缺的，以及要接去哪；缺口清單是從現有資料整理，不是已核准的計畫。",
+      "scope": [
+        "cdc.rule-assets",
+        "cdc.skills",
+        "cdc.evals",
+        "cdc.runner",
+        "cdc.js-probe",
+        "cdc.runtime-input-interface",
+        "cdc.fubao-consumer",
+        "air.runner",
+        "air.exec-env",
+        "air.model-adapter",
+        "air.runtime-input",
+        "air.acceptance-harness",
+        "air.portable-package"
+      ],
+      "target": [
+        "target.product-agent-runtime"
+      ]
+    }
   }
 }

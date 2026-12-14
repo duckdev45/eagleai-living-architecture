@@ -1452,7 +1452,7 @@
         "EV-AIR-TESTS"
       ],
       "known_limitations": [
-        "未併入 CDC 主 checkout（GAP-022）"
+        "未併入 CDC 主 checkout（GAP-020）"
       ],
       "owner": "Duck"
     },

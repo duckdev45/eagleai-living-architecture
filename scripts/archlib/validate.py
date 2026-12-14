@@ -3,6 +3,7 @@
 Returns (errors, warnings). Errors block `build` / `release`.
 """
 import datetime
+import json
 import os
 import re
 
@@ -232,7 +233,14 @@ def validate_all(root=ROOT, scan=True):
             if e not in A.ev:
                 errs.append("%s: unknown evidence %s" % (g["id"], e))
 
+    # ---- dangling GAP references in text ----
+    gap_ids = {g["id"] for g in arch["gaps"]}
+    for ref in sorted(set(re.findall(r"GAP-\d+", json.dumps(arch, ensure_ascii=False))) - gap_ids):
+        errs.append("text refers to unknown gap %s" % ref)
     # ---- home stack ----
+    for cid in ((views.get("home") or {}).get("runner") or {}).get("scope", []) + ((views.get("home") or {}).get("runner") or {}).get("target", []):
+        if cid not in A.comps:
+            errs.append("views.json home.runner: unknown component %s" % cid)
     for ly in (views.get("home") or {}).get("layers", []):
         for cid in ly.get("members", []):
             if cid not in A.comps:
