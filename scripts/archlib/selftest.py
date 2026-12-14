@@ -116,6 +116,16 @@ def run(root):
         check("class derived from data: %s lab-verified -> live-unverified" % PICK,
               A0.classify(PICK) == "lab-verified" and A1.classify(PICK) == "live-unverified", "%s -> %s" % (A0.classify(PICK), A1.classify(PICK)))
 
+        # completion hook: edited-but-unsynced data -> block once; synced / already-continued -> silent
+        import subprocess
+        hook = os.path.join(work, "scripts", "arch-hook.py")
+        env = dict(os.environ, ARCH_HOME=work)
+        def run_hook(stdin):
+            r = subprocess.run([sys.executable, hook], input=stdin, capture_output=True, text=True, env=env, timeout=30)
+            return json.loads(r.stdout or "{}")
+        check("completion hook blocks when data is edited but not synced", run_hook("{}").get("decision") == "block")
+        check("completion hook does not loop (stop_hook_active)", run_hook('{"stop_hook_active": true}') == {})
+
         # Phase B: release path
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -131,6 +141,7 @@ def run(root):
         with contextlib.redirect_stdout(io.StringIO()):
             rc = CLI.cmd_status(work)
         check("after sync: status = ARCHITECTURE_UNCHANGED", rc == 0)
+        check("completion hook silent after sync", run_hook("{}") == {})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = CLI.cmd_sync(work)

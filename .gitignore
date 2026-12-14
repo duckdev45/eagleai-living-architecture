@@ -4,3 +4,4 @@ __pycache__/
 .build-check/
 dist/
 .DS_Store
+.sync-stamp

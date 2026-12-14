@@ -40,6 +40,22 @@ def content_hash(root):
     return h.hexdigest()[:16]
 
 
+STAMP = ".sync-stamp"
+
+
+def write_stamp(root):
+    with open(os.path.join(root, STAMP), "w") as f:
+        f.write(content_hash(root) + "\n")
+
+
+def stamp_matches(root):
+    try:
+        with open(os.path.join(root, STAMP)) as f:
+            return f.read().strip() == content_hash(root)
+    except OSError:
+        return False
+
+
 def build(root, quiet=False):
     """Regenerate output/. Returns manifest."""
     A = Arch.load(root)
@@ -179,13 +195,21 @@ def cmd_sync(root, base=None, dry=False, bump="minor", note=""):
                 print("generated: %s" % os.path.join(root, "output", "index.html"))
             else:
                 print(D.format_delta(d) + ("" if was_current else "  [outputs refreshed]"))
+            if not (d["structural"] and dry):
+                write_stamp(root)
             return 0
     except Exception as e:  # never pretend a sync happened
         print("ARCHITECTURE_SYNC_FAILED\n  %s: %s" % (type(e).__name__, e))
         return 2
 
 
-def cmd_status(root):
+def cmd_status(root, fast=False):
+    if fast:  # cheap drift check for completion hooks: was the data synced after its last edit?
+        if stamp_matches(root):
+            print("ARCHITECTURE_UNCHANGED")
+            return 0
+        print("ARCHITECTURE_SYNC_PENDING: architecture data changed since the last sync")
+        return 1
     errs, _ = V.validate_all(root)
     if errs:
         print("ARCHITECTURE_SYNC_FAILED (validation: %d error)" % len(errs))
@@ -201,6 +225,7 @@ def cmd_status(root):
     if not outputs_current(root):
         print("ARCHITECTURE_SYNC_PENDING: output/ is stale — run: python3 %s sync" % os.path.join(root, "scripts", "arch.py"))
         return 1
+    write_stamp(root)
     print("ARCHITECTURE_UNCHANGED")
     return 0
 
@@ -240,6 +265,7 @@ def main(argv=None):
     ap.add_argument("--note", default="")
     ap.add_argument("--base", default=None)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--fast", action="store_true", help="status: only compare the data hash with the last sync stamp")
     ap.add_argument("--date", default=None)
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
@@ -264,11 +290,12 @@ def main(argv=None):
         print(text)
         if code == 0 and "ARCHITECTURE_UNCHANGED" not in text:
             build(root)
+            write_stamp(root)
         return code
     if a.cmd == "sync":
         return cmd_sync(root, a.base, a.dry, a.bump, a.note)
     if a.cmd == "status":
-        return cmd_status(root)
+        return cmd_status(root, a.fast)
     if a.cmd == "hash":
         print(content_hash(root))
         return 0
