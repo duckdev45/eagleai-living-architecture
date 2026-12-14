@@ -33,6 +33,18 @@ a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-
 .hint{color:#64748b;font-size:12px;margin:4px 0}
 h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .svgwrap svg{width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.pan{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:20px 22px}
+.pan.dash{border-style:dashed;border-color:#475569;background:transparent}
+.pan .eyebrow{font-size:12px;letter-spacing:.08em;font-weight:700}.pan.mini .eyebrow{color:#60a5fa}.pan.cdc .eyebrow{color:#34d399}.pan.dash .eyebrow{color:#a78bfa}
+.pan h2{margin:4px 0 2px;font-size:22px;color:#f8fafc}.pan .sub{color:#94a3b8;font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #1e293b}
+.pan h3{font-size:12px;color:#64748b;margin:16px 0 4px;font-weight:600}
+.it{padding:9px 0;border-bottom:1px solid #162033}.it:last-child{border-bottom:0}
+.it .t{font-size:15px;color:#f1f5f9;display:flex;align-items:center;gap:2px;flex-wrap:wrap}.it .t a{color:#f1f5f9;text-decoration:none;border-bottom:1px dotted #475569}
+.it .s{font-size:12.5px;color:#94a3b8;margin:2px 0 0 16px;line-height:1.5}
+.tag{font-size:10.5px;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:0 7px;margin-left:8px}
+.it details{margin:4px 0 0 16px}.it details summary{font-size:12px;color:#64748b;cursor:pointer}.it details ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:#94a3b8}.it details li{margin:2px 0}
+
 </style></head><body><nav><a href="index.html">總覽</a><a href="legend.html">圖例</a><a href="gaps.html">Known Gaps</a><a href="components.html">元件與證據</a><a href="decisions.html" style="border-color:#22d3ee;color:#22d3ee">決策 ADR</a><a href="protocol.html">更新規則</a></nav><header><h1>決策 ADR</h1><div class="meta">Architecture <b>v0.2.0</b> · 更新 <b>2026-12-14</b> · 證據截止 <b>2026-12-14</b></div></header><main><section id="adrs"><h2>Architecture Decision Records</h2><div class="card"><div class="tw"><table><tr><th>ID</th><th>決定</th><th>狀態</th><th>日期</th><th>核准者</th></tr><tr><td class=mono>ADR-0001</td><td>Architecture as Code</td><td>APPROVED</td><td>2026-12-14</td><td>Duck</td></tr><tr><td class=mono>ADR-0002</td><td>Mini 是內部 Lab，Hermes 是宿主</td><td>RECORDED</td><td>2026-12-13</td><td>—</td></tr><tr><td class=mono>ADR-0003</td><td>Lab 與產品之間只傳純檔案</td><td>RECORDED</td><td>2026-12-13</td><td>—</td></tr><tr><td class=mono>ADR-0004</td><td>FR Phase 0 架構方案（待決）</td><td>PROPOSED</td><td>2026-12-14</td><td>—</td></tr><tr><td class=mono>ADR-0005</td><td>Architecture Sync 納入全域工程流程</td><td>APPROVED</td><td>2026-12-14</td><td>Duck</td></tr></table></div><p class="muted">APPROVED＝有人核准；RECORDED＝把既有文件中的決定記下來，核准無法獨立驗證；PROPOSED＝提案。目標元件要標「已核准」必須指向 APPROVED 的 ADR。</p></div></section></main><script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
 var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
 function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}

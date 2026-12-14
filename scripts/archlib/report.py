@@ -101,6 +101,18 @@ a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-
 .hint{color:#64748b;font-size:12px;margin:4px 0}
 h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .svgwrap svg{width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.pan{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:20px 22px}
+.pan.dash{border-style:dashed;border-color:#475569;background:transparent}
+.pan .eyebrow{font-size:12px;letter-spacing:.08em;font-weight:700}.pan.mini .eyebrow{color:#60a5fa}.pan.cdc .eyebrow{color:#34d399}.pan.dash .eyebrow{color:#a78bfa}
+.pan h2{margin:4px 0 2px;font-size:22px;color:#f8fafc}.pan .sub{color:#94a3b8;font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #1e293b}
+.pan h3{font-size:12px;color:#64748b;margin:16px 0 4px;font-weight:600}
+.it{padding:9px 0;border-bottom:1px solid #162033}.it:last-child{border-bottom:0}
+.it .t{font-size:15px;color:#f1f5f9;display:flex;align-items:center;gap:2px;flex-wrap:wrap}.it .t a{color:#f1f5f9;text-decoration:none;border-bottom:1px dotted #475569}
+.it .s{font-size:12.5px;color:#94a3b8;margin:2px 0 0 16px;line-height:1.5}
+.tag{font-size:10.5px;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:0 7px;margin-left:8px}
+.it details{margin:4px 0 0 16px}.it details summary{font-size:12px;color:#64748b;cursor:pointer}.it details ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:#94a3b8}.it details li{margin:2px 0}
+
 """
 HL_JS = """<script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
 var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
@@ -109,6 +121,50 @@ function on(id){edges.concat(bdgs).forEach(function(e){var h=e.dataset.a===id||e
 svg.querySelectorAll('.node').forEach(function(n){n.addEventListener('mouseenter',function(){on(n.id)});n.addEventListener('mouseleave',off);
 n.addEventListener('click',function(ev){if(cur===n.id){off()}else{on(n.id)}})});
 svg.addEventListener('click',function(ev){if(!ev.target.closest('.node'))off()})})})();</script>"""
+
+
+LIFE_ZH = {"ACTIVE": "運作中", "CANDIDATE": "候選", "FROZEN": "凍結", "EXPERIMENTAL": "實驗", "PROPOSED": "提案中",
+           "APPROVED": "已核准", "DEPRECATED": "已棄用", "UNKNOWN": "UNKNOWN"}
+HOME_LEFT = [("agent.hermes", "L1.agent-runtime"), ("sys.qa-mr", "L1.qa-mr"), ("sys.fubao", "L1.fubao-rag"),
+             ("sys.data-pipelines", None), ("sys.fr-phase0", "L1.field-report"), ("sys.mini-host", "L1.mini")]
+
+
+def _home_item(A, cid, link=None, kids=True):
+    c = A.comps[cid]
+    cls = A.classify(cid)
+    name = esc(c["name"])
+    if link and link in A.views:
+        name = '<a href="%s.html">%s</a>' % (esc(link), name)
+    tag = '<span class="tag">%s</span>' % esc(LIFE_ZH.get(c["lifecycle_status"], c["lifecycle_status"])) if c["lifecycle_status"] != "ROLLUP" else ""
+    out = '<div class="it"><div class="t">%s%s%s</div><div class="s">%s</div>' % (_dot(cls), name, tag, esc(c["summary"]))
+    ch = [x for x in A.comps.values() if x.get("parent") == cid]
+    if kids and ch:
+        out += "<details><summary>包含 %d 項</summary><ul>%s</ul></details>" % (len(ch), "".join(
+            "<li>%s%s — %s</li>" % (_dot(A.classify(x["id"])), esc(x["name"]), esc(x["summary"])) for x in ch))
+    return out + "</div>"
+
+
+def _home(A):
+    left = "".join(_home_item(A, cid, lk) for cid, lk in HOME_LEFT)
+    cons_view = A.views["L1.cdc"]
+    groups = {g["id"]: g["members"] for g in cons_view["groups"]}
+    core = groups["core"]
+    ext = [m for m in groups["cons"] if not m.startswith("fubao.")]
+    ext += [c["id"] for c in A.comps.values() if c["layer"] == "domain-intelligence" and not c["id"].startswith(("cdc.", "sys.cdc")) and c["id"] not in ext]
+    order_core = ["cdc.skills", "cdc.rule-assets", "cdc.evals", "cdc.runner", "cdc.js-probe"]
+    core = [x for x in order_core if x in core] + [x for x in core if x not in order_core]
+    right = ('<h3>已拆分出來的核心（營建 skill、規則、驗證）</h3>' + "".join(_home_item(A, x, kids=False) for x in core) +
+             '<h3>延伸：誰在用它、往哪接</h3>' + "".join(_home_item(A, x, kids=False) for x in ext))
+    tgt = [c for c in A.comps.values() if c["lifecycle_status"] in ("PROPOSED", "APPROVED") and c["layer"] != "external"]
+    tgt_html = "".join(_home_item(A, c["id"], kids=False) for c in sorted(tgt, key=lambda c: c["id"]))
+    sysc = A.comps["sys.cdc"]
+    html = ('<div class="two"><div class="pan mini"><div class="eyebrow">INTERNAL R&amp;D</div><h2>Mac mini 現在在做什麼</h2>'
+            '<div class="sub">內部研發與實驗環境；實線圓點＝實際運作中</div>%s</div>'
+            '<div class="pan cdc"><div class="eyebrow">DOMAIN SKILLS</div><h2>Construction Domain Core</h2>'
+            '<div class="sub">%s（全部仍是候選，尚無核准的真實規則）</div>%s</div></div>'
+            '<div class="pan dash"><div class="eyebrow">NOT BUILT YET</div><h2 style="font-size:17px">尚未做（目標・提案中）</h2>'
+            '<div class="sub">這些還不存在，只是提案</div>%s</div>') % (left, esc(sysc["summary"]), right, tgt_html)
+    return html
 
 
 def _page(meta, title, body, active=None, extra_head=""):
@@ -184,10 +240,10 @@ def build_report(A, state_delta, change_res, adrs, root):
             ("decisions.html", "決策 ADR", "架構決策與核准狀態"),
             ("legend.html", "圖例", "顏色、線型、圓點的意思"),
             ("protocol.html", "更新規則", "每次工作結束時怎麼同步這份架構")))
-    home = ('<div class="card"><p style="margin:0">EagleAI／Mac mini 目前的系統架構（有證據的現況）與已提出的目標。'
-            '每張圖由資料自動生成；下方先看整體，再往下鑽。</p>%s</div>' % nums +
-            _minileg() + '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div>'
-            '<div class="svgwrap">%s</div>' % l0svg + "".join(cards) + more)
+    home = ('<div class="card"><p style="margin:0">Mac mini 上現在實際在跑的東西，以及已拆分出來的營建 skill 和它們的延伸。'
+            '資料自動生成；圓點顏色＝驗證程度，標籤＝生命週期。</p>%s</div>' % nums + _minileg() + _home(A) +
+            '<details class="card"><summary style="cursor:pointer">所有詳細架構圖（L0 整體／L1 子系統／L2 功能／L3 流程）</summary>%s%s</details>' % (
+                '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。</div><div class="svgwrap">%s</div>' % l0svg, "".join(cards) + more))
     pages["index.html"] = _page(meta, "EagleAI／Mac mini 架構", home, "index.html")
     # ---- reference pages --------------------------------------------------------------
     pages["legend.html"] = _page(meta, "圖例", _legend_html(), "legend.html")
