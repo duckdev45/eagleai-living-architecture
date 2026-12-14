@@ -77,6 +77,11 @@ def patch(root, pid, sets, note="test"):
     return p
 
 
+def other_life(root):
+    """A structural change whatever the current data says (fixtures must not depend on the model's current values)."""
+    return "CANDIDATE" if comp(root, "fr.lab-core", "lifecycle_status") != "CANDIDATE" else "FROZEN"
+
+
 def tree_digest(root):
     hh = hashlib.sha256()
     for p in sorted(glob.glob(os.path.join(root, "**", "*"), recursive=True)):
@@ -155,7 +160,7 @@ def scenario_stale_dup_noop():
     r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "N1", [("fr.discovery", {"summary": "first"})]))
     check("no-op patch -> ARCHITECTURE_UNCHANGED, no new version, nothing written",
           r.returncode == 0 and "no-op" in r.stdout and tree_digest(root) == before and sorted(os.listdir(os.path.join(root, "history", "snapshots"))) == snaps, r.stdout)
-    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S3", [("fr.lab-core", {"lifecycle_status": "FROZEN"})]))
+    r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S3", [("fr.lab-core", {"lifecycle_status": other_life(root)})]))
     check("structural patch -> new version + delta", r.returncode == 0 and "ARCHITECTURE DELTA" in r.stdout and
           len(os.listdir(os.path.join(root, "history", "snapshots"))) == len(snaps) + 1, r.stdout)
     r = arch(root, "apply", "--base", h(root), "--patch", patch(root, "S4", [("fr.lab-core", {"implementation_status": "BOGUS"})]))
@@ -234,7 +239,7 @@ def scenario_faults():
         f.write(FAULT)
     root = copy("render")
     before = tree_digest(root)
-    r = subprocess.run([PY, fp, root, "render", h(root), patch(root, "R1", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])],
+    r = subprocess.run([PY, fp, root, "render", h(root), patch(root, "R1", [("fr.lab-core", {"lifecycle_status": other_life(root)})])],
                        capture_output=True, text=True)
     check("rendering failure -> ARCHITECTURE_SYNC_FAILED, no success claimed, real tree byte-identical",
           r.returncode == 2 and "ARCHITECTURE_SYNC_FAILED" in r.stdout and "DELTA" not in r.stdout and tree_digest(root) == before, r.stdout + r.stderr)
@@ -243,12 +248,13 @@ def scenario_faults():
 
     root = copy("kill-before")
     before = tree_digest(root)
-    r = subprocess.run([PY, fp, root, "kill-before-swap", h(root), patch(root, "K0", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])])
+    r = subprocess.run([PY, fp, root, "kill-before-swap", h(root), patch(root, "K0", [("fr.lab-core", {"lifecycle_status": other_life(root)})])])
     check("process killed before the swap -> real tree byte-identical", r.returncode == 9 and tree_digest(root) == before)
     shutil.rmtree(os.path.join(root, ".arch.lock"), ignore_errors=True)  # dead owner: Lock would also take it over
 
     root = copy("kill-mid")
-    r = subprocess.run([PY, fp, root, "kill-mid-swap", h(root), patch(root, "K1", [("fr.lab-core", {"lifecycle_status": "FROZEN"})])])
+    want = other_life(root)
+    r = subprocess.run([PY, fp, root, "kill-mid-swap", h(root), patch(root, "K1", [("fr.lab-core", {"lifecycle_status": other_life(root)})])])
     try:
         with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
             json.load(f)
@@ -262,7 +268,7 @@ def scenario_faults():
     check("interrupted write: next apply refuses until recovered", r.returncode == 2, r.stdout)
     r = arch(root, "sync")
     c, out = consistent(root)
-    check("interrupted write: `sync` completes it; model and views consistent", r.returncode == 0 and c and comp(root, "fr.lab-core", "lifecycle_status") == "FROZEN", r.stdout + out)
+    check("interrupted write: `sync` completes it; model and views consistent", r.returncode == 0 and c and comp(root, "fr.lab-core", "lifecycle_status") == want, r.stdout + out)
 
 
 def scenario_fail_closed():

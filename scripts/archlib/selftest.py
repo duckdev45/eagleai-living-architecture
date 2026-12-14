@@ -48,7 +48,6 @@ def run(root):
             rc0 = CLI.cmd_status(work)
         check("fresh copy: status = ARCHITECTURE_UNCHANGED (no meaningless update)", rc0 == 0)
 
-        base_before_edit = CLI.baseline_hash(work)  # what `arch.py hash` printed before any edit
         # --- non-structural edit must not create a version ---
         arch = load_json(os.path.join(work, "architecture.json"))
         for c in arch["components"]:
@@ -63,6 +62,7 @@ def run(root):
         check("non-structural refresh -> ARCHITECTURE_UNCHANGED, no new snapshot",
               rc == 0 and "ARCHITECTURE_UNCHANGED" in buf.getvalue() and D.list_snapshots(work) == snaps0, buf.getvalue().strip()[:120])
         m_refresh = CLI.build(work, quiet=True)
+        base_before_edit = CLI.baseline_hash(work)  # what `arch.py hash` printed before the structural edit
 
         # --- invalid synthetic change must be rejected ---
         bad = copy.deepcopy(arch)
