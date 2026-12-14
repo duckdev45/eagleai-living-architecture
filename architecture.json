@@ -2950,20 +2950,20 @@
     {
       "id": "fr.agent-core-spec",
       "name": "Agent Core Interface Spec",
-      "summary": "介面契約 v0.1：待 Jared／Lee 對齊",
+      "summary": "介面契約 v0.2：待 Jared／Lee 對齊",
       "description": "給 Jared（UI）與 Lee（REST）的介面契約、mock payload、Vertical Slice 1 與交接清單；沒有任何實作。",
       "layer": "mini-rnd",
       "kind": "asset",
       "responsibility": "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
       "repository": "fr-agent-core-spec (local git, no remote)",
       "source_path": "~/fr-agent-core-spec",
-      "commit": "2fbc36f",
+      "commit": "1e13339",
       "execution_environment": "MINI_FILES",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "NOT_APPLICABLE",
       "lifecycle_status": "CANDIDATE",
-      "status_basis": "v0.1 文件與 schema 完成；check.py 43/43 只驗 schema 與 payload，不驗行為；Duck 原則見 ADR-0008，介面待 Jared／Lee 確認（ADR-0007 PROPOSED）",
+      "status_basis": "v0.2 文件與 schema 完成（含 E1 D1–D10 與 SDK 驗收 SC-01–12）；check.py 50/50 與 SDK validateUIMessages 18/18 只驗 schema／payload，不驗行為；Duck 原則見 ADR-0008，介面待 Jared／Lee 確認（ADR-0007 PROPOSED）",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
@@ -2974,11 +2974,13 @@
         "EV-AGENT-CORE-SPEC-CHECK-V01",
         "EV-PROTO-FWR3",
         "EV-ADR-0008",
-        "EV-E1-SDK-SPIKE"
+        "EV-E1-SDK-SPIKE",
+        "EV-AGENT-CORE-SPEC-V02"
       ],
       "known_limitations": [
         "原型只做靜態閱讀，未在瀏覽器操作",
-        "E1：mock approval.pending 的 prepare tool part 缺 input/output，SDK validateUIMessages 拒絕（待 v0.2 修）；SDK approval.id ≠ backend approvalId 需寫清楚",
+        "SC-02／03／06／09 的啟動檢查、notice 對應、lint 只在規格，未實作",
+        "AI SDK 版本未鎖：產品 repo 實裝待 GAP-024",
         "E2E-FULL 依賴 PMS Revision Safety（B1–B3）"
       ],
       "owner": "Duck"
@@ -5531,6 +5533,16 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "產品含 SDK 的 typecheck／test／build 與 lockfile diff 未執行"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC-V02",
+      "kind": "TEST_RESULT",
+      "title": "Spec v0.2：check.py 50/50（新增 D1／D2 負例）；aab7121 的 probe 對 v0.2 重跑 49/49，SDK validateUIMessages 對 18 個 mock 從 17/18 變 18/18；zod 由 schema 轉出的 4 個 tool part 負例皆被拒",
+      "ref": "~/fr-agent-core-spec @ 1e13339 (tag spec-v0.2): E1-SDK-FINDINGS.md, E2E-ACCEPTANCE.md §2.6; ~/e1-sdk-spike @ fa97042: logs-spec-v02-check.txt, logs-probe-test-all-v02.txt, evidence-ui-parts-v02.json",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "L2（mock）；只驗 schema、payload 與 SDK 介面相容。SDK 驗收 SC-01–12 已寫入規格，產品端 NOT_RUN"
     }
   ],
   "gaps": [
@@ -5902,14 +5914,15 @@
     {
       "id": "GAP-024",
       "title": "AI SDK v7 未在產品 repo 實裝驗證",
-      "description": "E1 probe 已驗相容；pms-field-report-web 無法 install（@duckdev45/eagle-component 需 GitHub Packages read token）。待 Duck 提供 token 後在 spike 分支補跑 install、pnpm add --save-exact、typecheck、test、build 與 lockfile diff，才鎖版。",
+      "description": "E1 probe 已驗相容；spec v0.2 已納入 D1–D10。2026-12-14 第二輪仍無 GitHub Packages read:packages 憑證（env、~/.npmrc、產品 .npmrc 皆無），pms-field-report-web 仍未 install。待 Duck 以 env 注入 NPM_TOKEN 後，在 spike/e1-ai-sdk-v7 補跑 baseline install／typecheck／test／build、pnpm add --save-exact、lockfile diff、重跑，才鎖版。",
       "priority": "P2",
       "components": [
         "target.product-agent-runtime"
       ],
       "evidence": [
         "EV-E1-SDK-SPIKE",
-        "EV-E1-PRODUCT-INSTALL-BLOCKED"
+        "EV-E1-PRODUCT-INSTALL-BLOCKED",
+        "EV-AGENT-CORE-SPEC-V02"
       ],
       "blocker": false,
       "status": "OPEN"
