@@ -2805,12 +2805,15 @@
         "EV-AGENT-CORE-SPEC",
         "EV-HANDOVER",
         "EV-ADR-0008",
-        "EV-AI-SDK-V7-STATIC"
+        "EV-AI-SDK-V7-STATIC",
+        "EV-E1-SDK-SPIKE",
+        "EV-E1-PRODUCT-INSTALL-BLOCKED"
       ],
       "known_limitations": [
         "尚未實作；介面待 Jared／Lee 對齊（ADR-0007）",
         "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決",
-        "AI SDK v7 為候選，實裝驗證前不鎖版",
+        "AI SDK v7（ai 7.1.5／@ai-sdk/react 4.0.201）probe 相容已驗；產品 repo 安裝被 GitHub Packages token 卡住，未鎖版",
+        "SDK 預設風險需由 agent-core 強制：sendReasoning 預設 true、registerTelemetry 後預設送事件（含推理）、字串 model id 走 gateway（ai 會載入 @ai-sdk/gateway＋@vercel/oidc）、未設 approval secret 時 SDK 會執行被竄改的 input",
         "Phase 1 才考慮抽成 eagle-agent-service"
       ],
       "owner": "Duck",
@@ -2970,11 +2973,12 @@
         "EV-AGENT-CORE-SPEC-V01",
         "EV-AGENT-CORE-SPEC-CHECK-V01",
         "EV-PROTO-FWR3",
-        "EV-ADR-0008"
+        "EV-ADR-0008",
+        "EV-E1-SDK-SPIKE"
       ],
       "known_limitations": [
         "原型只做靜態閱讀，未在瀏覽器操作",
-        "AI SDK v7 只做靜態相容檢查，未安裝實測",
+        "E1：mock approval.pending 的 prepare tool part 缺 input/output，SDK validateUIMessages 拒絕（待 v0.2 修）；SDK approval.id ≠ backend approvalId 需寫清楚",
         "E2E-FULL 依賴 PMS Revision Safety（B1–B3）"
       ],
       "owner": "Duck"
@@ -5507,6 +5511,26 @@
       "date": "2026-12-14",
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-E1-SDK-SPIKE",
+      "kind": "TEST_RESULT",
+      "title": "E1 SDK spike：ai@7.1.5＋@ai-sdk/react@4.0.201 在產品版本組合（Node 24.22.3、Next 16.4.6、React 19.2.3、zod 4.6.7、TS 5.9.3）下 probe install／tsc／next build／next start＋route 呼叫皆 exit 0；mock 測試 45/45",
+      "ref": "~/e1-sdk-spike @ aab7121: SDK-SPIKE-REPORT.md, probe/test/*.test.ts, logs-*.txt, evidence-*",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "Probe 不含產品程式碼。已驗：agent-core 純 Node、無 React/Next/@ai-sdk/react/DB（靜態＋傳遞依賴＋執行期 trace，突變測試確認）、三類 tool、Output.object、toolApproval、sendReasoning:false＋telemetry 關閉、字串 model id 在 I/O 前拒絕、核准後仍由 backend decide/execute、18 個 UI mock 經 SDK validate 17/18（approval.pending mock 缺 input/output）與串流往返 18/18。未驗：產品本身。"
+    },
+    {
+      "id": "EV-E1-PRODUCT-INSTALL-BLOCKED",
+      "kind": "TEST_RESULT",
+      "title": "E1：pms-field-report-web origin/dev e2d027a 的 pnpm install --frozen-lockfile exit 1（ERR_PNPM_FETCH_401 @duckdev45/eagle-component@1.1.31，GitHub Packages 無 token）；既有測試基準 371/372（失敗項為缺 eagle-component）",
+      "ref": "~/e1-sdk-spike @ aab7121: logs-install-frozen.txt, logs-add-lockfile-only.txt, logs-existing-tests.txt",
+      "date": "2026-12-14",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "產品含 SDK 的 typecheck／test／build 與 lockfile diff 未執行"
     }
   ],
   "gaps": [
@@ -5873,6 +5897,21 @@
         "EV-ADR-0008"
       ],
       "blocker": true,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-024",
+      "title": "AI SDK v7 未在產品 repo 實裝驗證",
+      "description": "E1 probe 已驗相容；pms-field-report-web 無法 install（@duckdev45/eagle-component 需 GitHub Packages read token）。待 Duck 提供 token 後在 spike 分支補跑 install、pnpm add --save-exact、typecheck、test、build 與 lockfile diff，才鎖版。",
+      "priority": "P2",
+      "components": [
+        "target.product-agent-runtime"
+      ],
+      "evidence": [
+        "EV-E1-SDK-SPIKE",
+        "EV-E1-PRODUCT-INSTALL-BLOCKED"
+      ],
+      "blocker": false,
       "status": "OPEN"
     }
   ]
