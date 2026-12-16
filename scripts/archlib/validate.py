@@ -25,6 +25,9 @@ LEAK_PATTERNS = [
     ("slack-style id", r"\b(?=[A-Z0-9]*\d)[CUWGF][A-Z0-9]{9,10}\b"),
     ("wrong company name (must be 福懋)", "富茂"),
 ]
+# APPROVED ADRs dated on/after this day (or moved to APPROVED by set_decision) must name a HUMAN_DECISION approval source;
+# older APPROVED ADRs without one only warn.
+APPROVAL_SOURCE_REQUIRED_FROM = "2026-12-17"
 SCAN_EXT = (".json", ".jsonl", ".md", ".html", ".svg", ".py", ".sh", ".txt")
 SCAN_SKIP_DIRS = {".git", "__pycache__", "dist"}
 # files that legitimately talk about the patterns themselves
@@ -131,6 +134,12 @@ def validate_all(root=ROOT, scan=True):
                 errs.append("%s: affects unknown component %s" % (a["id"], c))
         if a["status"] == "APPROVED" and not a["approver"]:
             errs.append("%s: APPROVED needs an Approver" % a["id"])
+        if a["status"] == "APPROVED":
+            src = re.findall(r"[A-Za-z0-9._:-]+", a.get("approval-source") or "")
+            if not any(A.ev.get(x, {}).get("kind") == "HUMAN_DECISION" for x in src):
+                enforced = (a["date"] or "") >= APPROVAL_SOURCE_REQUIRED_FROM or any(h["to"] == "APPROVED" for h in a["history"])
+                (errs if enforced else warns).append(
+                    "%s: APPROVED needs '- Approval-Source:' naming HUMAN_DECISION evidence in architecture.json" % a["id"])
 
     # ---- evidence ----
     for e in arch["evidence"]:

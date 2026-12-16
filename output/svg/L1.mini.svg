@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1428" height="1595"/>
 <text class="h1" x="24" y="40">L1 · Mac mini（四層＋外部連線）</text>
 <text class="h2" x="24" y="60">L3 宿主、L2 執行器、L1 工作域、可攜資產，以及 Mini 對外的連線。越下面越不能綁 Hermes 或這台機器。</text>
-<text class="h3" x="24" y="94">Architecture v0.8.0 · Last updated 2026-12-16 · Evidence cutoff 2026-12-16</text>
+<text class="h3" x="24" y="94">Architecture v0.9.0 · Last updated 2026-12-16 · Evidence cutoff 2026-12-16</text>
 <rect x="1303.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L1</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>

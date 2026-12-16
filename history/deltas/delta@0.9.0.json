@@ -1,0 +1,83 @@
+{
+  "from": "0.8.0",
+  "to": "0.9.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "fr.agent-core-spec",
+      "fields": {
+        "responsibility": [
+          "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
+          "Agent Core 規格的歷史版本（至 spec-v0.2.1，234c2d1）；2026-12-16 起停止平行維護，整合以 sandbox f73b8bf 為基準"
+        ],
+        "lifecycle_status": [
+          "CANDIDATE",
+          "FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": {
+        "responsibility": [
+          "FR Agent POC 的凍結實作與整合驗證位置；正式產品分支與契約正本的同步仍待決（GAP-026）",
+          "FR Agent POC 的凍結實作；其 Agent Core schema、wire contract、integration examples 是目前的整合基準（GAP-026）"
+        ],
+        "approved_by": [
+          "ADR-0009",
+          null
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "fr.agent-core-spec",
+      "field": "lifecycle_status",
+      "from": "CANDIDATE",
+      "to": "FROZEN"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "fr.agent-core-spec",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    }
+  ],
+  "added_dependencies": [],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "changed_adrs": [
+    {
+      "id": "ADR-0009",
+      "from": "APPROVED",
+      "to": "RECORDED"
+    }
+  ],
+  "structural": true,
+  "affected_views": [
+    "L1.field-report"
+  ]
+}

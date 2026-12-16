@@ -109,15 +109,101 @@ def load_patch(path):
         if kind == "set_meta" and isinstance(op.get("fields"), dict) and set(op["fields"]) == {"evidence_cutoff"} \
                 and set(op) == {"op", "fields"}:
             continue
-        raise PatchError("op %d is not a valid set/add/add_decision/set_meta operation (removal is not allowed: use lifecycle_status; "
-                         "set_meta may only set evidence_cutoff)" % i)
+        if kind == "set_decision":
+            _check_set_decision(i, op)
+            continue
+        raise PatchError("op %d is not a valid set/add/add_decision/set_meta/set_decision operation (removal is not allowed: use "
+                         "lifecycle_status; set_meta may only set evidence_cutoff)" % i)
     return p
 
 
+DECISION_KEYS = ("Status", "Approver", "Approval-Source", "Scope", "Superseded-By")  # header lines set_decision may rewrite
+
+
+def _check_set_decision(i, op):
+    if set(op) != {"op", "id", "fields", "note"}:
+        raise PatchError("op %d: set_decision needs exactly op, id, fields, note" % i)
+    if not isinstance(op["id"], str) or not re.match(r"^ADR-\d{4}$", op["id"]):
+        raise PatchError("op %d: set_decision id must look like ADR-NNNN" % i)
+    if not isinstance(op["note"], str) or not op["note"].strip() or "\n" in op["note"]:
+        raise PatchError("op %d: set_decision needs a non-empty one-line note (why the decision changed)" % i)
+    f = op["fields"]
+    if not isinstance(f, dict) or not f:
+        raise PatchError("op %d: set_decision fields must be a non-empty object" % i)
+    bad = sorted(set(f) - set(DECISION_KEYS))
+    if bad:
+        raise PatchError("op %d: set_decision header key(s) %s not allowed (allowed: %s)" % (i, ", ".join(bad), ", ".join(DECISION_KEYS)))
+    for k, v in f.items():
+        if not isinstance(v, str) or "\n" in v:
+            raise PatchError("op %d: set_decision %s must be a one-line string" % (i, k))
+
+
+def rewrite_decision(text, fields, note, today):
+    """Rewrite only the given '- Key: value' header lines (missing ones are added after the last header line) and append
+    '- today OLD → NEW：note' under '## Status history' (created once, at the end). Body text is never touched."""
+    from .model import STATUS_HISTORY
+    lines = text.split("\n")
+    end = 1
+    while end < len(lines) and re.match(r"^- [A-Za-z-]+:", lines[end]):
+        end += 1
+    old = None
+    for ln in lines[1:end]:
+        mm = re.match(r"^- Status:(?: (.*))?$", ln)
+        if mm:
+            old = (mm.group(1) or "").strip() or None
+    for k in DECISION_KEYS:
+        if k not in fields:
+            continue
+        new_line = ("- %s: %s" % (k, fields[k].strip())) if fields[k].strip() else "- %s:" % k
+        for j in range(1, end):
+            if re.match(r"^- %s:" % re.escape(k), lines[j]):
+                lines[j] = new_line
+                break
+        else:
+            lines.insert(end, new_line)
+            end += 1
+    new = fields["Status"].strip() if "Status" in fields else old
+    entry = "- %s %s → %s：%s" % (today, old or "NONE", new or "NONE", note.strip())
+    while lines and lines[-1] == "":
+        lines.pop()
+    if STATUS_HISTORY in lines:
+        s = lines.index(STATUS_HISTORY)
+        e = s + 1
+        while e < len(lines) and not lines[e].startswith("## "):
+            e += 1
+        last = e
+        while last > s + 1 and not lines[last - 1].strip():
+            last -= 1
+        lines.insert(last, entry)
+    else:
+        lines += ["", STATUS_HISTORY, entry]
+    return "\n".join(lines) + "\n"
+
+
 def apply_ops(arch, views, ops, decisions_dir, today=None):
-    """Mutates copies; returns list of (file, text) decisions to add."""
+    """Mutates copies; returns list of (file, text) decisions to write (new ones and rewritten ones)."""
     new_decisions = []
     for i, op in enumerate(ops):
+        if op["op"] == "set_decision":
+            pending = {fn: n for n, (fn, _) in enumerate(new_decisions)}
+            names = [fn for fn in pending if fn.startswith(op["id"] + "-")]
+            if os.path.isdir(decisions_dir):
+                names += [fn for fn in sorted(os.listdir(decisions_dir))
+                          if fn.startswith(op["id"] + "-") and fn.endswith(".md") and fn not in pending]
+            if len(names) != 1:
+                raise PatchError("op %d: decision %s %s" % (i, op["id"], "not found" if not names else "is ambiguous (%s)" % ", ".join(names)))
+            fn = names[0]
+            if fn in pending:
+                text = new_decisions[pending[fn]][1]
+            else:
+                with open(os.path.join(decisions_dir, fn), "r", encoding="utf-8") as f:
+                    text = f.read()
+            out = (fn, rewrite_decision(text, op["fields"], op["note"], today or datetime.date.today().isoformat()))
+            if fn in pending:
+                new_decisions[pending[fn]] = out
+            else:
+                new_decisions.append(out)
+            continue
         if op["op"] == "set_meta":  # only evidence_cutoff (load_patch); monotonic and never in the future
             v, cur = op["fields"]["evidence_cutoff"], arch["meta"]["evidence_cutoff"]
             try:
@@ -142,7 +228,11 @@ def apply_ops(arch, views, ops, decisions_dir, today=None):
         if op["op"] == "set":
             if op["id"] not in idx:
                 raise PatchError("op %d: %s has no id %s" % (i, op["collection"], op["id"]))
-            idx[op["id"]].update(copy.deepcopy(op["fields"]))
+            for k, v in op["fields"].items():  # null removes an optional field; schema validation still guards required ones
+                if v is None:
+                    idx[op["id"]].pop(k, None)
+                else:
+                    idx[op["id"]][k] = copy.deepcopy(v)
         else:
             if op["value"]["id"] in idx:
                 raise PatchError("op %d: %s already has id %s" % (i, op["collection"], op["value"]["id"]))

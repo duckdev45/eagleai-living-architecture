@@ -212,6 +212,14 @@ def scenario_cutoff():
                     x[k] = start
         with open(os.path.join(root, "architecture.json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
+        # the delta compares against the latest snapshot: lower its cutoff too, or a move back to the
+        # real cutoff looks like "no change" (date-dependent failure once the real cutoff == today)
+        sp = os.path.join(root, "history", "snapshots", snaps()[-1])
+        with open(sp, encoding="utf-8") as f:
+            s = json.load(f)
+        s["architecture"]["meta"]["evidence_cutoff"] = start
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(s, f, ensure_ascii=False, indent=2)
         arch(root, "sync")
     cur = meta()["evidence_cutoff"]
     later = (datetime.date.fromisoformat(cur) + datetime.timedelta(days=1)).isoformat()
@@ -236,6 +244,123 @@ def scenario_cutoff():
         has = any(e["id"] == "EV-CUTOFF-PROBE-1" for e in json.load(f)["evidence"])
     check("set_meta: evidence dated after the old cutoff accepted when the same patch advances the cutoff",
           r.returncode == 0 and has and meta()["evidence_cutoff"] == t, r.stdout)
+
+
+def scenario_decisions():
+    """set_decision (ADR header status change + Status history), the Approval-Source rule, and `set` null removal."""
+    import datetime
+    sys.path.insert(0, os.path.join(SRC, "scripts"))
+    from archlib.model import parse_adrs
+    from archlib.validate import APPROVAL_SOURCE_REQUIRED_FROM as FROM
+    root = copy("decisions")
+    today = datetime.date.today().isoformat()
+    snaps = lambda: sorted(os.listdir(os.path.join(root, "history", "snapshots")))
+    adrs = parse_adrs(root)
+    approved = [a for a in adrs if a["status"] == "APPROVED"]
+    other = [a for a in adrs if a["status"] in ("PROPOSED", "RECORDED")]
+    n = [0]
+
+    def run(ops):
+        n[0] += 1
+        p = os.path.join(TMP, "patch-dec-%d.json" % n[0])
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"patch_id": "DEC-%d" % n[0], "note": "decision test", "ops": ops}, f, ensure_ascii=False)
+        return arch(root, "apply", "--base", h(root), "--patch", p)
+
+    def rejected(label, ops, expect):
+        before = tree_digest(root)
+        r = run(ops)
+        check("%s -> ARCHITECTURE_SYNC_FAILED, nothing written" % label,
+              r.returncode == 2 and "ARCHITECTURE_SYNC_FAILED" in r.stdout and expect in r.stdout and tree_digest(root) == before, r.stdout)
+
+    def sd(aid, fields, note="probe"):
+        op = {"op": "set_decision", "id": aid, "fields": fields}
+        if note is not None:
+            op["note"] = note
+        return op
+
+    def text(a):
+        with open(os.path.join(root, a["file"]), encoding="utf-8") as f:
+            return f.read()
+
+    def body(t):  # everything below the header block, without the Status history section
+        ls = t.split("\n")
+        i = 1
+        while i < len(ls) and ls[i].startswith("- "):
+            i += 1
+        return "\n".join(ls[i:]).split("\n## Status history")[0].rstrip()
+
+    def hd(eid, kind="HUMAN_DECISION"):
+        cut = json.load(open(os.path.join(root, "architecture.json"), encoding="utf-8"))["meta"]["evidence_cutoff"]
+        return {"op": "add", "collection": "evidence", "value": {"id": eid, "kind": kind, "title": "decision acceptance probe",
+                                                                  "ref": "tests/acceptance.py", "date": cut, "basis": "DIRECT",
+                                                                  "underlying_access": "LOCAL_ONLY"}}
+
+    # old APPROVED ADRs without a source only warn
+    old = [a for a in approved if (a["date"] or "") < FROM and not a.get("approval-source")]
+    r = arch(root, "validate")
+    check("approval source: APPROVED ADRs dated before %s without a source -> WARNING only (validate passes)" % FROM,
+          old and r.returncode == 0 and all("WARN  %s: APPROVED needs '- Approval-Source:'" % a["id"] in r.stdout for a in old), r.stdout[-600:])
+
+    # rejections at patch level
+    tgt = approved[-1]
+    rejected("set_decision: header key outside the allowlist (Date)", [sd(tgt["id"], {"Date": "2026-01-01"})], "not allowed")
+    rejected("set_decision: missing note", [sd(tgt["id"], {"Status": "RECORDED"}, note=None)], "note")
+    rejected("set_decision: empty note", [sd(tgt["id"], {"Status": "RECORDED"}, note="  ")], "note")
+    rejected("set_decision: unknown ADR id", [sd("ADR-9999", {"Status": "RECORDED"})], "not found")
+
+    # APPROVED -> RECORDED works, writes history, new version, body untouched
+    before_text, n0 = text(tgt), snaps()
+    r = run([sd(tgt["id"], {"Status": "RECORDED", "Approver": "", "Approval-Source": ""}, note="records implemented decisions; not a formal approval")])
+    t = text(tgt)
+    hdr = t.split("\n\n")[0].split("\n")
+    check("set_decision: APPROVED -> RECORDED applied as a structural change (new version, Delta names it)",
+          r.returncode == 0 and "Changed architecture decisions" in r.stdout and "%s: APPROVED -> RECORDED" % tgt["id"] in r.stdout
+          and len(snaps()) == len(n0) + 1, r.stdout)
+    check("set_decision: header rewritten (Status RECORDED, empty Approver and Approval-Source kept as keys)",
+          "- Status: RECORDED" in hdr and "- Approver:" in hdr and "- Approval-Source:" in hdr, "\n".join(hdr))
+    check("set_decision: Status history appended with today's date, old -> new and the note",
+          t.rstrip().endswith("## Status history\n- %s APPROVED → RECORDED：records implemented decisions; not a formal approval" % today), t[-300:])
+    check("set_decision: ADR body text untouched", body(t) == body(before_text))
+    with open(os.path.join(root, "history", "CHANGELOG.md"), encoding="utf-8") as f:
+        check("set_decision: CHANGELOG records the decision change", "%s: APPROVED -> RECORDED" % tgt["id"] in f.read())
+    c, out = consistent(root)
+    check("set_decision: model and views consistent afterwards", c, out)
+
+    # a second change appends to the existing history section (created once)
+    r = run([sd(tgt["id"], {"Scope": "probe scope"}, note="second entry")])
+    t = text(tgt)
+    check("set_decision: second change appends to the same Status history section",
+          r.returncode == 0 and t.count("## Status history") == 1 and t.rstrip().endswith("- %s RECORDED → RECORDED：second entry" % today)
+          and "- Scope: probe scope" in t, r.stdout + t[-300:])
+
+    # moving to APPROVED needs an Approval-Source naming HUMAN_DECISION evidence, regardless of the ADR's date
+    oth = other[0] if other else tgt
+    rejected("set_decision -> APPROVED without Approval-Source (date %s)" % oth["date"],
+             [sd(oth["id"], {"Status": "APPROVED", "Approver": "Duck"})], "Approval-Source")
+    rejected("set_decision -> APPROVED with a non-HUMAN_DECISION source",
+             [hd("EV-DEC-PROBE-TR", "TEST_RESULT"), sd(oth["id"], {"Status": "APPROVED", "Approver": "Duck", "Approval-Source": "EV-DEC-PROBE-TR"})],
+             "Approval-Source")
+    r = run([hd("EV-DEC-PROBE-HD"), sd(oth["id"], {"Status": "APPROVED", "Approver": "Duck", "Approval-Source": "EV-DEC-PROBE-HD（acceptance 探針）"})])
+    check("set_decision -> APPROVED with a HUMAN_DECISION Approval-Source passes",
+          r.returncode == 0 and "%s: %s -> APPROVED" % (oth["id"], oth["status"]) in r.stdout, r.stdout)
+
+    # add_decision of a new-dated APPROVED ADR
+    new_adr = "# ADR-0990: approval source probe\n- Status: APPROVED\n- Date: %s\n- Approver: Duck\n%s- Evidence:\n- Affects:\n\n## Decision\nprobe\n"
+    rejected("add_decision: APPROVED ADR dated %s without Approval-Source" % FROM,
+             [{"op": "add_decision", "file": "ADR-0990-probe.md", "text": new_adr % (FROM, "")}], "Approval-Source")
+    r = run([{"op": "add_decision", "file": "ADR-0990-probe.md", "text": new_adr % (FROM, "- Approval-Source: EV-DEC-PROBE-HD\n")}])
+    check("add_decision: APPROVED ADR with a HUMAN_DECISION Approval-Source passes", r.returncode == 0 and "ADR-0990" in r.stdout, r.stdout)
+
+    # set: null removes an optional field; null on a required field fails validation
+    r = run([{"op": "set", "collection": "components", "id": "fr.discovery", "fields": {"approved_by": oth["id"]}}])
+    ok1 = r.returncode == 0 and comp(root, "fr.discovery", "approved_by") == oth["id"]
+    r = run([{"op": "set", "collection": "components", "id": "fr.discovery", "fields": {"approved_by": None}}])
+    with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+        c0 = next(c for c in json.load(f)["components"] if c["id"] == "fr.discovery")
+    check("set: null removes an optional field (approved_by)", ok1 and r.returncode == 0 and "approved_by" not in c0, r.stdout)
+    rejected("set: null on a required field (summary)", [{"op": "set", "collection": "components", "id": "fr.discovery", "fields": {"summary": None}}],
+             "validation")
 
 
 RETRY = r'''
@@ -457,7 +582,7 @@ def scenario_publish():
 def main():
     before = fingerprint()
     try:
-        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_cutoff, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
+        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_cutoff, scenario_decisions, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
             try:
                 s()
             except Exception as e:

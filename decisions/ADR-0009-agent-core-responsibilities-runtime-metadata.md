@@ -1,11 +1,12 @@
 # ADR-0009: Agent Core 責任分工與 runtime 綁定的提案 metadata
-- Status: APPROVED
+- Status: RECORDED
 - Date: 2026-12-16
-- Approver: Duck（Agent Core DRI，2026-12-16 FR Agent Core freeze 交接）
+- Approver:
 - Evidence: EV-SBX-FR-FREEZE, EV-DUCK-1216-HANDOFF
 - Affects: sbx.fr-agent-integration, target.product-agent-runtime, fr.agent-core-spec
 - Amends: ADR-0007（Client-Draft 一句：模型不再產生 base／proposalId）
-- Scope: 只核准 Duck 於 2026-12-16 交接的架構原則。產品介面、正式資料外送、部署與產品驗收仍各自需要證據；ADR-0007 其他介面仍待 Jared／Lee 對齊
+- Scope: 記錄 sandbox f73b8bf 已實作並驗證的架構決策；不代表 Duck 正式核准。產品介面、正式資料外送、部署與產品驗收仍各自需要證據；ADR-0007 其他介面仍待 Jared／Lee 對齊
+- Approval-Source:
 
 ## Context
 FR Agent Core 在 sandbox 完成第一階段並凍結（f73b8bf）。實作中反覆出現的失敗（模型誤判「用了舊版本」、為確認已完成的操作多呼叫模型、模型照抄 runtime 已知的欄位）都追到同一個原因：模型被要求判斷或複製本來由程式決定的事。
@@ -32,3 +33,6 @@ FR Agent Core 在 sandbox 完成第一階段並凍結（f73b8bf）。實作中�
 
 ## Open
 語意保留（改寫不得新增要求）、Undo 與對話歷史同步、完整真實模型 eval、產品整合（FR Web、PMS /v1/agent/*、Procore）都未完成，見 GAP-025、GAP-026。
+
+## Status history
+- 2026-12-16 APPROVED → RECORDED：Duck 指示：記錄已實作及驗證的決策，不代表正式核准（EV-DUCK-1216-KD-DECISIONS）

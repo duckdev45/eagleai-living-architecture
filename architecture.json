@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.8.0",
+    "architecture_version": "0.9.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-16",
     "evidence_cutoff": "2026-12-16",
@@ -2963,7 +2963,7 @@
       "description": "給 Jared（UI）與 Lee（REST）的介面契約、mock payload、Vertical Slice 1 與交接清單；沒有任何實作。",
       "layer": "mini-rnd",
       "kind": "asset",
-      "responsibility": "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
+      "responsibility": "Agent Core 規格的歷史版本（至 spec-v0.2.1，234c2d1）；2026-12-16 起停止平行維護，整合以 sandbox f73b8bf 為基準",
       "repository": "fr-agent-core-spec (local git, no remote)",
       "source_path": "~/fr-agent-core-spec",
       "commit": "234c2d1",
@@ -2971,7 +2971,7 @@
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "NOT_APPLICABLE",
-      "lifecycle_status": "CANDIDATE",
+      "lifecycle_status": "FROZEN",
       "status_basis": "v0.2 文件與 schema 完成（含 E1 D1–D10 與 SDK 驗收 SC-01–12）；check.py 50/50 與 SDK validateUIMessages 18/18 只驗 schema／payload，不驗行為；Duck 原則見 ADR-0008，介面待 Jared／Lee 確認（ADR-0007 PROPOSED）",
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
@@ -2987,14 +2987,15 @@
         "EV-AGENT-CORE-SPEC-V02",
         "EV-AGENT-CORE-SPEC-V021",
         "EV-SBX-FR-FREEZE",
-        "EV-ADR-0009"
+        "EV-ADR-0009",
+        "EV-DUCK-1216-KD-DECISIONS"
       ],
       "known_limitations": [
         "原型只做靜態閱讀，未在瀏覽器操作",
         "SC-02／05／06／07／09 已在 agent-core 程式與測試落實（harness）；SC-03 notice 已定義但要到 Slice 3 才會用到；SC-09 的 lint 以 boundary 測試＋ESLint 邊界代替，產品 repo 的 lint 已在 f94800a 通過，但邊界規則能否擋下違規只在 sandbox 以 probe 驗過",
         "E2E-FULL 依賴 PMS Revision Safety（B1–B3）",
-        "sandbox f73b8bf 的契約修正（push input、RESERVED intent、providerMetadata、more／next、add_observation、Working Copy texts）未回寫；sandbox 也稱 v0.2.1，內容與本 repo 的 spec-v0.2.1 不同（GAP-026）",
-        "Client-Draft 的 base／proposalId 已改由 runtime 建立（ADR-0009）；TOOL-CONTRACTS 尚未更新"
+        "Client-Draft 的 base／proposalId 已改由 runtime 建立（ADR-0009）；TOOL-CONTRACTS 尚未更新",
+        "2026-12-16 Duck 決定：保留為歷史、停止平行維護；目前整合基準是 sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples。既有版本不改不刪；sandbox 也自稱 v0.2.1，內容不同（GAP-026）"
       ],
       "owner": "Duck"
     },
@@ -3064,7 +3065,7 @@
       "description": "React UI 接 vendored agent-core（純 TS、in-process tools、BackendPort）。工具分 Read／Client-Draft／Server Action；兩個 Client-Draft 工具的模型輸入只有業務欄位，proposalId 與 base 由 runtime 綁定，送給模型的歷史經過投影；Accept／Undo 結果由編輯器決定，不再呼叫模型；多步續跑由模型標示、瀏覽器設上限。Backend 預設 mock（approvals／executions／procore）；pms-dev 唯讀模式只在 loopback 且拒絕真實模型。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型。責任分工見 ADR-0009。",
       "layer": "product",
       "kind": "function",
-      "responsibility": "FR Agent POC 的凍結實作與整合驗證位置；正式產品分支與契約正本的同步仍待決（GAP-026）",
+      "responsibility": "FR Agent POC 的凍結實作；其 Agent Core schema、wire contract、integration examples 是目前的整合基準（GAP-026）",
       "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
       "source_path": "frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent",
       "branch": "origin/dev（5ef3f08 合併，tree 相同）",
@@ -3084,7 +3085,8 @@
         "EV-SBX-FR-STAGE3A",
         "EV-SBX-FR-DEV-DEPLOY",
         "EV-ADR-0009",
-        "EV-DUCK-1216-HANDOFF"
+        "EV-DUCK-1216-HANDOFF",
+        "EV-DUCK-1216-KD-DECISIONS"
       ],
       "known_limitations": [
         "部署 UNKNOWN：f73b8bf 經 5ef3f08 合入 dev（tree 相同），DEV 部署 job 成功；站台實際執行的版本未確認",
@@ -3093,15 +3095,14 @@
         "假版本警告在 runtime 綁定後只有小樣本改善，持續追蹤",
         "34 案 smoke subset 未跑（需預算授權）；舊 Stage 2 分數因 prompt 身分改變作廢",
         "跨報告 hand-off 之後的多步只處理定位的那一項",
-        "SEC-1b OPEN：Demo 對外分享前必須完成，不阻擋內部 Integration Agreement（細節不公開）",
+        "SEC-1b OPEN（P0）：Demo 對外分享前必須完成，不阻擋內部 Integration Agreement（細節不公開）",
         "正式 PMS 資料外送授權仍待決；PMS 模式拒絕真實模型",
         "未接 FR Web、PMS /v1/agent/*、真實 Procore；mock 狀態存在 server memory，沒有 Threads API",
         "Procore 目的位置 D-PC-1、opId 存放 D-PC-2 未決：sandbox 以 mock 旗標放行，正式環境決定前 execution 一律 REFUSED",
         "Push 用 PDF 為後端合成 bytes；正式來源 ALIGN-L 11（Web 產生後上傳）未實作",
-        "sandbox agent-core 已遠超產品分支 f94800a；契約修正未回寫 ~/fr-agent-core-spec（GAP-026）"
+        "sandbox agent-core 已遠超產品分支 f94800a；正式產品的 canonical module 位置待 Jared、Lee 對齊（GAP-026）"
       ],
-      "owner": "Duck",
-      "approved_by": "ADR-0009"
+      "owner": "Duck"
     }
   ],
   "dependencies": [
@@ -5750,6 +5751,15 @@
       "date": "2026-12-16",
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-DUCK-1216-KD-DECISIONS",
+      "kind": "HUMAN_DECISION",
+      "title": "Knowledge Distillation 結案決策：ADR-0009 改 RECORDED、契約整合基準、APPROVED 需核准來源",
+      "ref": "Duck（DRI）指示紀錄，2026-12-16",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
     }
   ],
   "gaps": [
@@ -6153,8 +6163,8 @@
     },
     {
       "id": "GAP-026",
-      "title": "Agent Core 契約與產品分支分歧",
-      "description": "sandbox f73b8bf 的契約修正未回寫 ~/fr-agent-core-spec（兩邊都叫 v0.2.1、內容不同）；產品分支 f94800a 落後 sandbox。契約正本放哪裡待 Duck 決定。",
+      "title": "Agent Core 契約重新版本化與正式模組位置",
+      "description": "2026-12-16 Duck 決定：目前整合基準＝sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples；舊 spec repo（fr-agent-core-spec）保留歷史、停止平行維護。待辦：依相容性重新版本化，不再以同一個 v0.2.1 表示不同內容；正式產品的 canonical module 位置待 Jared、Lee 對齊；產品分支 f94800a 仍落後。",
       "priority": "P1",
       "components": [
         "sbx.fr-agent-integration",
@@ -6163,7 +6173,8 @@
       ],
       "evidence": [
         "EV-SBX-FR-FREEZE",
-        "EV-AGENT-CORE-SPEC-V021"
+        "EV-AGENT-CORE-SPEC-V021",
+        "EV-DUCK-1216-KD-DECISIONS"
       ],
       "blocker": false,
       "status": "OPEN"

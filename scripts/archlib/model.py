@@ -36,8 +36,13 @@ def dump_json(obj, path):
         f.write("\n")
 
 
+STATUS_HISTORY = "## Status history"
+# '- YYYY-MM-DD OLD → NEW：note' lines written by the set_decision patch op
+HISTORY_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) (\S+) → (\S+)：(.*)$")
+
+
 def parse_adrs(root):
-    """ADR files: first line '# ADR-NNNN: title', then '- Key: value' bullets."""
+    """ADR files: first line '# ADR-NNNN: title', then '- Key: value' bullets; optional '## Status history' section."""
     out = []
     for p in sorted(glob.glob(os.path.join(root, "decisions", "ADR-*.md"))):
         with open(p, "r", encoding="utf-8") as f:
@@ -45,16 +50,23 @@ def parse_adrs(root):
         m = re.match(r"^# (ADR-[0-9]{4}): (.+)$", lines[0]) if lines else None
         adr = {"id": m.group(1) if m else None, "title": m.group(2) if m else None,
                "file": os.path.relpath(p, root), "status": None, "date": None,
-               "approver": None, "evidence": [], "affects": []}
+               "approver": None, "approval-source": None, "evidence": [], "affects": [], "history": []}
         for ln in lines[1:30]:
-            mm = re.match(r"^- (Status|Date|Approver|Evidence|Affects): (.*)$", ln)
+            mm = re.match(r"^- (Status|Date|Approver|Approval-Source|Evidence|Affects):(?: (.*))?$", ln)
             if not mm:
                 continue
-            k, v = mm.group(1).lower(), mm.group(2).strip()
+            k, v = mm.group(1).lower(), (mm.group(2) or "").strip()
             if k in ("evidence", "affects"):
                 adr[k] = [x.strip() for x in v.split(",") if x.strip()]
             else:
-                adr[k] = v
+                adr[k] = v or None
+        if STATUS_HISTORY in lines:
+            for ln in lines[lines.index(STATUS_HISTORY) + 1:]:
+                if ln.startswith("## "):
+                    break
+                hm = HISTORY_LINE.match(ln)
+                if hm:
+                    adr["history"].append({"date": hm.group(1), "from": hm.group(2), "to": hm.group(3), "note": hm.group(4)})
         out.append(adr)
     return out
 

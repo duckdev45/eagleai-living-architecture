@@ -38,19 +38,25 @@ def list_snapshots(root):
 
 def load_snapshot(root, ver):
     d = load_json(snapshot_path(root, ver))
-    return {"arch": d["architecture"], "views": d["views"], "adr_ids": d["adr_ids"], "version": ver}
+    return {"arch": d["architecture"], "views": d["views"], "adr_ids": d["adr_ids"], "version": ver,
+            "adr_status": d.get("adr_status"), "adr_initial_status": d.get("adr_initial_status")}  # None: written before ADR status tracking
 
 
 def current_state(root):
     arch = load_json(os.path.join(root, "architecture.json"))
     views = load_json(os.path.join(root, "views.json"))
-    return {"arch": arch, "views": views, "adr_ids": [a["id"] for a in parse_adrs(root)],
-            "version": arch["meta"]["architecture_version"]}
+    adrs = parse_adrs(root)
+    return {"arch": arch, "views": views, "adr_ids": [a["id"] for a in adrs],
+            "version": arch["meta"]["architecture_version"], "adr_status": {a["id"]: a["status"] for a in adrs},
+            # status before the first set_decision: what a snapshot written before status tracking must have seen
+            # (Status history only exists since set_decision, so every entry postdates such a snapshot)
+            "adr_initial_status": {a["id"]: (a["history"][0]["from"] if a["history"] else a["status"]) for a in adrs}}
 
 
 def write_snapshot(root, state):
     dump_json({"snapshot_of": state["version"], "architecture": state["arch"], "views": state["views"],
-               "adr_ids": state["adr_ids"]}, snapshot_path(root, state["version"]))
+               "adr_ids": state["adr_ids"], "adr_status": state["adr_status"],
+               "adr_initial_status": state["adr_initial_status"]}, snapshot_path(root, state["version"]))
 
 
 # --------------------------------------------------------------------- diff ----
@@ -101,12 +107,16 @@ def diff(old, new):
     ov = {v["id"]: v for v in old["views"]["views"]}
     nv = {v["id"]: v for v in new["views"]["views"]}
     r["view_definition_changes"] = sorted(k for k in set(ov) | set(nv) if ov.get(k) != nv.get(k))
+    o_st = old.get("adr_status") if old.get("adr_status") is not None else new.get("adr_initial_status")
+    n_st = new.get("adr_status")
+    r["changed_adrs"] = [{"id": a, "from": o_st[a], "to": n_st[a]} for a in sorted(set(o_st or {}) & set(n_st or {}))
+                         if o_st[a] != n_st[a]] if o_st is not None and n_st is not None else []
     oc_, nc_ = old["arch"]["meta"].get("evidence_cutoff"), new["arch"]["meta"].get("evidence_cutoff")
     if oc_ != nc_:  # meta-only: shown in the delta, never structural (no new version by itself)
         r["evidence_cutoff"] = [oc_, nc_]
     r["structural"] = bool(r["added_components"] or r["removed_components"] or r["changed_components"]
                            or r["added_dependencies"] or r["removed_dependencies"] or r["changed_dependencies"]
-                           or r["new_adrs"])
+                           or r["new_adrs"] or r["changed_adrs"])
     # affected views = views that touch any changed component (new tree, or old tree for removed ones)
     changed = set(r["added_components"]) | set(x["id"] for x in r["changed_components"])
     for did in set(r["added_dependencies"]) | set(x["id"] for x in r["changed_dependencies"]):
@@ -164,6 +174,7 @@ def format_delta(d, brief=False):
     sec("Changed dependencies", ["%s: %s" % (c["id"], "; ".join("%s %s -> %s" % (k, v[0], v[1]) for k, v in c["fields"].items())) for c in d["changed_dependencies"]])
     sec("Trust boundary changes", ["%s: %s -> %s" % (t["id"], t["from"], t["to"]) for t in d["trust_boundary_changes"]])
     sec("New architecture decisions", d["new_adrs"])
+    sec("Changed architecture decisions", ["%s: %s -> %s" % (x["id"], x["from"], x["to"]) for x in d.get("changed_adrs", [])])
     sec("Unresolved blockers", d["open_blockers"])
     sec("Affected views", d["affected_views"])
     return "\n".join(L)

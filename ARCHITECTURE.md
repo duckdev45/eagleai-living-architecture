@@ -60,7 +60,7 @@
 
 - `gaps[]`：Known Gaps（`GAP-NNN`、優先級、是否阻擋）。
 - `trust_boundaries[]`：信任邊界登記（`crossing: true` 的邊在圖上畫粗線）。
-- ADR 狀態：`APPROVED`（有人核准）、`RECORDED`（把既有文件的決定記下來，核准無法獨立驗證）、`PROPOSED`、`SUPERSEDED`。
+- ADR 狀態：`APPROVED`（有人核准；APPROVED 需要明確核准來源（Approval-Source 指向 HUMAN_DECISION 證據），見 §5.2）、`RECORDED`（把既有文件的決定記下來，核准無法獨立驗證）、`PROPOSED`、`SUPERSEDED`。
 
 ## 3. 視圖
 
@@ -125,8 +125,10 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
             {"op": "add", "collection": "evidence", "value": {"id": "EV-...", "...": "..."}},
             {"op": "add_decision", "file": "ADR-0006-xxx.md", "text": "# ...\nStatus: PROPOSED\n..."}]}
    ```
-   `collection`：components／dependencies／evidence／gaps／trust_boundaries／views。只能 `set`、`add`、`add_decision`；移除用 `lifecycle_status`，不刪條目。狀態只能被證據推進（見 §2 硬規則）；保留原本的元件 ID。新的架構決策沒有人核准就寫 `PROPOSED`。
+   `collection`：components／dependencies／evidence／gaps／trust_boundaries／views。只能 `set`、`add`、`add_decision`、`set_meta`、`set_decision`；移除用 `lifecycle_status`，不刪條目。`set` 的欄位值給 `null` ＝移除該**選填**欄位（例：`{"approved_by": null}`）；必填欄位給 `null` 會被 Schema 驗證擋下。狀態只能被證據推進（見 §2 硬規則）；保留原本的元件 ID。新的架構決策沒有人核准就寫 `PROPOSED`。
    證據日期晚於 `meta.evidence_cutoff` 會被驗證擋下；要記錄較新的證據，在同一個 patch 加 `{"op": "set_meta", "fields": {"evidence_cutoff": "YYYY-MM-DD"}}`（只接受這個鍵；必須是合法日期、不早於目前 cutoff、不晚於今天本機日期）。只推進 cutoff 不算結構性變更：不發新版本，輸出 `ARCHITECTURE_UNCHANGED  (evidence_cutoff 舊 -> 新)` 並重生成圖；與結構性變更同批時，Delta／CHANGELOG 會多一行 `Evidence cutoff: 舊 -> 新`。
+   **改既有 ADR 的狀態**只能用 `{"op": "set_decision", "id": "ADR-0009", "fields": {"Status": "RECORDED", "Approver": "", "Approval-Source": ""}, "note": "<為什麼，必填一行>"}`：只改 header 的 `Status`／`Approver`／`Approval-Source`／`Scope`／`Superseded-By`（其他鍵拒絕；缺的行補在最後一行 header 後；空字串＝保留鍵、值留空），內文不動；檔尾 `## Status history` 追加 `- YYYY-MM-DD 舊 → 新：note`。ADR 狀態改變是結構性變更（發新版本，Delta／CHANGELOG 列 `Changed architecture decisions`）。
+   **核准來源**：`Status: APPROVED` 的 ADR 必須有 `Approver` 與 `- Approval-Source: <EV-ID>[, <EV-ID>…] [說明]`，至少一個 ID 是 `architecture.json` 裡 `kind: HUMAN_DECISION` 的證據。`Date` ≥ 2026-12-17（`validate.py` 的 `APPROVAL_SOURCE_REQUIRED_FROM`）或經 `set_decision` 改成 APPROVED 的 ADR，缺來源＝錯誤；更早的 APPROVED ADR 只警告。
 2. 執行：`python3 ~/architecture/scripts/arch.py apply --base <Before 記下的 hash> --patch <patch 檔>`。
    **整個讀取—修改—寫入都在同一把鎖內**：比對 `--base` 與目前資料（compare-and-swap）→ 在暫存副本套用 → 驗證 → 必要時發行新版本（快照＋Delta＋CHANGELOG）→ 重生成 HTML／SVG → 全部成功才逐檔原子換入，並印出 Architecture Delta。任何一步失敗，正式目錄不變。
 3. 成功後 `git -C ~/architecture add -A && git -C ~/architecture commit -m "<WP>: <摘要>"`。commit 會自動推到 GitHub、由 Vercel 發布（Duck 授權，見 §7）；push 前 `pre-push` 會擋下不合格的 commit。
