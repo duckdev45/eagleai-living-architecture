@@ -174,6 +174,70 @@ def scenario_stale_dup_noop():
     check("unsynced direct edit present -> apply refuses explicitly", r.returncode == 2 and "not synced" in r.stdout, r.stdout)
 
 
+def scenario_cutoff():
+    """set_meta: only evidence_cutoff, ISO date, monotonic, not after today; meta-only -> no new version."""
+    import datetime
+    root = copy("cutoff")
+    snaps = lambda: sorted(os.listdir(os.path.join(root, "history", "snapshots")))
+    meta = lambda: json.load(open(os.path.join(root, "architecture.json"), encoding="utf-8"))["meta"]
+    today = datetime.date.today()
+    cur = meta()["evidence_cutoff"]
+
+    def ops_patch(pid, ops):
+        p = os.path.join(TMP, "patch-cutoff-%s.json" % pid)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"patch_id": pid, "note": "cutoff test", "ops": ops}, f)
+        return p
+
+    def ev(eid, date):
+        return {"op": "add", "collection": "evidence", "value": {"id": eid, "kind": "TEST_RESULT", "title": "cutoff acceptance probe",
+                                                                  "ref": "tests/acceptance.py", "date": date, "basis": "DIRECT",
+                                                                  "underlying_access": "LOCAL_ONLY"}}
+
+    def rejected(label, pid, ops, expect):
+        before = tree_digest(root)
+        r = arch(root, "apply", "--base", h(root), "--patch", ops_patch(pid, ops))
+        check("set_meta: %s -> ARCHITECTURE_SYNC_FAILED, nothing written" % label,
+              r.returncode == 2 and "ARCHITECTURE_SYNC_FAILED" in r.stdout and expect in r.stdout and tree_digest(root) == before, r.stdout)
+
+    # start one day before today so a forward move is always possible on the copy
+    start = (today - datetime.timedelta(days=1)).isoformat()
+    if cur > start:
+        with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        d["meta"]["evidence_cutoff"] = start
+        for x in d["evidence"] + d["components"]:  # keep the disposable copy valid under the lowered cutoff
+            for k in ("date", "last_verified"):
+                if isinstance(x.get(k), str) and x[k] > start:
+                    x[k] = start
+        with open(os.path.join(root, "architecture.json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+        arch(root, "sync")
+    cur = meta()["evidence_cutoff"]
+    later = (datetime.date.fromisoformat(cur) + datetime.timedelta(days=1)).isoformat()
+    rejected("evidence dated after the cutoff without set_meta", "C0", [ev("EV-CUTOFF-PROBE-0", later)], "dated after evidence_cutoff")
+    rejected("backward cutoff", "C1", [{"op": "set_meta", "fields": {"evidence_cutoff": (datetime.date.fromisoformat(cur) - datetime.timedelta(days=1)).isoformat()}}], "backwards")
+    rejected("future date", "C2", [{"op": "set_meta", "fields": {"evidence_cutoff": (today + datetime.timedelta(days=1)).isoformat()}}], "after today")
+    rejected("other meta key", "C3", [{"op": "set_meta", "fields": {"architecture_version": "9.9.9"}}], "set_meta may only set evidence_cutoff")
+    rejected("non-ISO date", "C4", [{"op": "set_meta", "fields": {"evidence_cutoff": "2026-13-01"}}], "ISO date")
+    n = snaps()
+    r = arch(root, "apply", "--base", h(root), "--patch", ops_patch("C5", [{"op": "set_meta", "fields": {"evidence_cutoff": later}}]))
+    check("set_meta: forward cutoff accepted; meta-only -> ARCHITECTURE_UNCHANGED, no new version",
+          r.returncode == 0 and "ARCHITECTURE_UNCHANGED" in r.stdout and "evidence_cutoff %s -> %s" % (cur, later) in r.stdout
+          and meta()["evidence_cutoff"] == later and snaps() == n, r.stdout)
+    c, out = consistent(root)
+    check("set_meta: after a meta-only apply, model and views consistent", c, out)
+    with open(os.path.join(root, "output", "manifest.json"), encoding="utf-8") as f:
+        check("set_meta: regenerated views carry the new cutoff", json.load(f).get("evidence_cutoff") == later)
+    # same patch: advance the cutoff to today and add evidence dated today (after the previous cutoff)
+    t = today.isoformat()
+    r = arch(root, "apply", "--base", h(root), "--patch", ops_patch("C6", [{"op": "set_meta", "fields": {"evidence_cutoff": t}}, ev("EV-CUTOFF-PROBE-1", t)]))
+    with open(os.path.join(root, "architecture.json"), encoding="utf-8") as f:
+        has = any(e["id"] == "EV-CUTOFF-PROBE-1" for e in json.load(f)["evidence"])
+    check("set_meta: evidence dated after the old cutoff accepted when the same patch advances the cutoff",
+          r.returncode == 0 and has and meta()["evidence_cutoff"] == t, r.stdout)
+
+
 RETRY = r'''
 import json, subprocess, sys, time
 root, pid, cid, start = sys.argv[1:5]
@@ -393,7 +457,7 @@ def scenario_publish():
 def main():
     before = fingerprint()
     try:
-        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
+        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_cutoff, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
             try:
                 s()
             except Exception as e:

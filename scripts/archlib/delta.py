@@ -101,6 +101,9 @@ def diff(old, new):
     ov = {v["id"]: v for v in old["views"]["views"]}
     nv = {v["id"]: v for v in new["views"]["views"]}
     r["view_definition_changes"] = sorted(k for k in set(ov) | set(nv) if ov.get(k) != nv.get(k))
+    oc_, nc_ = old["arch"]["meta"].get("evidence_cutoff"), new["arch"]["meta"].get("evidence_cutoff")
+    if oc_ != nc_:  # meta-only: shown in the delta, never structural (no new version by itself)
+        r["evidence_cutoff"] = [oc_, nc_]
     r["structural"] = bool(r["added_components"] or r["removed_components"] or r["changed_components"]
                            or r["added_dependencies"] or r["removed_dependencies"] or r["changed_dependencies"]
                            or r["new_adrs"])
@@ -137,8 +140,12 @@ def format_delta(d, brief=False):
         if d["refreshed_components"] or d["gaps_opened"] or d["gaps_closed"]:
             extra = "  (non-structural refresh: %d component(s) evidence/commit/notes; gaps +%d/-%d)" % (
                 len(d["refreshed_components"]), len(d["gaps_opened"]), len(d["gaps_closed"]))
+        if d.get("evidence_cutoff"):
+            extra += "  (evidence_cutoff %s -> %s)" % tuple(d["evidence_cutoff"])
         return "ARCHITECTURE_UNCHANGED" + extra
     L = ["ARCHITECTURE DELTA  v%s -> v%s" % (d["from"], d["to"])]
+    if d.get("evidence_cutoff"):
+        L.append("Evidence cutoff: %s -> %s" % tuple(d["evidence_cutoff"]))
 
     def sec(title, items):
         if items:

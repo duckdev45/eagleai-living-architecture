@@ -126,6 +126,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
             {"op": "add_decision", "file": "ADR-0006-xxx.md", "text": "# ...\nStatus: PROPOSED\n..."}]}
    ```
    `collection`：components／dependencies／evidence／gaps／trust_boundaries／views。只能 `set`、`add`、`add_decision`；移除用 `lifecycle_status`，不刪條目。狀態只能被證據推進（見 §2 硬規則）；保留原本的元件 ID。新的架構決策沒有人核准就寫 `PROPOSED`。
+   證據日期晚於 `meta.evidence_cutoff` 會被驗證擋下；要記錄較新的證據，在同一個 patch 加 `{"op": "set_meta", "fields": {"evidence_cutoff": "YYYY-MM-DD"}}`（只接受這個鍵；必須是合法日期、不早於目前 cutoff、不晚於今天本機日期）。只推進 cutoff 不算結構性變更：不發新版本，輸出 `ARCHITECTURE_UNCHANGED  (evidence_cutoff 舊 -> 新)` 並重生成圖；與結構性變更同批時，Delta／CHANGELOG 會多一行 `Evidence cutoff: 舊 -> 新`。
 2. 執行：`python3 ~/architecture/scripts/arch.py apply --base <Before 記下的 hash> --patch <patch 檔>`。
    **整個讀取—修改—寫入都在同一把鎖內**：比對 `--base` 與目前資料（compare-and-swap）→ 在暫存副本套用 → 驗證 → 必要時發行新版本（快照＋Delta＋CHANGELOG）→ 重生成 HTML／SVG → 全部成功才逐檔原子換入，並印出 Architecture Delta。任何一步失敗，正式目錄不變。
 3. 成功後 `git -C ~/architecture add -A && git -C ~/architecture commit -m "<WP>: <摘要>"`。commit 會自動推到 GitHub、由 Vercel 發布（Duck 授權，見 §7）；push 前 `pre-push` 會擋下不合格的 commit。

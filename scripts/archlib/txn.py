@@ -6,6 +6,7 @@
 - publish_check: what may leave the machine when a commit is pushed (allowlist + leak scan + model/view digest).
 """
 import copy
+import datetime
 import fnmatch
 import hashlib
 import json
@@ -105,14 +106,32 @@ def load_patch(path):
         if kind == "add_decision" and isinstance(op.get("file"), str) and re.match(r"^ADR-\d{4}-[a-z0-9-]+\.md$", op["file"]) \
                 and isinstance(op.get("text"), str) and set(op) == {"op", "file", "text"}:
             continue
-        raise PatchError("op %d is not a valid set/add/add_decision operation (removal is not allowed: use lifecycle_status)" % i)
+        if kind == "set_meta" and isinstance(op.get("fields"), dict) and set(op["fields"]) == {"evidence_cutoff"} \
+                and set(op) == {"op", "fields"}:
+            continue
+        raise PatchError("op %d is not a valid set/add/add_decision/set_meta operation (removal is not allowed: use lifecycle_status; "
+                         "set_meta may only set evidence_cutoff)" % i)
     return p
 
 
-def apply_ops(arch, views, ops, decisions_dir):
+def apply_ops(arch, views, ops, decisions_dir, today=None):
     """Mutates copies; returns list of (file, text) decisions to add."""
     new_decisions = []
     for i, op in enumerate(ops):
+        if op["op"] == "set_meta":  # only evidence_cutoff (load_patch); monotonic and never in the future
+            v, cur = op["fields"]["evidence_cutoff"], arch["meta"]["evidence_cutoff"]
+            try:
+                ok = isinstance(v, str) and datetime.date.fromisoformat(v).isoformat() == v
+            except ValueError:
+                ok = False
+            if not ok:
+                raise PatchError("op %d: evidence_cutoff must be an ISO date YYYY-MM-DD, got %r" % (i, v))
+            if v < cur:
+                raise PatchError("op %d: evidence_cutoff may not move backwards (%s -> %s)" % (i, cur, v))
+            if v > (today or datetime.date.today().isoformat()):
+                raise PatchError("op %d: evidence_cutoff %s is after today" % (i, v))
+            arch["meta"]["evidence_cutoff"] = v
+            continue
         if op["op"] == "add_decision":
             if os.path.exists(os.path.join(decisions_dir, op["file"])):
                 raise PatchError("op %d: decision %s already exists" % (i, op["file"]))
