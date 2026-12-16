@@ -2,6 +2,38 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.8.0 — 2026-12-16
+
+FR Agent Core freeze 知識回灌：sandbox 凍結狀態、ADR-0009／0010、LLM 品質與契約分歧缺口
+
+```
+ARCHITECTURE DELTA  v0.7.0 -> v0.8.0
+Evidence cutoff: 2026-12-14 -> 2026-12-16
+Changed components (1):
+  - sbx.fr-agent-integration: name FR Agent Sandbox（mock） -> FR Agent Sandbox; approved_by None -> ADR-0009
+Status transitions (2):
+  - sbx.fr-agent-integration  deployment: NOT_DEPLOYED -> UNKNOWN
+  - sbx.fr-agent-integration  lifecycle: EXPERIMENTAL -> FROZEN
+Added dependencies (1):
+  - D.FR-46
+New architecture decisions (2):
+  - ADR-0009
+  - ADR-0010
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (7):
+  - L0.current
+  - L0.target
+  - L1.agent-runtime
+  - L1.fubao-rag
+  - L1.mini
+  - L2.contract-review
+  - L2.rag-retrieval
+```
+
 ## v0.7.0 — 2026-12-14
 
 FR Agent Sandbox：Slice 2 Procore Push mock integration

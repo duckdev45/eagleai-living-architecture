@@ -1,0 +1,114 @@
+{
+  "from": "0.7.0",
+  "to": "0.8.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": {
+        "name": [
+          "FR Agent Sandbox（mock）",
+          "FR Agent Sandbox"
+        ],
+        "responsibility": [
+          "在產品實作前驗證 Agent Core 與 UI、Approval、Procore Push 的整合行為；不是正式路徑，也不是程式碼正本（產品 MR 以 agent-core-slice2.patch 為準）。",
+          "FR Agent POC 的凍結實作與整合驗證位置；正式產品分支與契約正本的同步仍待決（GAP-026）"
+        ],
+        "deployment_status": [
+          "NOT_DEPLOYED",
+          "UNKNOWN"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "FROZEN"
+        ],
+        "approved_by": [
+          null,
+          "ADR-0009"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "sbx.fr-agent-integration",
+      "field": "deployment_status",
+      "from": "NOT_DEPLOYED",
+      "to": "UNKNOWN"
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "FROZEN"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "fr.agent-core-spec",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": [
+        "branch",
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.FR-46"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [
+    "ADR-0009",
+    "ADR-0010"
+  ],
+  "gaps_opened": [
+    "GAP-025",
+    "GAP-026"
+  ],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "evidence_cutoff": [
+    "2026-12-14",
+    "2026-12-16"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L2.contract-review",
+    "L2.rag-retrieval"
+  ]
+}

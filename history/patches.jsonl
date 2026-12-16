@@ -7,3 +7,4 @@
 {"digest":"567f12eaded157671aca3ae0040a0a46a4bffb6267ab46f040c173e6e9500c5e","note":"Vertical Slice 1 implementation (agent-core on local branch, harness-verified)","patch_id":"agent-core-slice1-20261214-1","version":"0.6.0"}
 {"digest":"93fc23ffed589959a6400677b83a4c189117b838f1a289b2c5b485c270ce4db5","note":"Slice 1 product verification on feat/agent-core-slice1","patch_id":"agent-core-slice1-20261214-2","version":"0.6.0"}
 {"digest":"53458ff252cccd35e739889373f96c2f40d154d2651bfc54668170d2bd209f28","note":"FR Agent Sandbox：Slice 2 Procore Push mock integration","patch_id":"fr-agent-sandbox-slice2-20261214-2","version":"0.7.0"}
+{"digest":"5df6e85baa03693eb68e6786c92fd249413f1b85faa0dd5e48b743cf6bca8146","note":"FR Agent Core freeze 知識回灌：sandbox 凍結狀態、ADR-0009／0010、LLM 品質與契約分歧缺口","patch_id":"fr-agent-core-freeze-distill-20261216-2","version":"0.8.0"}

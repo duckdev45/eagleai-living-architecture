@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.7.0",
+    "architecture_version": "0.8.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-14",
-    "evidence_cutoff": "2026-12-14",
+    "last_updated": "2026-12-16",
+    "evidence_cutoff": "2026-12-16",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -2811,7 +2811,9 @@
         "EV-E1B-PRODUCT-VERIFY",
         "EV-AC-SLICE1-CODE",
         "EV-AC-SLICE1-HARNESS",
-        "EV-AC-SLICE1-PRODUCT-VERIFY"
+        "EV-AC-SLICE1-PRODUCT-VERIFY",
+        "EV-SBX-FR-FREEZE",
+        "EV-ADR-0009"
       ],
       "known_limitations": [
         "Slice 1 只在本機分支（f94800a）、未推送／MR、未部署；產品內 install／typecheck／lint／test（443/443）／build 已 exit 0，但仍只有 mock 驗證",
@@ -2819,7 +2821,8 @@
         "Slice 3 的 approvals／executions／procore port 只有介面，呼叫即 NotInSliceError；PMS Agent API 未存在",
         "最新修訂版以 report/query 的 reportNo＋revision 推算（列表無 parentId，ALIGN-L 2／X2）；預簽章 URL 是否每次重簽待 Lee 確認",
         "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決：route 接真實模型前不得送真實報告",
-        "Phase 1 才考慮抽成 eagle-agent-service"
+        "Phase 1 才考慮抽成 eagle-agent-service",
+        "sandbox vendored 版（f73b8bf）已含 route、React UI、真實模型 adapter、runtime 綁定 metadata 與歷史投影；本分支未同步（GAP-026）"
       ],
       "owner": "Duck",
       "approved_by": "ADR-0006",
@@ -2963,7 +2966,7 @@
       "responsibility": "定義 src/agent-core 的 Context Envelope、三類 tool、useChat UI parts、Unified Approval 與 Backend API，以及第一條 E2E 的驗收案例。",
       "repository": "fr-agent-core-spec (local git, no remote)",
       "source_path": "~/fr-agent-core-spec",
-      "commit": "1e13339",
+      "commit": "234c2d1",
       "execution_environment": "MINI_FILES",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
@@ -2981,12 +2984,17 @@
         "EV-PROTO-FWR3",
         "EV-ADR-0008",
         "EV-E1-SDK-SPIKE",
-        "EV-AGENT-CORE-SPEC-V02"
+        "EV-AGENT-CORE-SPEC-V02",
+        "EV-AGENT-CORE-SPEC-V021",
+        "EV-SBX-FR-FREEZE",
+        "EV-ADR-0009"
       ],
       "known_limitations": [
         "原型只做靜態閱讀，未在瀏覽器操作",
-        "SC-02／05／06／07／09 已在 agent-core 程式與測試落實（harness）；SC-03 notice 已定義但要到 Slice 3 才會用到；SC-09 的 lint 以 boundary 測試＋ESLint 邊界代替，ESLint 尚未在產品跑",
-        "E2E-FULL 依賴 PMS Revision Safety（B1–B3）"
+        "SC-02／05／06／07／09 已在 agent-core 程式與測試落實（harness）；SC-03 notice 已定義但要到 Slice 3 才會用到；SC-09 的 lint 以 boundary 測試＋ESLint 邊界代替，產品 repo 的 lint 已在 f94800a 通過，但邊界規則能否擋下違規只在 sandbox 以 probe 驗過",
+        "E2E-FULL 依賴 PMS Revision Safety（B1–B3）",
+        "sandbox f73b8bf 的契約修正（push input、RESERVED intent、providerMetadata、more／next、add_observation、Working Copy texts）未回寫；sandbox 也稱 v0.2.1，內容與本 repo 的 spec-v0.2.1 不同（GAP-026）",
+        "Client-Draft 的 base／proposalId 已改由 runtime 建立（ADR-0009）；TOOL-CONTRACTS 尚未更新"
       ],
       "owner": "Duck"
     },
@@ -3051,36 +3059,49 @@
     },
     {
       "id": "sbx.fr-agent-integration",
-      "name": "FR Agent Sandbox（mock）",
-      "summary": "sandbox FR Agent 整合展示：Slice 1 改寫＋Slice 2 Procore Push（mock）",
-      "description": "React UI 接 vendored agent-core；Slice 2 加 procore_prepare_push／procore_push（SDK tool approval）、in-process mock backend（approvals／executions／procore，Lab export.ts 執行）、mock Procore adapter（取 fe-mock-pc 行為，未 merge）、/api/fr-agent/agent/* 模擬 Lee /v1/agent/*。狀態存在 server memory，程序重啟即清空。",
+      "name": "FR Agent Sandbox",
+      "summary": "sandbox FR Agent：改寫、新增觀察、多步續跑、Push（mock）；已凍結",
+      "description": "React UI 接 vendored agent-core（純 TS、in-process tools、BackendPort）。工具分 Read／Client-Draft／Server Action；兩個 Client-Draft 工具的模型輸入只有業務欄位，proposalId 與 base 由 runtime 綁定，送給模型的歷史經過投影；Accept／Undo 結果由編輯器決定，不再呼叫模型；多步續跑由模型標示、瀏覽器設上限。Backend 預設 mock（approvals／executions／procore）；pms-dev 唯讀模式只在 loopback 且拒絕真實模型。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型。責任分工見 ADR-0009。",
       "layer": "product",
       "kind": "function",
-      "responsibility": "在產品實作前驗證 Agent Core 與 UI、Approval、Procore Push 的整合行為；不是正式路徑，也不是程式碼正本（產品 MR 以 agent-core-slice2.patch 為準）。",
+      "responsibility": "FR Agent POC 的凍結實作與整合驗證位置；正式產品分支與契約正本的同步仍待決（GAP-026）",
       "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
       "source_path": "frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent",
-      "branch": "feat/fr-agent-procore-integration（本機，未推送）",
-      "commit": "fa31105",
+      "branch": "origin/dev（5ef3f08 合併，tree 相同）",
+      "commit": "f73b8bf",
       "execution_environment": "UNKNOWN",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "EXPERIMENTAL",
-      "status_basis": "MOCK_VERIFIED：tests 116/116、browser journey 36/36；未呼叫真實或 sandbox Procore／PMS／模型",
-      "last_verified": "2026-12-14",
-      "last_verified_basis": "DIRECT",
+      "deployment_status": "UNKNOWN",
+      "lifecycle_status": "FROZEN",
+      "status_basis": "Freeze：ENGINEERING_BASELINE_READY_FOR_FREEZE／LLM_QUALITY_ACCEPTANCE_PARTIAL／PRODUCTION_INTEGRATION_PENDING。vitest 250/250（子集）、隔離 e2e 62/62 兩次（mock）；最後一次 runtime metadata 修正後的真實模型定點驗收 3/4（4 情境、9 次呼叫）；34 案 smoke subset 未跑；Stage 3A PMS DEV live 17/23 PARTIAL",
+      "last_verified": "2026-12-16",
+      "last_verified_basis": "REPORT",
       "evidence": [
         "EV-SBX-FR-SLICE2-TESTS",
-        "EV-SBX-FR-SLICE2-BROWSER"
+        "EV-SBX-FR-SLICE2-BROWSER",
+        "EV-SBX-FR-FREEZE",
+        "EV-SBX-FR-STAGE3A",
+        "EV-SBX-FR-DEV-DEPLOY",
+        "EV-ADR-0009",
+        "EV-DUCK-1216-HANDOFF"
       ],
       "known_limitations": [
-        "只在開發者本機 pnpm dev 執行，未部署",
-        "mock 狀態存在 server memory，程序重啟即清空；沒有 Threads API",
+        "部署 UNKNOWN：f73b8bf 經 5ef3f08 合入 dev（tree 相同），DEV 部署 job 成功；站台實際執行的版本未確認",
+        "語意保留（F5）OPEN：真實模型改寫偶有語意擴張，確定性提示只警示、不攔截",
+        "Accept 後在紙面上 Undo 不寫回對話歷史，模型可能誤判上一輪的回答（OPEN）",
+        "假版本警告在 runtime 綁定後只有小樣本改善，持續追蹤",
+        "34 案 smoke subset 未跑（需預算授權）；舊 Stage 2 分數因 prompt 身分改變作廢",
+        "跨報告 hand-off 之後的多步只處理定位的那一項",
+        "SEC-1b OPEN：Demo 對外分享前必須完成，不阻擋內部 Integration Agreement（細節不公開）",
+        "正式 PMS 資料外送授權仍待決；PMS 模式拒絕真實模型",
+        "未接 FR Web、PMS /v1/agent/*、真實 Procore；mock 狀態存在 server memory，沒有 Threads API",
         "Procore 目的位置 D-PC-1、opId 存放 D-PC-2 未決：sandbox 以 mock 旗標放行，正式環境決定前 execution 一律 REFUSED",
         "Push 用 PDF 為後端合成 bytes；正式來源 ALIGN-L 11（Web 產生後上傳）未實作",
-        "不代表產品 Agent Core（target.product-agent-runtime）的實作或驗證狀態；產品端 Slice 2 尚未套用"
+        "sandbox agent-core 已遠超產品分支 f94800a；契約修正未回寫 ~/fr-agent-core-spec（GAP-026）"
       ],
-      "owner": "Duck"
+      "owner": "Duck",
+      "approved_by": "ADR-0009"
     }
   ],
   "dependencies": [
@@ -4909,6 +4930,22 @@
         "EV-ADR-0007"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "D.FR-46",
+      "source": "sbx.fr-agent-integration",
+      "target": "ext.anthropic",
+      "type": "calls",
+      "flow_kind": "DATA",
+      "flow": "合成資料的對話與工具結果（Demo 核准範圍；PMS 模式拒絕真實模型）",
+      "direction": "BIDIRECTIONAL",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.PRODUCT-EXTERNAL",
+      "evidence": [
+        "EV-SBX-FR-FREEZE",
+        "EV-SBX-FR-DEV-DEPLOY"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -5643,6 +5680,76 @@
       "date": "2026-12-14",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-SBX-FR-FREEZE",
+      "kind": "TEST_RESULT",
+      "title": "sandbox-fullstack FR Agent Core freeze：vitest 250/250（agent-core＋fr-agent＋components 子集；全 repo 306 通過、6 個 hrms 既有失敗）、隔離瀏覽器 e2e 62/62 兩次（mock model＋mock backend）、真實模型定點驗收 3/4（4 情境、9 次呼叫、合成資料）",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack f73b8bf：docs/fr-agent-integration/AGENT-CORE-OPTIMIZATION-REPORT.md §11.9–§12、TEAM-ALIGNMENT-DECISIONS.md §4.4",
+      "commit": "f73b8bf",
+      "date": "2026-12-16",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "引用凍結文件；mini 未重跑"
+    },
+    {
+      "id": "EV-SBX-FR-STAGE3A",
+      "kind": "TEST_RESULT",
+      "title": "Stage 3A PMS DEV live integration report（2026-12-15）",
+      "ref": "sandbox-fullstack f73b8bf：docs/fr-agent-integration/PMS-DEV-LIVE-INTEGRATION-REPORT.md、FR-FEATURE-CONTRACT-MATRIX.md §1.3",
+      "commit": "f73b8bf",
+      "date": "2026-12-15",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "引用凍結文件；mini 未重跑"
+    },
+    {
+      "id": "EV-SBX-FR-DEV-DEPLOY",
+      "kind": "DEPLOYMENT",
+      "title": "sandbox-fullstack DEV deployment pipeline（5ef3f08，2026-12-16）",
+      "ref": "GitLab API：sandbox-fullstack pipeline 3205444167（dev，2026-12-16）",
+      "commit": "5ef3f08",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "只確認 CI 部署 job 成功；站台實際執行的版本未確認"
+    },
+    {
+      "id": "EV-DUCK-1216-HANDOFF",
+      "kind": "HUMAN_DECISION",
+      "title": "FR Agent Core freeze 架構決策交接",
+      "ref": "Duck（DRI）交接紀錄，2026-12-16",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-AGENT-CORE-SPEC-V021",
+      "kind": "REPO_COMMIT",
+      "title": "~/fr-agent-core-spec HEAD 234c2d1（tag spec-v0.2.1：E1b 產品驗證紀錄）",
+      "ref": "fr-agent-core-spec（local git）234c2d1",
+      "commit": "234c2d1",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-ADR-0009",
+      "kind": "ADR",
+      "title": "ADR-0009 Agent Core 責任分工與 runtime 綁定的提案 metadata",
+      "ref": "decisions/ADR-0009-agent-core-responsibilities-runtime-metadata.md",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-ADR-0010",
+      "kind": "ADR",
+      "title": "ADR-0010 Doc Agentize：以第二種文件驗證共用層（PROPOSED）",
+      "ref": "decisions/ADR-0010-doc-agentize-second-doctype.md",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
     }
   ],
   "gaps": [
@@ -5855,7 +5962,7 @@
     {
       "id": "GAP-014",
       "title": "正式產品的 Agent 模型供應商與資料外送未決定",
-      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。仍待決：核准哪個 Provider、真實報告內容能否外送（D-MODEL-1）。",
+      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型（Anthropic）；正式產品處理真實報告的資料處理核准（D-MODEL-1）仍待決，PMS 模式拒絕真實模型。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime"
@@ -5863,7 +5970,8 @@
       "evidence": [
         "EV-HANDOVER",
         "EV-NATT-1214",
-        "EV-ADR-0008"
+        "EV-ADR-0008",
+        "EV-SBX-FR-FREEZE"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -6027,6 +6135,38 @@
       ],
       "blocker": false,
       "status": "CLOSED"
+    },
+    {
+      "id": "GAP-025",
+      "title": "FR Agent LLM 品質驗收未完成",
+      "description": "語意保留（F5）與 Undo↔對話歷史同步為 OPEN；34 案 smoke subset 未跑。最後一次修正後只有 4 情境、9 次呼叫的定點抽測。假版本警告與多步續跑需要專項案例與明確 grader；工程測試通過不代表模型品質驗收。",
+      "priority": "P1",
+      "components": [
+        "sbx.fr-agent-integration",
+        "target.product-agent-runtime"
+      ],
+      "evidence": [
+        "EV-SBX-FR-FREEZE"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-026",
+      "title": "Agent Core 契約與產品分支分歧",
+      "description": "sandbox f73b8bf 的契約修正未回寫 ~/fr-agent-core-spec（兩邊都叫 v0.2.1、內容不同）；產品分支 f94800a 落後 sandbox。契約正本放哪裡待 Duck 決定。",
+      "priority": "P1",
+      "components": [
+        "sbx.fr-agent-integration",
+        "target.product-agent-runtime",
+        "fr.agent-core-spec"
+      ],
+      "evidence": [
+        "EV-SBX-FR-FREEZE",
+        "EV-AGENT-CORE-SPEC-V021"
+      ],
+      "blocker": false,
+      "status": "OPEN"
     }
   ]
 }
