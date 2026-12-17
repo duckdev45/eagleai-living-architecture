@@ -136,13 +136,14 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 
 `sync` 只用在單一寫入者的情況：重生成圖、或完成一次中斷的 `apply`（`status` 會提示）。
 
-### 5.3 回報字串（固定三種，不得自創）
+### 5.3 回報字串（固定四種，不得自創）
 
 | 情況 | 輸出 |
 |---|---|
 | 沒有架構變化 | `ARCHITECTURE_UNCHANGED`（不產生新版本、不改圖） |
 | 有變化且同步成功 | Architecture Delta（見 §6） |
 | 驗證失敗、鎖被占用、`--base` 不符、渲染失敗、架構根目錄設定錯誤、任何錯誤 | `ARCHITECTURE_SYNC_FAILED` ＋原因。**不得假裝已同步**；在任務回報中列為未完成項目 |
+| patch 已備好且在 scratch 驗證通過，但依負責人指示刻意暫不發布（等核可） | `ARCHITECTURE_SYNC_PENDING_APPROVAL` ＋ patch_id 與等待的核可。不是失敗，也**不得當成已同步**；在任務回報中列為待核可項目 |
 
 同一個 `patch_id` 內容相同時重送 → `ARCHITECTURE_UNCHANGED (duplicate)`；內容不同 → 失敗。patch 套上去沒有任何差異 → `ARCHITECTURE_UNCHANGED`，不產生版本。
 

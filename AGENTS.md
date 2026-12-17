@@ -6,7 +6,7 @@
 2. **證據先於狀態。** 沒有測試結果就不得標 `VERIFIED`／`PARTIAL`；沒有部署證據就不得標 `DEPLOYED`；POC 通過、程式存在都不算。缺證據寫 `UNKNOWN` 並在 `known_limitations` 說明。`arch.py validate` 會擋，別繞過。
 3. **現況與目標分開。** 尚未實作的元件／依賴用 `PROPOSED`（提案）或 `APPROVED`（需指向 `Status: APPROVED` 的 ADR，核准者不能是你自己）。**不得把提案寫進現況。**
 4. **保留元件 ID。** 改名只改 `name`；ID 不變，避免歷史斷線。移除元件用 `lifecycle_status: REMOVED`／`DEPRECATED` 並在 Delta 說明，不要悄悄刪。
-5. **有結構性變更才同步。** 觸發條件見 `ARCHITECTURE.md` §5.1。寫入一律：`python3 scripts/arch.py apply --base <讀之前記下的 hash> --patch <patch 檔>`（§5.2）。結果只有三種：Delta、`ARCHITECTURE_UNCHANGED`、`ARCHITECTURE_SYNC_FAILED`——失敗要照實回報，不得假裝已同步。
+5. **有結構性變更才同步。** 觸發條件見 `ARCHITECTURE.md` §5.1。寫入一律：`python3 scripts/arch.py apply --base <讀之前記下的 hash> --patch <patch 檔>`（§5.2）。結果只有四種：Delta、`ARCHITECTURE_UNCHANGED`、`ARCHITECTURE_SYNC_FAILED`（失敗要照實回報，不得假裝已同步）、`ARCHITECTURE_SYNC_PENDING_APPROVAL`（patch 已驗證但依指示刻意暫不發布）。
 6. **多 agent 不互相覆蓋。** 不直接編輯 `architecture.json`／`views.json`；`stale base` 就重讀再重做 patch；不得刪除 `.arch.lock`。測試只在副本做（`.arch-home` 或 `ARCH_HOME`，設錯會直接失敗）。
 7. **不放機密。** 不放密碼、token、金鑰、客戶／住戶個資、金額、廠商報價、合約內容、案場與合約代碼。證據只記出處（路徑、commit、日期），不貼內容。公司名一律「福懋」。
 8. **只改本目錄。** 不修改產品 repo、QA、福寶、AIR、CDC、Hermes 設定；只讀它們的狀態來查證。

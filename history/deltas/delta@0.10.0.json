@@ -1,0 +1,164 @@
+{
+  "from": "0.9.0",
+  "to": "0.10.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "qa.judge",
+      "fields": {
+        "repository": [
+          "qa-tickets",
+          "eagle-qa"
+        ],
+        "source_path": [
+          "~/qa/qa-tickets (judge／blind_replay)",
+          "eagle-qa：QA/系統/工具（qa.py 判官與盲判、cand.py、journey_gate.py、blind_replay.py）"
+        ]
+      }
+    },
+    {
+      "id": "qa.pipeline-filter",
+      "fields": {
+        "verification_status": [
+          "PARTIAL",
+          "VERIFIED"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "qa.pipeline-filter",
+      "field": "verification_status",
+      "from": "PARTIAL",
+      "to": "VERIFIED"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "qa.after-deploy",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis"
+      ]
+    },
+    {
+      "id": "qa.apply-rules",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified"
+      ]
+    },
+    {
+      "id": "qa.judge",
+      "fields": [
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis"
+      ]
+    },
+    {
+      "id": "qa.morning-batch",
+      "fields": [
+        "evidence",
+        "known_limitations",
+        "last_verified"
+      ]
+    },
+    {
+      "id": "qa.mr-agent",
+      "fields": [
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified"
+      ]
+    },
+    {
+      "id": "qa.pipeline-filter",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis"
+      ]
+    },
+    {
+      "id": "qa.reqa-agent",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis"
+      ]
+    },
+    {
+      "id": "qa.ticket-db",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified"
+      ]
+    },
+    {
+      "id": "sys.qa-mr",
+      "fields": [
+        "commit",
+        "evidence",
+        "last_verified"
+      ]
+    }
+  ],
+  "added_dependencies": [],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [
+    "GAP-027",
+    "GAP-028",
+    "GAP-029",
+    "GAP-030"
+  ],
+  "gaps_closed": [
+    "GAP-001",
+    "GAP-018"
+  ],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "changed_adrs": [],
+  "evidence_cutoff": [
+    "2026-12-16",
+    "2026-12-17"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.mini",
+    "L1.qa-mr",
+    "L2.qa-ticket-lifecycle",
+    "L3.reqa-decision"
+  ]
+}

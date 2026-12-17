@@ -67,7 +67,7 @@ python3 scripts/arch.py check        # validate + build + reproducible + selftes
 python3 scripts/arch.py bundle       # allowlisted package in dist/ (bundle-allowlist.txt)
 ```
 
-A new version is produced only when something structural changed. Otherwise the result is `ARCHITECTURE_UNCHANGED` and nothing is rewritten. Failures print `ARCHITECTURE_SYNC_FAILED` with a reason; a sync is never faked.
+A new version is produced only when something structural changed. Otherwise the result is `ARCHITECTURE_UNCHANGED` and nothing is rewritten. Failures print `ARCHITECTURE_SYNC_FAILED` with a reason; a sync is never faked. When a validated patch is intentionally held for approval, the report is `ARCHITECTURE_SYNC_PENDING_APPROVAL`; it is neither a failure nor a completed sync.
 
 ## Updating the architecture
 

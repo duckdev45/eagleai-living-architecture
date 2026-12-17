@@ -9,3 +9,4 @@
 {"digest":"53458ff252cccd35e739889373f96c2f40d154d2651bfc54668170d2bd209f28","note":"FR Agent Sandbox：Slice 2 Procore Push mock integration","patch_id":"fr-agent-sandbox-slice2-20261214-2","version":"0.7.0"}
 {"digest":"5df6e85baa03693eb68e6786c92fd249413f1b85faa0dd5e48b743cf6bca8146","note":"FR Agent Core freeze 知識回灌：sandbox 凍結狀態、ADR-0009／0010、LLM 品質與契約分歧缺口","patch_id":"fr-agent-core-freeze-distill-20261216-2","version":"0.8.0"}
 {"digest":"911dfdbf8bd5c6ba06fed8a0237d2275cb1de3edec052a27dbb00161091384c5","note":"Knowledge Distillation 結案：ADR-0009 改 RECORDED、GAP-026 整合基準、SEC-1b 標 P0","patch_id":"kd-closure-20261216-1","version":"0.9.0"}
+{"digest":"5a0232b07b531d975d8514afb1bad5042562573f957f26ac8374154eb89b8e17","note":"QA 可靠性：GAP-001／018 關閉、MR 共識、執行鎖、判官固定模型與呼叫紀錄、12/17 工單狀態交易化與整批期限、套用中斷復原上線、剩餘缺口；新增回報字串 ARCHITECTURE_SYNC_PENDING_APPROVAL；自測快照依版本排序","patch_id":"qa-reliability-20261217-03","version":"0.10.0"}

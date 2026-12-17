@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.9.0",
+    "architecture_version": "0.10.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-16",
-    "evidence_cutoff": "2026-12-16",
+    "last_updated": "2026-12-17",
+    "evidence_cutoff": "2026-12-17",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -1467,18 +1467,20 @@
       "repository": "qa-tickets＋eagle-qa（本機 git，無 remote）",
       "source_path": "~/qa",
       "branch": "main",
-      "commit": "7cbfe8e",
+      "commit": "772c188",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "ROLLUP",
       "verification_status": "ROLLUP",
       "deployment_status": "ROLLUP",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-17",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-GIT-EAGLE-QA",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-GIT-QA-TICKETS-1216",
+        "EV-GIT-QA-TICKETS-1217"
       ],
       "known_limitations": [
         "qa-tickets 工作目錄有 10 個未提交檔（roadmap／design）"
@@ -1496,23 +1498,31 @@
       "responsibility": "工單狀態、事件 jsonl 的讀寫入口。",
       "repository": "qa-tickets",
       "source_path": "~/qa/qa-tickets/qt.py",
-      "commit": "7cbfe8e",
+      "commit": "772c188",
       "execution_environment": "MINI_FILES",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "120 個單元測試通過",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-17",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-TEST-QA-TICKETS-1217",
+        "EV-DEPLOY-QA-1217",
+        "EV-OWNER-DECISION-1217"
       ],
       "known_limitations": [
-        "工單庫位置寫死 5 處（auto_reqa 3、qa.py 2）",
-        "repo 單元測試通過（120／236），但此元件的端到端行為未驗證"
+        "新增工單時拒收未知狀態（12/16）；歷史資料沒有未知狀態",
+        "12/17 上線：所有改狀態走同一個交易函式（比對舊值、狀態與事件一起寫、操作編號去重、資料庫擋直接改狀態、Slack 通知寄件匣至少送一次）；上線後還沒有自然發生的改狀態事件",
+        "轉移規則 12/17 起只記錄不擋（至少 7 天），看過紀錄再決定是否強制；自動流程把待決策題移走一律擋下",
+        "代理操作（Slack 機器人替人改狀態）不拿人的權限：照做並標記待人工審查；可信的授權整合未做",
+        "人工結案與 QA 複驗結案分開記錄（resolution_type）",
+        "12/16 前 52 次 commit 掃描改狀態沒有事件：稽核缺口，不補造"
       ],
       "owner": "Duck"
     },
@@ -1527,22 +1537,25 @@
       "responsibility": "webhook 收到 GitLab 事件後的過濾；邏輯在 repo，宿主只留啟動器。",
       "repository": "qa-tickets",
       "source_path": "~/qa/qa-tickets/webhook",
-      "commit": "7cbfe8e",
+      "commit": "772c188",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
-      "verification_status": "PARTIAL",
+      "verification_status": "VERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "status_basis": "19 個行為測試；無真實事件",
-      "last_verified": "2026-12-13",
-      "last_verified_basis": "REPORT",
+      "status_basis": "單元測試＋正式事件：放行與丟棄兩條路都有真實 GitLab 事件走過",
+      "last_verified": "2026-12-16",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
-        "EV-WEBHOOKS"
+        "EV-WEBHOOKS",
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-TEST-QA-TICKETS-1217",
+        "EV-QA-PROD-EVENTS-1216"
       ],
       "known_limitations": [
-        "尚未端到端驗證：沒有真實 GitLab 事件走過（events/pipeline.jsonl 停在 12/11）（GAP-001）"
+        "只放行 dev 分支的 pipeline 事件；其他事件記錄原因後丟棄"
       ],
       "owner": "Duck"
     },
@@ -1557,22 +1570,27 @@
       "responsibility": "沒確認新版上站就不掃描、不複驗，排進補掃名單。",
       "repository": "qa-tickets",
       "source_path": "~/qa/qa-tickets/after_deploy.py",
-      "commit": "7cbfe8e",
+      "commit": "772c188",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "status_basis": "H06 eval PASS；沒有真實部署",
-      "last_verified": "2026-12-13",
-      "last_verified_basis": "REPORT",
+      "status_basis": "新版上站的路徑有正式部署走過；失敗分支沒有",
+      "last_verified": "2026-12-16",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-QA-EVALS",
-        "EV-WEBHOOKS"
+        "EV-WEBHOOKS",
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-TEST-QA-TICKETS-1217",
+        "EV-QA-PROD-EVENTS-1216"
       ],
       "known_limitations": [
-        "合併後還沒有部署走過；只改後端的部署沒有版本訊號"
+        "新版上站（new_build）路徑：12/15–12/16 正式部署全部走過，每次部署恰好一次處理",
+        "換版逾時、站台沒回應、某一步失敗：沒有真實事件（GAP-027）",
+        "「新版上站」只比對版本訊號有沒有變，沒有對到這次的 commit；只改後端的部署沒有版本訊號"
       ],
       "owner": "Duck"
     },
@@ -1587,23 +1605,33 @@
       "responsibility": "以 QA 測試帳號操作瀏覽器並留下證據（auto_reqa.py）。",
       "repository": "qa-tickets",
       "source_path": "~/qa/qa-tickets/auto_reqa.py",
-      "commit": "7cbfe8e",
+      "commit": "06f3280",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "單元測試以 mock 驗規則；agent 本身沒量過",
-      "last_verified": "2026-12-13",
-      "last_verified_basis": "REPORT",
+      "last_verified": "2026-12-17",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-EAGLE-QA-1217",
+        "EV-TEST-EAGLE-QA-1217",
+        "EV-H03-LAB-1216",
+        "EV-APPLY-INTERRUPT-LAB-1217",
+        "EV-QA-PROD-EVENTS-1216",
+        "EV-DEPLOY-QA-1217"
       ],
       "known_limitations": [
         "換 runner 後品質是否相同：沒試過",
-        "12/12–12/13 的新複驗規則沒有真的複驗走過（auto-reqa.jsonl 最後一筆 12/11）",
+        "12/16 有一次自動複驗從部署走到結案（判官同意）",
+        "執行鎖記錄擁有者身分：擁有者連同子程序都結束才立刻接手，取鎖在臨界區內（12/16 上線；只在沙盒驗過中斷，正式環境尚無中斷事件）",
+        "整批共用期限（含收尾時間；時間不夠的題目延後、不扣重試）12/17 上線；正式環境還沒有延後或逾時事件",
+        "套用中斷復原（先記意圖、重跑照原決定做完、操作編號去重、比對舊值）12/17 上線；沙盒驗過「改完工單、記錄完成前中斷」，正式環境尚無中斷事件",
+        "未做（GAP-029）：每題程序群組清理、每題與部署後處理的持久斷點、用量紀錄",
         "FR journey J9：待種子資料，從未跑過"
       ],
       "owner": "Duck"
@@ -1612,30 +1640,33 @@
       "id": "qa.judge",
       "name": "判官與盲判（Codex）",
       "summary": "看證據判同意／不同意／缺證據；P0/P1 盲判",
-      "description": "只有程序正常結束、第一行剛好是 VERDICT: 選項才算數。",
+      "description": "只有程序正常結束、第一行剛好是 VERDICT: 選項才算數。四種正式判官（複驗判官、盲判、候選判讀、旅程變更核准）一律使用程式裡固定的模型與推理強度，不跟使用者的全域設定；每次呼叫留一筆可重現紀錄（要求與實際回報的模型、CLI 版本、程式版本、提示詞與證據的雜湊、結論、結束碼、耗時、用量）。",
       "layer": "mini-rnd",
       "kind": "agent",
       "parent": "sys.qa-mr",
       "responsibility": "對複驗證據做獨立判斷；盲判看不到 QA 結論。",
-      "repository": "qa-tickets",
-      "source_path": "~/qa/qa-tickets (judge／blind_replay)",
-      "commit": "7cbfe8e",
+      "repository": "eagle-qa",
+      "source_path": "eagle-qa：QA/系統/工具（qa.py 判官與盲判、cand.py、journey_gate.py、blind_replay.py）",
+      "commit": "06f3280",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "只驗到判官給結論後程式怎麼處理",
-      "last_verified": "2026-12-13",
-      "last_verified_basis": "REPORT",
+      "last_verified": "2026-12-16",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-QA-EVALS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-EAGLE-QA-1217",
+        "EV-TEST-EAGLE-QA-1217",
+        "EV-OWNER-DECISION-1216"
       ],
       "known_limitations": [
-        "判斷品質沒量過（H09 PARTIAL、H10 NOT_RUN）（GAP-012）",
-        "嚴格判讀分支 fix/blind-replay-strict-verdict 未合併，最終審查 BLOCKED（F1–F3）"
+        "判斷品質沒量過（GAP-012）；真模型評估因額度看不到而暫停",
+        "固定模型與呼叫紀錄 12/16 上線：四種判官都還沒有正式呼叫紀錄，逐一等自然發生的呼叫驗證"
       ],
       "owner": "Duck"
     },
@@ -1650,22 +1681,30 @@
       "responsibility": "決定結案、重開、交給人或保留原狀；判官沒跑成時不改工單。",
       "repository": "eagle-qa",
       "source_path": "~/qa/eagle-qa",
-      "commit": "2cc6d05",
+      "commit": "06f3280",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "236 個測試；35 處故意改壞皆被擋（依報告）",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-17",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-EAGLE-QA",
         "EV-TEST-EAGLE-QA",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-EAGLE-QA-1217",
+        "EV-TEST-EAGLE-QA-1217",
+        "EV-QA-PROD-EVENTS-1216",
+        "EV-APPLY-INTERRUPT-LAB-1217",
+        "EV-DEPLOY-QA-1217"
       ],
       "known_limitations": [
-        "新規則沒有真的複驗走過"
+        "12/16 有一次正式複驗走過「通過＋判官同意 → 結案」",
+        "判官沒跑成時保留原狀、P0／P1 盲判：沒有正式事件（GAP-028）",
+        "改工單與記錄「已套用」之間被中斷：重跑照記下的決定做完、不重複改狀態（12/17 上線；只在沙盒驗過）",
+        "Slack 通知是至少一次：送出後、標記前中斷，串內回覆可能多一則"
       ],
       "owner": "Duck"
     },
@@ -1687,15 +1726,18 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "單元測試；排程實際存在",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-17",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-EAGLE-QA-1217",
+        "EV-DEPLOY-QA-1217"
       ],
       "known_limitations": [
-        "12/13 06:05 已跑到新版且 judge_retry 為空（報告）；沒有故障注入實測"
+        "12/13 06:05 已跑到新版且 judge_retry 為空（報告）；沒有故障注入實測",
+        "整批共用期限 12/17 上線：到期時整個程序群組一起結束，沒開跑的題目記延後、不扣重試；正式環境還沒有到期事件（GAP-029）"
       ],
       "owner": "Duck"
     },
@@ -1703,31 +1745,36 @@
       "id": "qa.mr-agent",
       "name": "MR 審查 agent",
       "summary": "每 2 分鐘輪詢＋webhook；claude／codex 審查",
-      "description": "只留 work 的 mr-poll；default 的 mr-poll-sandbox 已暫停。",
+      "description": "只留 work 的 mr-poll；default 的 mr-poll-sandbox 已暫停。審查結果缺少合法的結論、把握程度或問題清單時，一律送人工，不算通過；兩份審查都有效時的自動合併規則不變。",
       "layer": "mini-rnd",
       "kind": "agent",
       "parent": "sys.qa-mr",
       "responsibility": "MR 審查、合併按鈕、重複事件去重。",
       "repository": "qa-tickets",
       "source_path": "~/qa/qa-tickets/mr_agent.py",
-      "commit": "7cbfe8e",
+      "commit": "772c188",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "H01/H02/H05/H12 PASS；mock 測試",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-16",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
         "EV-QA-EVALS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-TEST-QA-TICKETS-1217",
+        "EV-MR-PROD-1216",
+        "EV-OWNER-DECISION-1216"
       ],
       "known_limitations": [
         "GitLab API 失敗只寫進 log，沒有通知（H04）",
-        "審查品質沒量過"
+        "審查品質沒量過",
+        "「審查結果不完整就送人工」12/16 上線：上線後的正式審查都是有效結果、照常合併；不完整的情況還沒有正式事件"
       ],
       "owner": "Duck"
     },
@@ -5760,13 +5807,138 @@
       "date": "2026-12-16",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-GIT-QA-TICKETS-1216",
+      "kind": "REPO_COMMIT",
+      "title": "qa-tickets main HEAD（工作目錄乾淨）",
+      "ref": "qa-tickets（本機 git）",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "e783d8c"
+    },
+    {
+      "id": "EV-TEST-EAGLE-QA-1216",
+      "kind": "TEST_RESULT",
+      "title": "eagle-qa：unittest 253 個測試 OK；mutation 118/118 擋住",
+      "ref": "eagle-qa：tests/、tests/mutate.py",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-H03-LAB-1216",
+      "kind": "TEST_RESULT",
+      "title": "執行鎖中斷復原的沙盒實驗（砍程序、重啟、並行取鎖）",
+      "ref": "可靠性研究紀錄 experiment-results.md（本機）",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "X1、X1b 兩組；只在沙盒，正式環境尚無中斷事件"
+    },
+    {
+      "id": "EV-QA-PROD-EVENTS-1216",
+      "kind": "DEPLOYMENT",
+      "title": "正式事件紀錄 12/12–12/16（部署事件、部署後處理、自動複驗）",
+      "ref": "qa-tickets：events/",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "pipeline、pipeline-ignored、after-deploy、auto-reqa 四個紀錄檔；GAP-001 驗收依據，只記計數"
+    },
+    {
+      "id": "EV-MR-PROD-1216",
+      "kind": "DEPLOYMENT",
+      "title": "MR 審查上線後的正式紀錄（審查結果與合併）",
+      "ref": "qa-tickets：mr/results.jsonl",
+      "date": "2026-12-16",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-OWNER-DECISION-1216",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/16 的決定（GAP-001 驗收、MR 共識與執行鎖合併、判官固定模型、狀態轉移 D1–D5 與交易化、H03 隔離實作）",
+      "ref": "決策紀錄 2026-12-16；可靠性研究紀錄 reliability-backlog.md（本機）",
+      "date": "2026-12-16",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-GIT-QA-TICKETS-1217",
+      "kind": "REPO_COMMIT",
+      "title": "qa-tickets main HEAD（12/17 上線版）",
+      "ref": "qa-tickets（本機 git）",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "772c188"
+    },
+    {
+      "id": "EV-GIT-EAGLE-QA-1217",
+      "kind": "REPO_COMMIT",
+      "title": "eagle-qa main HEAD（12/17 上線版；候選 0a7868a 合併到每日 QA 產出之上）",
+      "ref": "eagle-qa（本機 git）",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "06f3280"
+    },
+    {
+      "id": "EV-TEST-QA-TICKETS-1217",
+      "kind": "TEST_RESULT",
+      "title": "qa-tickets：unittest 172 個測試 OK（含 3 個 expected failure）；轉移 mutation 25/25 擋住",
+      "ref": "qa-tickets：tests/",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "含交易、比對舊值、同一操作編號重送與內容衝突、並行改狀態、通知寄件匣重試與永久失敗、送出後標記前中斷"
+    },
+    {
+      "id": "EV-TEST-EAGLE-QA-1217",
+      "kind": "TEST_RESULT",
+      "title": "eagle-qa：unittest 264 個測試 OK；mutation 128/128 擋住",
+      "ref": "eagle-qa：tests/、tests/mutate.py",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-APPLY-INTERRUPT-LAB-1217",
+      "kind": "TEST_RESULT",
+      "title": "套用中斷實驗（改完工單、記錄完成前砍掉呼叫端再重跑；跨兩個 repo，沙盒）",
+      "ref": "可靠性研究紀錄 experiment-results.md（本機）",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "三種情況都通過；只在沙盒，正式環境尚無中斷事件"
+    },
+    {
+      "id": "EV-DEPLOY-QA-1217",
+      "kind": "DEPLOYMENT",
+      "title": "12/17 協調上線紀錄（備份與還原驗證、遷移、smoke、轉移規則 shadow 起訖）",
+      "ref": "部署紀錄 deploy-1216.jsonl（本機）",
+      "date": "2026-12-17",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "先在正式資料複本演練上線與退回；只記步驟結果"
+    },
+    {
+      "id": "EV-OWNER-DECISION-1217",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/17 的決定（核准上線；待決策題不得自動移走維持強制；代理操作權限的限制）",
+      "ref": "決策紀錄 2026-12-17",
+      "date": "2026-12-17",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY"
     }
   ],
   "gaps": [
     {
       "id": "GAP-001",
       "title": "部署事件入口沒有端到端驗證",
-      "description": "qa-pipeline 過濾腳本搬家後只有測試；沒有真實 GitLab 事件走過（events/pipeline.jsonl 停在 12/11）。",
+      "description": "qa-pipeline 過濾腳本搬家後只有測試；沒有真實 GitLab 事件走過（events/pipeline.jsonl 停在 12/11）。 12/16 關閉（負責人核可驗收條件）：入口程式與版本庫一致；12/15–12/16 兩個專案的真實事件都經過新入口；每次成功部署恰好一次部署後處理；不相關事件記錄原因後丟棄；至少一次部署走到判官同意的結案；期間沒有收尾失敗。失敗分支另列 GAP-027、GAP-028。",
       "priority": "P1",
       "components": [
         "qa.pipeline-filter",
@@ -5774,10 +5946,13 @@
         "qa.after-deploy"
       ],
       "evidence": [
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-QA-PROD-EVENTS-1216",
+        "EV-GIT-QA-TICKETS-1216",
+        "EV-OWNER-DECISION-1216"
       ],
       "blocker": false,
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": "GAP-002",
@@ -5942,13 +6117,14 @@
     {
       "id": "GAP-012",
       "title": "判官與盲判的判斷品質沒量過",
-      "description": "H09 只驗到程式處理流程、H10 沒得跑；需要真模型實跑。",
+      "description": "H09 只驗到程式處理流程、H10 沒得跑；需要真模型實跑。12/16：評分程式已用替身驗過，小規模試跑待人工確認標註與額度可見後才執行。",
       "priority": "P1",
       "components": [
         "qa.judge"
       ],
       "evidence": [
-        "EV-QA-EVALS"
+        "EV-QA-EVALS",
+        "EV-TEST-EAGLE-QA-1216"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -6037,16 +6213,17 @@
     {
       "id": "GAP-018",
       "title": "qa-tickets 工作目錄有未提交檔",
-      "description": "roadmap／design 下 10 個檔案未 commit；本文件的 commit 欄位是 7cbfe8e，不含這些變更。",
+      "description": "roadmap／design 下 10 個檔案未 commit；本文件的 commit 欄位是 7cbfe8e，不含這些變更。 12/16 關閉：這 10 個檔案（design 4、roadmap 6）已在 d461c85 提交，工作目錄乾淨；之後的版本都包含它們。",
       "priority": "P2",
       "components": [
         "sys.qa-mr"
       ],
       "evidence": [
-        "EV-GIT-QA-TICKETS"
+        "EV-GIT-QA-TICKETS",
+        "EV-GIT-QA-TICKETS-1216"
       ],
       "blocker": false,
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": "GAP-019",
@@ -6175,6 +6352,72 @@
         "EV-SBX-FR-FREEZE",
         "EV-AGENT-CORE-SPEC-V021",
         "EV-DUCK-1216-KD-DECISIONS"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-027",
+      "title": "部署後處理的失敗分支沒有真實事件",
+      "description": "換版逾時、站台沒回應、某一步失敗的處理只有測試，正式環境沒有發生過；不為了驗證而製造正式事件。",
+      "priority": "P2",
+      "components": [
+        "qa.after-deploy"
+      ],
+      "evidence": [
+        "EV-QA-PROD-EVENTS-1216"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-028",
+      "title": "判官保留原狀與盲判沒有正式事件",
+      "description": "判官沒跑成時保留原狀、P0／P1 盲判的處理只有測試；12/12 後正式環境沒有發生過。",
+      "priority": "P2",
+      "components": [
+        "qa.judge",
+        "qa.apply-rules"
+      ],
+      "evidence": [
+        "EV-QA-PROD-EVENTS-1216",
+        "EV-TEST-EAGLE-QA-1216"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-029",
+      "title": "中斷復原只完成一部分",
+      "description": "已上線：執行鎖擁有者身分與取鎖臨界區（12/16）；整批共用期限含收尾時間、延後的題目不扣重試、套用前先記意圖並照原決定接續、操作編號去重（12/17）。以上都只在沙盒驗過中斷，正式環境尚無中斷事件。未做：每題程序群組清理、每題與部署後處理的持久斷點、用量紀錄。",
+      "priority": "P1",
+      "components": [
+        "qa.reqa-agent",
+        "qa.morning-batch",
+        "qa.apply-rules"
+      ],
+      "evidence": [
+        "EV-H03-LAB-1216",
+        "EV-APPLY-INTERRUPT-LAB-1217",
+        "EV-DEPLOY-QA-1217",
+        "EV-OWNER-DECISION-1216"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-030",
+      "title": "工單轉移規則尚未強制",
+      "description": "12/17 上線單一交易函式（比對舊值、狀態與事件同一交易、操作編號去重、通知寄件匣、資料庫擋繞過），自動流程不得移走待決策題（強制）。其餘轉移規則只記錄不擋，至少 7 天、看過紀錄再決定是否強制，不會自動切換。代理操作的可信授權未整合。歷史上 52 次 commit 掃描改狀態沒有事件，記為稽核缺口、不補造。",
+      "priority": "P1",
+      "components": [
+        "qa.ticket-db"
+      ],
+      "evidence": [
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-DEPLOY-QA-1217",
+        "EV-OWNER-DECISION-1216",
+        "EV-OWNER-DECISION-1217"
       ],
       "blocker": false,
       "status": "OPEN"

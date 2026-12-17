@@ -8,6 +8,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -214,7 +215,9 @@ def scenario_cutoff():
             json.dump(d, f, ensure_ascii=False, indent=2)
         # the delta compares against the latest snapshot: lower its cutoff too, or a move back to the
         # real cutoff looks like "no change" (date-dependent failure once the real cutoff == today)
-        sp = os.path.join(root, "history", "snapshots", snaps()[-1])
+        # latest by version, the same order the tool uses (archlib.delta.list_snapshots); a plain name sort puts 0.9.0 after 0.10.0
+        latest = max(snaps(), key=lambda n: tuple(int(x) for x in re.search(r"@(\d+)\.(\d+)\.(\d+)\.json$", n).groups()))
+        sp = os.path.join(root, "history", "snapshots", latest)
         with open(sp, encoding="utf-8") as f:
             s = json.load(f)
         s["architecture"]["meta"]["evidence_cutoff"] = start

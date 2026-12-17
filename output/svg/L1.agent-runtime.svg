@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1428 1750" width="1428" height="1750" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="L1 · Agent Harness／Runtime">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1428 1764" width="1428" height="1764" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="L1 · Agent Harness／Runtime">
 <style>
 .bg{fill:#0b1020}.grp{fill:rgba(30,41,59,0.30);stroke:#334155;stroke-width:1}
 .gt{fill:#cbd5e1;font-size:12px;font-weight:600}.gtbg{fill:#0b1020}
@@ -19,10 +19,10 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <marker id="L1-agent-runtime-ah-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/></marker>
 <marker id="L1-agent-runtime-ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
 </defs>
-<rect class="bg" width="1428" height="1750"/>
+<rect class="bg" width="1428" height="1764"/>
 <text class="h1" x="24" y="40">L1 · Agent Harness／Runtime</text>
 <text class="h2" x="24" y="60">誰呼叫 agent、Hermes 宿主、Claude Code／Codex 執行器、獨立的 AIR runner 與模型供應商。</text>
-<text class="h3" x="24" y="94">Architecture v0.9.0 · Last updated 2026-12-16 · Evidence cutoff 2026-12-16</text>
+<text class="h3" x="24" y="94">Architecture v0.10.0 · Last updated 2026-12-17 · Evidence cutoff 2026-12-17</text>
 <rect x="1303.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L1</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>
@@ -188,6 +188,7 @@ implementation=NOT_APPLICABLE  verification=NOT_APPLICABLE  deployment=NOT_APPLI
 <text class="el" x="714.0" y="1643">21  CDC reference runner → 可攜候選 package ｜以 allowlist 匯出（byte-identical 12 檔）</text>
 <text class="el" x="714.0" y="1658">22  Slack ↔ 1GO 提案 agent ｜提案選擇題卡片與 List 同步</text>
 <text class="el" x="714.0" y="1673">23  Slack ↔ Slack Gateway ｜Slack 訊息與按鈕事件進，回覆出</text>
-<text class="h3" x="24" y="1714">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · construction-domain-core@cccf747 · herdr-lab@33c8692 · hermes-agent@a6d60ed · host-config.git@61ee13c · qa-tickets@7cbfe8e</text>
-<text class="h3" x="24" y="1732">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
+<text class="h3" x="24" y="1714">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · construction-domain-core@cccf747 · eagle-qa@06f3280 · herdr-lab@33c8692 · hermes-agent@a6d60ed · host-config.git@61ee13c · qa-tickets@06f3280 · qa-tickets@772c188</text>
+<text class="h3" x="24" y="1728">· qa-tickets@7cbfe8e</text>
+<text class="h3" x="24" y="1746">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
 </svg>
