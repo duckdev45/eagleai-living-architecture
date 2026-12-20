@@ -2298,7 +2298,7 @@
       "id": "mini.chandra-ocr",
       "name": "Chandra OCR",
       "summary": "表格類掃描檔 OCR 重掃，把關後換進 NAS 索引",
-      "description": "LaunchAgent ai.eagle.chandra-ocr → ~/ocr-bench/idle_loop.sh → chandra_batch.py --idle（Chandra OCR 2，MLX）。沒人用 GPU 才跑（讓路 Ollama 大模型／福寶）。每天 05:00 nightly_ingest.py 把關（表格驗算≥95%、ERP 對帳）後換進 ~/nas-index/index.db，擋下寫 ALERT 並私訊 Duck。erp_fix.py 對驗算不過的列以 ERP 合約明細加註「以 ERP 合約為準」。",
+      "description": "LaunchAgent ai.eagle.chandra-ocr → ~/ocr-bench/idle_loop.sh → chandra_batch.py --idle（Chandra OCR 2，MLX）。沒人用 GPU 才跑（讓路 Ollama 大模型／福寶）。每天 05:00 nightly_ingest.py 把關（表格驗算≥95%、ERP 對帳）後換進 ~/nas-index/index.db，擋下寫 ALERT 並私訊 Duck。換入時同一次由 erp_fix.py 對驗算不過的列以 ERP 合約明細加註「以 ERP 合約為準」。",
       "layer": "mini-rnd",
       "kind": "service",
       "parent": "sys.mini-host",
@@ -2320,8 +2320,8 @@
       ],
       "known_limitations": [
         "手寫數字仍會讀錯（驗算只抓得到乘不起來的列）",
-        "ERP 加註尚未接進每日 nightly_ingest，之後新換入的檔不會自動加註",
-        "比議價表裡未得標廠商的報價沒有 ERP 合約可對"
+        "比議價表裡未得標廠商的報價沒有 ERP 合約可對",
+        "ERP 加註接進每日換入後，尚未遇到真的新檔驗證（只在索引副本上模擬）"
       ],
       "owner": "Duck",
       "status_basis": "首輪 8,027 份已換入；每日報告有驗算率與 ERP 對帳；ERP 加註抽查 20 張原圖。未涵蓋：福寶問答對新文字的效果。"
