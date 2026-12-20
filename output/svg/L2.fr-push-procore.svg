@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1700" height="925"/>
 <text class="h1" x="24" y="40">L2 · Push to Procore（目標；方案未選型）</text>
 <text class="h2" x="24" y="60">上半是現況（含 sandbox 展示）；下半是目標：Agent Core（已核准，未實作）→ PMS Agent API（提案）→ Procore adapter（提案）。</text>
-<text class="h3" x="24" y="94">Architecture v0.10.0 · Last updated 2026-12-17 · Evidence cutoff 2026-12-17</text>
+<text class="h3" x="24" y="94">Architecture v0.11.0 · Last updated 2026-12-20 · Evidence cutoff 2026-12-20</text>
 <rect x="1581.4" y="22" width="94.6" height="22" rx="11" fill="none" stroke="#e879f9" stroke-width="1.4" stroke-dasharray="5 3"/><text class="chip" x="1628.7" y="37" text-anchor="middle" fill="#e879f9">TARGET STATE</text>
 <rect x="1539.3" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1556.4" y="37" text-anchor="middle" fill="#94a3b8">L2</text>
 <rect class="grp" x="24" y="112" width="1652" height="150" rx="14"/>

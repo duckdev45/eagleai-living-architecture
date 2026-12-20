@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.10.0",
+    "architecture_version": "0.11.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-17",
-    "evidence_cutoff": "2026-12-17",
+    "last_updated": "2026-12-20",
+    "evidence_cutoff": "2026-12-20",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -2297,29 +2297,34 @@
     {
       "id": "mini.chandra-ocr",
       "name": "Chandra OCR",
-      "summary": "OCR 常駐服務",
-      "description": "LaunchAgent ai.eagle.chandra-ocr；細節未調查。",
+      "summary": "表格類掃描檔 OCR 重掃，把關後換進 NAS 索引",
+      "description": "LaunchAgent ai.eagle.chandra-ocr → ~/ocr-bench/idle_loop.sh → chandra_batch.py --idle（Chandra OCR 2，MLX）。沒人用 GPU 才跑（讓路 Ollama 大模型／福寶）。每天 05:00 nightly_ingest.py 把關（表格驗算≥95%、ERP 對帳）後換進 ~/nas-index/index.db，擋下寫 ALERT 並私訊 Duck。erp_fix.py 對驗算不過的列以 ERP 合約明細加註「以 ERP 合約為準」。",
       "layer": "mini-rnd",
       "kind": "service",
       "parent": "sys.mini-host",
-      "responsibility": "圖面／文件 OCR。",
+      "responsibility": "fabao 比價／報價／確認單等表格類掃描檔的文字與表格結構；以 ERP 合約標出定案數字。",
       "repository": "n/a (installed)",
-      "source_path": "ai.eagle.chandra-ocr",
+      "source_path": "~/ocr-bench",
       "commit": "NOT_APPLICABLE",
       "execution_environment": "MINI_LAUNCHD",
       "implementation_status": "IMPLEMENTED",
-      "verification_status": "UNVERIFIED",
+      "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-20",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-LAUNCHD"
+        "EV-LAUNCHD",
+        "EV-CHANDRA-DAILY",
+        "EV-CHANDRA-ERPFIX"
       ],
       "known_limitations": [
-        "使用方與用途：未調查"
+        "手寫數字仍會讀錯（驗算只抓得到乘不起來的列）",
+        "ERP 加註尚未接進每日 nightly_ingest，之後新換入的檔不會自動加註",
+        "比議價表裡未得標廠商的報價沒有 ERP 合約可對"
       ],
-      "owner": "Duck"
+      "owner": "Duck",
+      "status_basis": "首輪 8,027 份已換入；每日報告有驗算率與 ERP 對帳；ERP 加註抽查 20 張原圖。未涵蓋：福寶問答對新文字的效果。"
     },
     {
       "id": "mini.nas-mount",
@@ -4994,6 +4999,51 @@
         "EV-SBX-FR-DEV-DEPLOY"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.CHANDRA-01",
+      "source": "mini.chandra-ocr",
+      "target": "infra.nas218",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "經唯讀掛載讀 fabao 掃描檔",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-CHANDRA-DAILY"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.CHANDRA-02",
+      "source": "mini.chandra-ocr",
+      "target": "data.nas-pilot",
+      "type": "writes",
+      "flow_kind": "DATA",
+      "flow": "把關後換進 NAS 索引 index.db（文字、全文檢索、向量）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-CHANDRA-DAILY"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.CHANDRA-03",
+      "source": "mini.chandra-ocr",
+      "target": "data.nas-pilot",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "讀 erp.db 合約與明細（含金額）做對帳與加註",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-CHANDRA-ERPFIX"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -5932,6 +5982,26 @@
       "date": "2026-12-17",
       "basis": "REPORT",
       "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-CHANDRA-DAILY",
+      "kind": "FILE",
+      "title": "Chandra 每日換索引報告與批次紀錄（11-27～12-20）",
+      "ref": "~/ocr-bench/daily/; ~/ocr-bench/batch.log; ~/nas-index/chandra.db",
+      "date": "2026-12-20",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "首輪 8,027 份全部換入 index.db；表格驗算累計 97.1%；ERP 金額對照 Chandra 讀到 12,031、Vision 11,181（兩邊不一致時 886:36）"
+    },
+    {
+      "id": "EV-CHANDRA-ERPFIX",
+      "kind": "TEST_RESULT",
+      "title": "erp_fix.py 試跑＋原圖抽查（12-20）",
+      "ref": "~/ocr-bench/erp_fix.py",
+      "date": "2026-12-20",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "note": "驗算不過 1,854 列中配到 ERP 合約明細 76 列（28 份）；抽 20 張原圖，1 筆誤配（比議價表他家報價）已加規則排除；先在副本寫入驗證再寫正式 index.db"
     }
   ],
   "gaps": [

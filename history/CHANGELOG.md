@@ -2,6 +2,34 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.11.0 — 2026-12-20
+
+Chandra OCR 首輪重掃完成＋驗算不過的列加註 ERP 合約明細
+
+```
+ARCHITECTURE DELTA  v0.10.0 -> v0.11.0
+Evidence cutoff: 2026-12-17 -> 2026-12-20
+Changed components (1):
+  - mini.chandra-ocr: source_path ai.eagle.chandra-ocr -> ~/ocr-bench
+Status transitions (1):
+  - mini.chandra-ocr  verification: UNVERIFIED -> PARTIAL
+Added dependencies (3):
+  - D.CHANDRA-01
+  - D.CHANDRA-02
+  - D.CHANDRA-03
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (5):
+  - L0.current
+  - L0.target
+  - L1.fubao-rag
+  - L1.mini
+  - L1.products-infra
+```
+
 ## v0.10.0 — 2026-12-17
 
 QA 可靠性：GAP-001／018 關閉、MR 共識、執行鎖、判官固定模型與呼叫紀錄、12/17 工單狀態交易化與整批期限、套用中斷復原上線、剩餘缺口；新增回報字串 ARCHITECTURE_SYNC_PENDING_APPROVAL；自測快照依版本排序

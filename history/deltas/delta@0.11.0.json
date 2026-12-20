@@ -1,0 +1,77 @@
+{
+  "from": "0.10.0",
+  "to": "0.11.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "mini.chandra-ocr",
+      "fields": {
+        "responsibility": [
+          "圖面／文件 OCR。",
+          "fabao 比價／報價／確認單等表格類掃描檔的文字與表格結構；以 ERP 合約標出定案數字。"
+        ],
+        "source_path": [
+          "ai.eagle.chandra-ocr",
+          "~/ocr-bench"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "PARTIAL"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "mini.chandra-ocr",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "PARTIAL"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "mini.chandra-ocr",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "status_basis",
+        "summary"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.CHANDRA-01",
+    "D.CHANDRA-02",
+    "D.CHANDRA-03"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "changed_adrs": [],
+  "evidence_cutoff": [
+    "2026-12-17",
+    "2026-12-20"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L1.products-infra"
+  ]
+}
