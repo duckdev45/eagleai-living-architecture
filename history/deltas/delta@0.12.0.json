@@ -1,0 +1,150 @@
+{
+  "from": "0.11.0",
+  "to": "0.12.0",
+  "added_components": [
+    "rnd.cintel",
+    "rnd.edai",
+    "rnd.edi",
+    "rnd.eiil",
+    "rnd.ese",
+    "rnd.ev3d",
+    "rnd.evtl",
+    "rnd.fubot-quality",
+    "rnd.opsres",
+    "rnd.speech",
+    "rnd.tkg",
+    "rnd.vision"
+  ],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [
+    {
+      "id": "mini.chandra-ocr",
+      "fields": [
+        "description",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "mini.living-architecture",
+      "fields": [
+        "evidence"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.RND-01",
+    "D.RND-02",
+    "D.RND-03",
+    "D.RND-04",
+    "D.RND-05",
+    "D.RND-06",
+    "D.RND-07",
+    "D.RND-08",
+    "D.RND-09",
+    "D.RND-10",
+    "D.RND-11",
+    "D.RND-12",
+    "D.RND-13",
+    "D.RND-14",
+    "D.RND-15",
+    "D.RND-16",
+    "D.RND-17",
+    "D.RND-18",
+    "D.RND-19"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L1.rnd-architecture"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [
+    "T.abstention",
+    "T.audit-chain",
+    "T.authorization-cache",
+    "T.bitemporal",
+    "T.capability-maturity",
+    "T.checkpoint-replay",
+    "T.cic",
+    "T.coverage",
+    "T.critical-info-gate",
+    "T.crosswalk",
+    "T.document-reconciliation",
+    "T.drawing-diff",
+    "T.entity-resolution",
+    "T.evidence-linking",
+    "T.execution-failure-rate",
+    "T.false-acceptance",
+    "T.fault-injection",
+    "T.frozen",
+    "T.frozen-challenge",
+    "T.health-identity",
+    "T.holdout",
+    "T.human-confirmed-simulated",
+    "T.human-verification",
+    "T.idempotency",
+    "T.integration-evidence-level",
+    "T.invalidation",
+    "T.label-separation",
+    "T.macro-average",
+    "T.matched-baseline",
+    "T.micro-average",
+    "T.multi-dim-state",
+    "T.mutation-testing",
+    "T.negative-control",
+    "T.partial-diff",
+    "T.post-blind",
+    "T.progress-candidate-state",
+    "T.provenance",
+    "T.reconstruction-gate",
+    "T.resource-gate",
+    "T.shared-regression",
+    "T.silent-failure",
+    "T.synthetic-world",
+    "T.verification-level"
+  ],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [
+    "T.audit-chain added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.authorization-cache added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.bitemporal added: PLANNED / NOT_VERIFIED",
+    "T.critical-info-gate added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.document-reconciliation added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.drawing-diff added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.entity-resolution added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.evidence-linking added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.fault-injection added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.human-verification added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.invalidation added: PLANNED / NOT_VERIFIED",
+    "T.multi-dim-state added: PLANNED / NOT_VERIFIED",
+    "T.progress-candidate-state added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.provenance added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.reconstruction-gate added: PROTOTYPE / SYNTHETIC_VERIFIED"
+  ],
+  "evidence_cutoff": [
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.field-report",
+    "L1.mini",
+    "L1.products-infra",
+    "L1.rnd-architecture"
+  ]
+}

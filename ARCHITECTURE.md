@@ -56,6 +56,26 @@
 
 `REPO_COMMIT`、`FILE`、`TEST_RESULT`、`DEPLOYMENT`、`ADR`、`DISCOVERY_REPORT`、`REPORT_DOC`、`HUMAN_DECISION`。只記出處、日期、`basis`（DIRECT／REPORT）、`underlying_access`（SHAREABLE／LOCAL_ONLY），**不貼內容**。
 
+### R&D Catalog（研發模組、共用能力、名詞）
+
+研發模組與規劃中的共用底層能力也是元件（目前放在 `mini-rnd` 層、ID 以 `rnd.` 開頭），另外帶選填的 `catalog`：
+`category`（MODULE／SHARED_CAPABILITY／LAB）、`name_en`、`abbr`、`name_zh`、`scope`（責任範圍）、`out_of_scope`、`maturity`、`verification_level`、`basis`（驗證依據）、`started`、`rounds[]`（各輪狀態、tag、commit）、`terms[]`（名詞 ID）、`verified_by[]`（驗證等級所依據的證據 ID）。上下游由 `dependencies[]` 推出，不另存。
+
+兩個階梯**分開記錄，不合併成一個分數**：
+
+| 欄位 | 值 | 意義 |
+|---|---|---|
+| `catalog.maturity` | PLANNED／IN_PROGRESS／PROTOTYPE／DEPLOYED | 做到哪裡 |
+| `catalog.verification_level` | NOT_VERIFIED／SYNTHETIC_VERIFIED／HUMAN_VERIFIED／PRODUCTION_VERIFIED | 用什麼證明 |
+
+硬規則（`arch.py validate`）：FROZEN 的研發原型不得標 DEPLOYED／PRODUCTION_VERIFIED；PROPOSED／APPROVED 只能標 PLANNED 或 IN_PROGRESS；PLANNED 不得有實作；PROTOTYPE 必須有實作且未部署；SYNTHETIC_VERIFIED 以上需要 PARTIAL／VERIFIED（TEST_RESULT）；驗證等級要在 `verified_by` 列出依據：SYNTHETIC_VERIFIED 以上至少一筆 TEST_RESULT，HUMAN_VERIFIED 另需一筆 DIRECT 的 HUMAN_DECISION（具名的人逐項確認輸出的紀錄），PRODUCTION_VERIFIED 需 DEPLOYED＋VERIFIED＋DEPLOYMENT 證據；`rnd.*` 元件必須有 catalog；輪次日期不得晚於 evidence_cutoff；縮寫不得重複。規則只擋「說多了」，不擋保守標示；它檢查宣稱有沒有指名可查的依據、依據的類型對不對，**依據的內容是否真的支持該等級，仍由審查者對照證據判斷**（例如一筆 HUMAN_DECISION 是不是逐項確認輸出的紀錄）。
+
+`glossary[]`（`T.<id>`）：`term`、`abbr`、`zh`、`category`（CAPABILITY／METHOD／STATUS／METRIC／CONTRACT）、`definition`、`components[]`（已實作的元件）、`planned_in[]`（規劃承接、尚未實作的元件）、`related[]`。CAPABILITY 另帶 `maturity`／`verification_level`，以 `components` 中最低的一個為上限；PLANNED 的元件只能放 `planned_in`。名詞文字變更不算結構性變更；`catalog` 的成熟度、驗證等級、範圍、類別、輪次、驗證依據，以及能力名詞的等級與承接元件改變都算。
+
+### 公開內容與本機位置
+
+整個 repo 與網站都是公開的。公開的資料檔（`architecture.json`、`views.json`、`decisions/`、`history/`、`output/`）**不放本機路徑**：證據 `ref` 與元件 `source_path` 寫 `LOCAL_ONLY`，實際位置記在根目錄的 `.local-refs.json`（git-ignored、不在 allowlist、權限 600；`arch.py localref KEY PATH` 寫入、`arch.py localref KEY` 查詢）。模型文字含本機路徑 → `validate` 錯誤；產生的頁面含本機路徑 → `build` 失敗；推送的 commit 中 `decisions/`／`history/` 含本機路徑 → `publish-check` 擋下。ID 不改名；帶內部標記的舊 ID 只在頁面上顯示公開別名（`render.PUBLIC_ALIAS`），JSON 仍是原 ID。同仁姓名寫角色；尚未修補的安全弱點只寫項目與狀態（例：「SEC-1b OPEN（P0），細節不公開」）。工具文件（README、本檔、AGENTS.md、scripts/）可提到工具自己的安裝位置，不在此限。
+
 ### 其他
 
 - `gaps[]`：Known Gaps（`GAP-NNN`、優先級、是否阻擋）。
@@ -71,6 +91,7 @@
 | L2 | Field Report Edit Journey、Push to Procore、QA Ticket Lifecycle、RAG Retrieval、Contract Review、Runtime Input Integration |
 | L3 | 只在必要處：複驗決策、AIR 執行生命週期、報告修訂發行與失敗處理（含人工核准與失敗路徑） |
 | CT | Current vs Target（只存在於目標的元件與依賴） |
+| R&D | `rnd.html`（R&D Architecture：研發模組、整合實驗室、共用底層能力與上下游，含關聯圖 `L1.rnd-architecture`）、`maturity.html`（Capability Maturity：成熟度 × 驗證等級與判定規則）、`glossary.html`（Technology Glossary：中英名詞索引） |
 | CHANGE | 最近一次版本差異（沒有前一版時顯示 Baseline） |
 
 同一個元件在所有視圖用同一個 ID。節點下方三顆圓點＝實作／驗證／部署；右下角小字＝生命週期。完整圖例在 `output/index.html#legend` 與每張 SVG 的底部。
@@ -88,6 +109,7 @@ python3 scripts/arch.py release --baseline | [--bump minor|patch|major] [--note 
 python3 scripts/arch.py selftest      # 在暫存副本上做一次合成狀態變更，驗證重生成、Delta、鎖
 python3 scripts/arch.py check         # validate＋build＋可重現＋selftest
 python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳的 dist/
+python3 scripts/arch.py localref [KEY [PATH]]   # 本機位置（LOCAL_ONLY 的實際路徑）；檔案不進 git、不發布
 ```
 
 ## 5. Architecture Update Protocol（正本）
@@ -106,6 +128,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 6. 架構決策，或重要的驗收狀態改變（例如通過驗收、驗證失敗）。
 7. POC 完成、凍結（FROZEN）或淘汰（DEPRECATED）。
 8. 元件職責改變，或 Candidate／Frozen／Deprecated 狀態改變。
+9. **研發輪次結案**（Round／Sprint 收尾、凍結、驗收）：檢查 R&D Catalog 是否需要更新——新模組、成熟度或驗證等級改變、新的凍結 tag、上下游改變、新名詞。需要就照 §5.2 做 patch；任務指示說不發 Architecture 或要等核可時，回報 `ARCHITECTURE_SYNC_PENDING_APPROVAL`＋patch_id，不要自己發布。
 
 **不需要同步**：一般問答、例行 QA、單純修正文字、沒有架構影響的 bug fix、只更新 commit 或測試數字（這類在下次同步時順帶刷新即可）。拿不準時：問「這件事會讓任何一張圖的方塊、箭頭、顏色或虛實線不同嗎？」不會就不用。
 
@@ -126,6 +149,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
             {"op": "add_decision", "file": "ADR-0006-xxx.md", "text": "# ...\nStatus: PROPOSED\n..."}]}
    ```
    `collection`：components／dependencies／evidence／gaps／trust_boundaries／views。只能 `set`、`add`、`add_decision`、`set_meta`、`set_decision`；移除用 `lifecycle_status`，不刪條目。`set` 的欄位值給 `null` ＝移除該**選填**欄位（例：`{"approved_by": null}`）；必填欄位給 `null` 會被 Schema 驗證擋下。狀態只能被證據推進（見 §2 硬規則）；保留原本的元件 ID。新的架構決策沒有人核准就寫 `PROPOSED`。
+   證據 `ref`／元件 `source_path` 不寫本機路徑：寫 `LOCAL_ONLY`，並用 `arch.py localref <ID>.ref <路徑>` 記下實際位置（見 §2「公開內容與本機位置」）。
    證據日期晚於 `meta.evidence_cutoff` 會被驗證擋下；要記錄較新的證據，在同一個 patch 加 `{"op": "set_meta", "fields": {"evidence_cutoff": "YYYY-MM-DD"}}`（只接受這個鍵；必須是合法日期、不早於目前 cutoff、不晚於今天本機日期）。只推進 cutoff 不算結構性變更：不發新版本，輸出 `ARCHITECTURE_UNCHANGED  (evidence_cutoff 舊 -> 新)` 並重生成圖；與結構性變更同批時，Delta／CHANGELOG 會多一行 `Evidence cutoff: 舊 -> 新`。
    **改既有 ADR 的狀態**只能用 `{"op": "set_decision", "id": "ADR-0009", "fields": {"Status": "RECORDED", "Approver": "", "Approval-Source": ""}, "note": "<為什麼，必填一行>"}`：只改 header 的 `Status`／`Approver`／`Approval-Source`／`Scope`／`Superseded-By`（其他鍵拒絕；缺的行補在最後一行 header 後；空字串＝保留鍵、值留空），內文不動；檔尾 `## Status history` 追加 `- YYYY-MM-DD 舊 → 新：note`。ADR 狀態改變是結構性變更（發新版本，Delta／CHANGELOG 列 `Changed architecture decisions`）。
    **核准來源**：`Status: APPROVED` 的 ADR 必須有 `Approver` 與 `- Approval-Source: <EV-ID>[, <EV-ID>…] [說明]`，至少一個 ID 是 `architecture.json` 裡 `kind: HUMAN_DECISION` 的證據。`Date` ≥ 2026-12-17（`validate.py` 的 `APPROVAL_SOURCE_REQUIRED_FROM`）或經 `set_decision` 改成 APPROVED 的 ADR，缺來源＝錯誤；更早的 APPROVED ADR 只警告。
@@ -182,6 +206,7 @@ python3 scripts/arch.py bundle        # 依 bundle-allowlist.txt 產生可外傳
 ## 7. 治理
 
 - **不放**：密碼、token、金鑰、客戶原始資料、住戶個資、金額、廠商報價、私有合約內容、未核准跨公司分享的資料。證據條目只記出處。
+- 公開資料檔不放本機路徑、同仁姓名（寫角色）與未修補弱點的細節（見 §2「公開內容與本機位置」）。
 - `validate` 內建洩漏掃描（金鑰樣式、email、內網 IP、Slack ID、錯誤的公司名寫法）；另可在**本機**放 `~/.config/architecture/denylist.txt`（每行一個受限詞，例如案名、合約代碼）——這個檔案不在 repo 內。
 - **對外發布（Duck 2026-12-14 授權）**：本 repo 的 commit 由 `post-commit` 自動推到 GitHub，Vercel 從 `output/` 發布 https://eagleai-living-architecture.vercel.app/ 。不需要逐次人工核准，但每個被推送的 commit 都要通過 `pre-push` 的 `arch.py publish-check`：
   - git 裡的每個檔都要列在 `bundle-allowlist.txt`（可發布資料 allowlist）；

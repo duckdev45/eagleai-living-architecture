@@ -6,7 +6,7 @@
 - Affects: target.product-agent-runtime, target.pms-agent-api, target.fr-procore-adapter, fr.agent-core-spec
 
 ## Context
-ADR-0007 提出介面契約（仍為 PROPOSED，待 Jared／Lee 對齊）。Duck 接受草案並決定 v0.1 的設計原則。本 ADR **只記錄已確認的原則**；具體數值與介面細節是候選，待 Jared／Lee 確認，不代表已實作。
+ADR-0007 提出介面契約（仍為 PROPOSED，待 前後端負責人對齊）。Duck 接受草案並決定 v0.1 的設計原則。本 ADR **只記錄已確認的原則**；具體數值與介面細節是候選，待 前後端負責人確認，不代表已實作。
 
 ## Decision（已確認的原則）
 - 模型以依賴注入取得；從單一公司核准 Provider 開始，不做多模型平台。未確認資料處理授權前，不送真實報告內容給外部模型。
@@ -17,7 +17,7 @@ ADR-0007 提出介面契約（仍為 PROPOSED，待 Jared／Lee 對齊）。Duck
 - Agent 對話為私人、跨頁持久化，不提供跨使用者分享；不自行設定正式刪除機制。
 - Unified Approval Contract 獨立於 SDK；只維護一套 AI SDK runtime（不同時支援 v6／v7）。
 
-## 候選（不在本決定內，待 Jared／Lee 確認）
+## 候選（不在本決定內，待 前後端負責人確認）
 核准者規則「報告作者或建案 OWNER」；PENDING 30 分鐘、核准後 10 分鐘內開始執行；AI SDK v7（ai@7.1.5）為優先候選，實裝驗證後才鎖版。
 
 ## Open

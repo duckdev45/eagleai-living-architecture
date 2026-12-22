@@ -50,9 +50,17 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 """
 
 
+# Display-only aliases for stable IDs that carry an internal label. The model keeps the ID (records are never renamed);
+# pages show the alias. DOM ids / link anchors are derived separately or pass through here on both sides, so links hold.
+PUBLIC_ALIAS = (("infra.nas218", "infra.nas"), ("EV-NATT-1214", "EV-PM-1214"))
+
+
 def display_text(s):
     """Apply the public name before line wrapping, keeping model IDs and source paths intact."""
-    return str(s).replace("福寶 RAG（Fu-bot）", "fubot RAG").replace("福寶", "fubot")
+    s = str(s).replace("福寶 RAG（Fu-bot）", "fubot RAG").replace("福寶", "fubot")
+    for a, b in PUBLIC_ALIAS:
+        s = s.replace(a, b)
+    return s
 
 
 def esc(s):

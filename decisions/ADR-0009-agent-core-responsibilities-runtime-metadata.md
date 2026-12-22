@@ -5,7 +5,7 @@
 - Evidence: EV-SBX-FR-FREEZE, EV-DUCK-1216-HANDOFF
 - Affects: sbx.fr-agent-integration, target.product-agent-runtime, fr.agent-core-spec
 - Amends: ADR-0007（Client-Draft 一句：模型不再產生 base／proposalId）
-- Scope: 記錄 sandbox f73b8bf 已實作並驗證的架構決策；不代表 Duck 正式核准。產品介面、正式資料外送、部署與產品驗收仍各自需要證據；ADR-0007 其他介面仍待 Jared／Lee 對齊
+- Scope: 記錄 sandbox f73b8bf 已實作並驗證的架構決策；不代表 Duck 正式核准。產品介面、正式資料外送、部署與產品驗收仍各自需要證據；ADR-0007 其他介面仍待 前後端負責人對齊
 - Approval-Source:
 
 ## Context

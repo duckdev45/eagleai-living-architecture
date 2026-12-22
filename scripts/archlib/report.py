@@ -5,7 +5,8 @@ import json
 import os
 
 from . import guide
-from .model import CLASS_LABEL, LEVEL_ORDER, STATUS_FIELDS
+from . import public as P
+from .model import CLASS_LABEL, LEVEL_ORDER, STATUS_FIELDS, MATURITY, VERIFICATION_LEVEL, MATURITY_ZH, VERIFICATION_LEVEL_ZH
 from .render import COLORS, DASHED_CLASSES, render_svg, esc
 
 CSS = """
@@ -87,8 +88,9 @@ def _comp_cards(A, res):
             % (len(rows), "".join(rows)))
 
 
-NAV = [("index.html", "總覽"), ("legend.html", "圖例"), ("gaps.html", "Known Gaps"),
-       ("components.html", "元件與證據"), ("decisions.html", "決策 ADR"), ("protocol.html", "更新規則")]
+NAV = [("index.html", "總覽"), ("rnd.html", "R&D 架構"), ("maturity.html", "能力成熟度"), ("glossary.html", "技術名詞"),
+       ("legend.html", "圖例"), ("gaps.html", "Known Gaps"), ("components.html", "元件與證據"), ("decisions.html", "決策 ADR"),
+       ("protocol.html", "更新規則")]
 LEVEL_TITLE = {"L0": "L0 整體架構", "L1": "L1 子系統", "L2": "L2 功能流程", "L3": "L3 詳細執行流程",
                "CT": "現況 vs 目標", "CHANGE": "版本變更"}
 PAGE_CSS = """
@@ -363,6 +365,9 @@ def build_report(A, state_delta, change_res, adrs, root):
         cards.append('<h2 class="sec">%s</h2><div class="cards">%s</div>' % (esc(LEVEL_TITLE[lv]), cs))
     more = ('<h2 class="sec">其他</h2><div class="cards">%s</div>') % "".join(
         '<a class="vc" href="%s"><b>%s</b><span>%s</span></a>' % (h, esc(t), esc(d)) for h, t, d in (
+            ("rnd.html", "R&D Architecture", "研發模組、共用底層能力與相互關係；成熟度與驗證等級分開標示"),
+            ("maturity.html", "Capability Maturity", "每個研發模組與共用能力的成熟度、驗證等級與判定規則"),
+            ("glossary.html", "Technology Glossary", "研發模組、共用能力、方法與狀態名詞的中英對照索引"),
             ("gaps.html", "Known Gaps", "已登記的缺口與狀態為 UNKNOWN 的元件"),
             ("components.html", "元件與證據", "全部元件的四種狀態、路徑、commit，以及證據出處"),
             ("decisions.html", "決策 ADR", "架構決策與核准狀態"),
@@ -390,6 +395,12 @@ def build_report(A, state_delta, change_res, adrs, root):
     pages["components.html"] = _page(meta, "元件與證據", _register_html(A) + _deps_html(A) + _evidence_html(A), "components.html")
     pages["decisions.html"] = _page(meta, "決策 ADR", _adr_html(adrs), "decisions.html")
     pages["protocol.html"] = _page(meta, "更新規則", _protocol_html(), "protocol.html")
+    pages["rnd.html"] = _page(meta, "R&D Architecture — 研發模組與共用底層能力", _rnd_html(A, link_page), "rnd.html")
+    pages["maturity.html"] = _page(meta, "Capability Maturity — 能力成熟度與驗證等級", _maturity_html(A), "maturity.html")
+    pages["glossary.html"] = _page(meta, "Technology Glossary — 技術名詞索引", _glossary_html(A), "glossary.html")
+    for name, text in list(pages.items()) + [("svg/%s.svg" % k, v) for k, v in svgs.items()]:
+        if P.find_local_paths(text):  # fail closed: a published page never carries a local location
+            raise RuntimeError("generated %s contains a local filesystem path" % name)
     manifest = {"architecture_version": meta["architecture_version"], "last_updated": meta["last_updated"],
                 "evidence_cutoff": meta["evidence_cutoff"], "views": manifest_views,
                 "pages": {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(pages.items())},
@@ -477,8 +488,11 @@ def _protocol_html():
     return ('<section id="protocol"><h2>Update Protocol</h2><div class="card"><p>正本：<span class="mono">ARCHITECTURE.md</span>（各 Agent 全域規範只引用它）。</p>'
             '<ol><li><b>Before</b>：讀相關元件與依賴，記下 <span class="mono">arch.py hash</span>；只動本輪會影響的子系統。</li>'
             '<li><b>During</b>：記錄新增／移除元件、依賴、資料流、信任邊界、職責、執行環境、驗收狀態、Candidate／Frozen／Deprecated 的變化。</li>'
-            '<li><b>After</b>：依實際程式與執行證據改 architecture.json／views.json → 必要時新增 ADR → <span class="mono">arch.py sync</span>（驗證＋重生成＋Delta）→ 有結構變更才 <span class="mono">arch.py release</span>。</li>'
-            '<li>沒有架構變化 → 只回報 <b>ARCHITECTURE_UNCHANGED</b>；同步失敗 → <b>ARCHITECTURE_SYNC_FAILED</b>，不得假裝已同步。</li></ol></div></section>')
+            '<li><b>After</b>：依實際程式與執行證據寫 patch（不直接編輯 architecture.json）→ <span class="mono">arch.py apply --base &lt;hash&gt; --patch &lt;檔&gt;</span>（驗證＋重生成＋Delta，有結構變更才升版）。</li>'
+            '<li>沒有架構變化 → 只回報 <b>ARCHITECTURE_UNCHANGED</b>；同步失敗 → <b>ARCHITECTURE_SYNC_FAILED</b>，不得假裝已同步。</li>'
+            '<li><b>研發輪次結案</b>：檢查 R&amp;D Catalog（成熟度、驗證等級、凍結版本、上下游、名詞）是否需要更新；需要就走同一套 patch 流程。'
+            '任務指示說不發 Architecture 或要等核可時，只產生並驗證 patch，回報 <b>ARCHITECTURE_SYNC_PENDING_APPROVAL</b>，不自行發布。</li>'
+            '<li>公開內容不放本機路徑：位置寫 <span class="mono">LOCAL_ONLY</span>，實際路徑只存在本機的 <span class="mono">.local-refs.json</span>。</li></ol></div></section>')
 
 
 def _adr_html(adrs):
@@ -515,3 +529,192 @@ def _evidence_html(A):
     rows = "".join("<tr><td class=mono>%s</td><td>%s</td><td>%s</td><td class=mono>%s</td><td>%s</td><td>%s</td></tr>" % (
         esc(e["id"]), esc(e["kind"]), esc(e["title"]), esc(e["ref"]), esc(e["date"] + " " + e["basis"]), esc(e["underlying_access"])) for e in A.arch["evidence"])
     return ('<section id="evidence"><h2>證據清單</h2><div class="card"><p class="muted">只列出處與日期，不含內容。LOCAL_ONLY＝原始資料只留在 Mac mini，不外傳。</p><div class="tw"><table><tr><th>ID</th><th>類型</th><th>標題</th><th>位置</th><th>日期／依據</th><th>原始資料</th></tr>%s</table></div></div></section>') % rows
+
+
+# ---------------------------------------------------------------- R&D catalog pages ----
+CAT_ZH = {"LAB": "整合實驗室", "MODULE": "研發模組", "SHARED_CAPABILITY": "共用底層能力（規劃）"}
+TERM_ZH = {"CAPABILITY": "能力", "METHOD": "方法", "STATUS": "狀態", "METRIC": "指標", "CONTRACT": "契約", "MODULE": "模組"}
+MAT_DEF = (("PLANNED", "規劃中：只有任務書或設計，沒有程式。"),
+           ("IN_PROGRESS", "研發中：輪次進行中，結果未凍結。"),
+           ("PROTOTYPE", "原型：程式存在、可在本機重現；凍結的研發原型停在這一級，不代表上線。"),
+           ("DEPLOYED", "已部署：在預定環境實際運作，且有部署證據。"))
+VER_DEF = (("NOT_VERIFIED", "未驗證：沒有可重現的驗收結果，或只有程式測試、沒有能力層級的驗證基準。"),
+           ("SYNTHETIC_VERIFIED", "合成資料驗證：以合成資料（必要時加公開資料集）跑過凍結的自動化驗收；沒有人逐項確認輸出。"),
+           ("HUMAN_VERIFIED", "人工驗證：具名的人逐項確認過輸出，並有紀錄（HUMAN_DECISION 證據）。"),
+           ("PRODUCTION_VERIFIED", "正式環境驗證：已部署，並在正式環境以實際事件驗證。"))
+CAT_RULES = ("凍結（FROZEN）的研發原型不得標為 DEPLOYED 或 PRODUCTION_VERIFIED。",
+             "提案中（PROPOSED／APPROVED）的能力只能標 PLANNED 或 IN_PROGRESS。",
+             "PLANNED 不得有實作；PROTOTYPE 必須有實作且未部署。",
+             "SYNTHETIC_VERIFIED 以上需要測試證據；HUMAN_VERIFIED 需要人工確認紀錄；PRODUCTION_VERIFIED 需要部署且驗證完成。",
+             "成熟度與驗證等級分開記錄，不合併成一個分數；驗證等級要列出所依據的證據（verified_by）。",
+             "共用能力的等級以實作它的模組中最低的一個為上限；規劃中的承接模組另列「規劃納入」，不算實作。",
+             "以上規則由 arch.py validate 檢查，違反就無法同步。")
+
+
+def _badge(text, kind):
+    col = {"mat": "#60a5fa", "ver": "#34d399", "life": "#94a3b8", "plan": "#a78bfa"}[kind]
+    return '<span class="chip" style="border-color:%s;color:%s">%s</span>' % (col, col, esc(text))
+
+
+def _upstream_downstream(A, cid):
+    """upstream = what this item uses or reads; downstream = what uses it or receives its output."""
+    produce = ("writes", "produces", "exports", "notifies", "triggers", "deploys")
+    up, down = [], []
+    for d in A.deps.values():
+        if cid not in (d["source"], d["target"]):
+            continue
+        other = d["target"] if d["source"] == cid else d["source"]
+        src_is_upstream = d["type"] in produce
+        if (d["source"] == cid) == src_is_upstream:
+            down.append((other, d))
+        else:
+            up.append((other, d))
+    return up, down
+
+
+def _rel_list(A, items):
+    if not items:
+        return '<span class="muted">—</span>'
+    out = []
+    for other, d in sorted(items, key=lambda x: x[0]):
+        c = A.comps[other]
+        name = ('<a href="#%s" style="color:#e2e8f0">%s</a>' % (esc(other), esc(c["name"]))) if c.get("catalog") else esc(c["name"])
+        st = "" if d["status"] == "CURRENT" else '<span class="tag">%s</span>' % ("規劃" if d["status"] == "PROPOSED" else "已核准")
+        out.append("<li>%s%s — <span class=\"muted\">%s</span></li>" % (name, st, esc(d["flow"])))
+    return '<ul class="tight">%s</ul>' % "".join(out)
+
+
+def _rnd_card(A, cid):
+    c = A.comps[cid]
+    cat = c["catalog"]
+    up, down = _upstream_downstream(A, cid)
+    rounds = "".join("<li>%s：%s%s%s</li>" % (esc(r["round"]), esc(r["status"]), (" · tag <span class=mono>%s</span>" % esc(r["tag"])) if r.get("tag") else "",
+                                              (" · <span class=mono>%s</span>" % esc(r["commit"][:7])) if r.get("commit") else "") for r in cat.get("rounds", []))
+    terms = "、".join('<a href="glossary.html#%s" style="color:#22d3ee">%s</a>' % (esc(t), esc(A.terms[t]["zh"])) for t in cat.get("terms", []) if t in A.terms)
+    badges = (_badge(MATURITY_ZH[cat["maturity"]] + " " + cat["maturity"], "plan" if cat["maturity"] in ("PLANNED", "IN_PROGRESS") else "mat") +
+              _badge(VERIFICATION_LEVEL_ZH[cat["verification_level"]] + " " + cat["verification_level"], "ver") +
+              _badge(LIFE_ZH.get(c["lifecycle_status"], c["lifecycle_status"]), "life"))
+    return ('<div class="card" id="%s"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><b style="font-size:16px;color:#f8fafc">%s（%s）</b>'
+            '<span style="color:#cbd5e1">%s</span></div><div style="margin:6px 0">%s</div>'
+            '<p style="margin:4px 0">%s</p>%s'
+            '<div class="two" style="margin:8px 0"><div><h3>上游（它使用或讀取的）</h3>%s</div><div><h3>下游（使用它或接收產出的）</h3>%s</div></div>'
+            '<h3>驗證依據</h3><p class="muted" style="margin:2px 0">%s</p>%s%s%s</div>') % (
+        esc(cid), esc(cat["name_en"]), esc(cat["abbr"]), esc(cat["name_zh"]), badges, esc(cat["scope"]),
+        ('<p class="muted" style="margin:2px 0">不負責：%s</p>' % esc(cat["out_of_scope"])) if cat.get("out_of_scope") else "",
+        _rel_list(A, up), _rel_list(A, down), esc(cat["basis"]),
+        ('<h3>研發輪次</h3><ul class="tight">%s</ul>' % rounds) if rounds else "",
+        ('<h3>已知限制</h3><ul class="tight">%s</ul>' % "".join("<li>%s</li>" % esc(x) for x in c["known_limitations"][:4])) if c["known_limitations"] else "",
+        ('<p class="muted" style="margin:8px 0 0">相關名詞：%s</p>' % terms) if terms else "")
+
+
+def _rnd_html(A, link_page):
+    from .render import render_svg
+    ids = A.catalog
+    vid = next((v for v in A.views if v.startswith("L1.rnd")), None)
+    diagram = ""
+    if vid:
+        res = A.resolve_view(vid)
+        svg = render_svg(res, {"meta": A.arch["meta"], "commits": [], "link_fn": link_page, "uid": "rnd", "compact": True, "badges": "hover"})
+        diagram = ('<h2 class="sec">關聯圖</h2>%s<div class="hint">實線＝已發生的關係（有證據）；虛線＝規劃中。點方塊只亮出相連的線。'
+                   '<a href="%s.html" style="color:#22d3ee">完整視圖與依賴表 →</a></div><div class="svgwrap">%s</div>') % (_minileg(), esc(vid), svg)
+    counts = {}
+    for cid in ids:
+        k = A.comps[cid]["catalog"]["maturity"]
+        counts[k] = counts.get(k, 0) + 1
+    nums = '<div class="nums">%s</div>' % "".join('<div><b>%d</b>%s</div>' % (counts.get(m, 0), esc(MATURITY_ZH[m])) for m in MATURITY)
+    secs = []
+    for cat in ("LAB", "MODULE", "SHARED_CAPABILITY"):
+        members = sorted((x for x in ids if A.comps[x]["catalog"]["category"] == cat), key=lambda x: A.comps[x]["catalog"]["name_en"].lower())
+        if members:
+            secs.append('<h2 class="sec">%s（%d）</h2>%s' % (esc(CAT_ZH[cat]), len(members), "".join(_rnd_card(A, x) for x in members)))
+    intro = ('<div class="card"><p style="margin:0 0 6px">這一頁整理 2026-12-17 起的研發模組、整合實驗室與規劃中的共用底層能力，'
+             '以及它們之間的關係。既有正式環境架構不在這裡改動，請看<a href="index.html" style="color:#22d3ee">總覽</a>。</p>'
+             '<p class="muted" style="margin:0">每個項目分開標示兩件事：<b>成熟度</b>（做到哪裡）與<b>驗證等級</b>（用什麼證明）。'
+             '研發原型都只在本機、只用合成或離線資料執行；「凍結」表示該輪結果不再修改，不代表上線。'
+             '定義見 <a href="maturity.html" style="color:#22d3ee">能力成熟度</a>，名詞見 <a href="glossary.html" style="color:#22d3ee">技術名詞</a>。</p>%s</div>') % nums
+    return intro + diagram + "".join(secs)
+
+
+def _maturity_html(A):
+    defs = ('<div class="two"><div class="card"><h3>成熟度（做到哪裡）</h3><div class="tw"><table>%s</table></div></div>'
+            '<div class="card"><h3>驗證等級（用什麼證明）</h3><div class="tw"><table>%s</table></div></div></div>') % (
+        "".join("<tr><td class=mono>%s</td><td>%s</td></tr>" % (esc(k), esc(v)) for k, v in MAT_DEF),
+        "".join("<tr><td class=mono>%s</td><td>%s</td></tr>" % (esc(k), esc(v)) for k, v in VER_DEF))
+    rules = '<div class="card"><h3>判定規則</h3><ul class="tight">%s</ul></div>' % "".join("<li>%s</li>" % esc(r) for r in CAT_RULES)
+
+    def row(name, link, m, v, life, kind):
+        cells = "".join('<td style="text-align:center">%s</td>' % ("●" if m == x else "") for x in MATURITY)
+        return '<tr><td>%s</td><td>%s</td>%s<td>%s</td><td>%s</td></tr>' % (
+            ('<a href="%s" style="color:#e2e8f0">%s</a>' % (link, esc(name))), esc(kind), cells, esc(VERIFICATION_LEVEL_ZH[v] + " " + v), esc(life))
+    rows = []
+    for cid in sorted(A.catalog, key=lambda x: (MATURITY.index(A.comps[x]["catalog"]["maturity"]) * -1, A.comps[x]["catalog"]["name_en"].lower())):
+        c = A.comps[cid]
+        cat = c["catalog"]
+        rows.append(row("%s（%s）" % (cat["name_en"], cat["abbr"]), "rnd.html#" + cid, cat["maturity"], cat["verification_level"],
+                        LIFE_ZH.get(c["lifecycle_status"], c["lifecycle_status"]), CAT_ZH[cat["category"]]))
+    caps = sorted((t for t in A.terms.values() if t["category"] == "CAPABILITY"), key=lambda t: (MATURITY.index(t["maturity"]) * -1, t["term"].lower()))
+    def impl(t):
+        parts = []
+        if t.get("components"):
+            parts.append("已實作於 " + "、".join(A.comps[c]["name"] for c in t["components"] if c in A.comps))
+        if t.get("planned_in"):
+            parts.append("規劃納入 " + "、".join(A.comps[c]["name"] for c in t["planned_in"] if c in A.comps))
+        return "；".join(parts)
+    crow = [row("%s｜%s" % (t["term"], t["zh"]), "glossary.html#" + t["id"], t["maturity"], t["verification_level"], impl(t), "共用能力")
+            for t in caps]
+    head = "<tr><th>項目</th><th>類別</th>%s<th>驗證等級</th><th>生命週期／實作</th></tr>" % "".join("<th>%s</th>" % esc(MATURITY_ZH[m]) for m in MATURITY)
+    return (defs + rules + '<h2 class="sec">研發模組（%d）</h2><div class="card"><div class="tw"><table>%s%s</table></div></div>'
+            '<h2 class="sec">共用能力（%d）</h2><div class="card"><p class="muted" style="margin:0 0 6px">能力的等級以已實作它的模組中最低的一個為上限；「規劃納入」的模組尚未實作，不計入。</p>'
+            '<div class="tw"><table>%s%s</table></div></div>') % (len(rows), head, "".join(rows), len(crow), head, "".join(crow))
+
+
+def _glossary_html(A):
+    entries = []
+    for cid in A.catalog:
+        c = A.comps[cid]
+        cat = c["catalog"]
+        entries.append({"id": cid, "term": cat["name_en"], "abbr": cat["abbr"], "zh": cat["name_zh"], "category": "MODULE",
+                        "definition": cat["scope"], "link": "rnd.html#" + cid, "components": [], "related": cat.get("terms", []),
+                        "maturity": cat["maturity"], "verification_level": cat["verification_level"]})
+    for t in A.terms.values():
+        entries.append(dict(t, link=None))
+    entries.sort(key=lambda e: e["term"].lower())
+    letters = sorted(set(e["term"][0].upper() for e in entries))
+    idx = " ".join('<a href="#L-%s" style="color:#22d3ee;margin-right:6px">%s</a>' % (esc(l), esc(l)) for l in letters)
+    by_cat = {}
+    for e in entries:
+        by_cat[e["category"]] = by_cat.get(e["category"], 0) + 1
+    cats = "　".join("%s %d" % (esc(TERM_ZH[k]), v) for k, v in sorted(by_cat.items()))
+    out, cur = [], None
+    for e in entries:
+        l = e["term"][0].upper()
+        if l != cur:
+            out.append('<h2 class="sec" id="L-%s">%s</h2>' % (esc(l), esc(l)))
+            cur = l
+        rel = []
+        for cid in e.get("components", []):
+            if cid in A.comps:
+                c = A.comps[cid]
+                rel.append('<a href="rnd.html#%s" style="color:#22d3ee">%s</a>' % (esc(cid), esc(c["name"])) if c.get("catalog") else esc(c["name"]))
+        plan = []
+        for cid in e.get("planned_in", []):
+            if cid in A.comps:
+                plan.append('<a href="rnd.html#%s" style="color:#a78bfa">%s</a>' % (esc(cid), esc(A.comps[cid]["name"])))
+        if plan:
+            rel.append("規劃納入 " + "、".join(plan))
+        for t in e.get("related", []):
+            if t in A.terms:
+                rel.append('<a href="#%s" style="color:#22d3ee">%s</a>' % (esc(t), esc(A.terms[t]["term"])))
+        lvl = ""
+        if e.get("maturity"):
+            lvl = _badge(MATURITY_ZH[e["maturity"]] + " " + e["maturity"], "plan" if e["maturity"] in ("PLANNED", "IN_PROGRESS") else "mat") + \
+                  _badge(VERIFICATION_LEVEL_ZH[e["verification_level"]] + " " + e["verification_level"], "ver")
+        title = esc(e["term"]) + ("（%s）" % esc(e["abbr"]) if e.get("abbr") else "")
+        if e.get("link"):
+            title = '<a href="%s" style="color:#f8fafc">%s</a>' % (e["link"], title)
+        out.append('<div class="gl" id="%s"><b>%s</b> <span style="color:#cbd5e1">%s</span> <span class="tag">%s</span> %s'
+                   '<div class="s">%s</div>%s</div>' % (
+                       esc(e["id"]), title, esc(e["zh"]), esc(TERM_ZH[e["category"]]), lvl, esc(e["definition"]),
+                       ('<div class="s">相關：%s</div>' % "、".join(rel)) if rel else ""))
+    return ('<div class="card"><p style="margin:0 0 6px">研發模組、共用能力、方法、狀態與指標的中英對照。共 %d 條（%s）。</p>'
+            '<div>%s</div></div><div class="row3">%s</div>') % (len(entries), cats, idx, "".join(out))

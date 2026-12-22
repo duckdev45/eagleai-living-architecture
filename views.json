@@ -337,7 +337,7 @@
       },
       "notes": [
         "只畫主要關係；完整依賴清單在「元件與證據」頁，單一元件的依賴可在 L2／L3 看。",
-        "邊界規則 B1–B6 與目前不符合之處見 ~/ARCHITECTURE.md §4–5，缺口登記在 Known Gaps。",
+        "邊界規則 B1–B6 與目前不符合之處見 舊版架構文件 §4–5，缺口登記在 Known Gaps。",
         "掛載點、排程與 webhook 的定義不在 git（GAP-011）。"
       ],
       "edges": {
@@ -574,7 +574,7 @@
       ],
       "notes": [
         "合約知識庫含金額：只限主管／財管／工管群組，永不送 Claude。",
-        "福寶與 ~/fubao 不在 git（已接受的例外）。"
+        "福寶與 福寶目錄不在 git（已接受的例外）。"
       ]
     },
     {
@@ -777,7 +777,7 @@
         ]
       },
       "notes": [
-        "發行沒有 idempotency key、沒有版次 unique 索引、沒有 base revision 檢查（GAP-005）。",
+        "發行缺少並發與重送保護（GAP-005，細節不公開）。",
         "PDF 在裝置（App）或瀏覽器（Web）產生，server 不產 PDF。",
         "Lab 的 PDF 檢查 27/27 只涵蓋合成 fixture。"
       ]
@@ -840,7 +840,7 @@
       "notes": [
         "ADR-0006 APPROVED：Agent Core 用 Vercel AI SDK Core，放在 pms-field-report-web；ADR-0007（介面契約）PROPOSED。",
         "核准與執行分離：ApprovalRequest／Execution 由 PMS 保存；AI SDK 的核准回應只是意圖訊號。",
-        "sandbox 展示可寫 Procore，但沒有連到 FR、沒有去重；目的位置與 opId 存放（D-PC-1／2）未決。"
+        "sandbox 展示可寫 Procore，尚未連到 FR；目的位置與 opId 存放（D-PC-1／2）未決。"
       ]
     },
     {
@@ -946,7 +946,7 @@
         ]
       },
       "notes": [
-        "送 Claude 的條件：前 5 段全來自共用規範，且對話沒有案名、人名、金額。",
+        "送 Claude 前先判斷外送條件（條件不公開）。",
         "rerank 的呼叫路徑未讀程式（D.FB-07 僅有報告證據）。"
       ]
     },
@@ -1473,7 +1473,7 @@
               "component": "prod.pms-fr-api",
               "label": "同時修訂",
               "kind": "failure",
-              "summary": "後送整份蓋掉先送；無 idempotency"
+              "summary": "並發保護待補（GAP-005，細節不公開）"
             },
             {
               "step": "task",
@@ -1534,6 +1534,65 @@
       ],
       "notes": [
         "依據：Discovery SIDE-EFFECTS §2–§3、ARCHITECTURE-OPTIONS F1–F3；沒有觀察線上行為。"
+      ]
+    },
+    {
+      "id": "L1.rnd-architecture",
+      "level": "L1",
+      "title": "L1 · R&D Architecture（研發模組關聯）",
+      "summary": "2026-12-17 起的研發模組、整合實驗室與規劃中的共用底層能力；實線＝已發生（有證據），虛線＝規劃。研發原型都只在本機、凍結不代表上線。",
+      "state": "TARGET",
+      "type": "graph",
+      "groups": [
+        {
+          "id": "lab",
+          "title": "整合實驗室",
+          "members": [
+            "rnd.eiil"
+          ]
+        },
+        {
+          "id": "modules-a",
+          "title": "研發模組（凍結原型）",
+          "members": [
+            "rnd.edai",
+            "rnd.edi",
+            "rnd.cintel",
+            "rnd.speech"
+          ]
+        },
+        {
+          "id": "modules-b",
+          "title": "研發模組（續）",
+          "members": [
+            "rnd.ev3d",
+            "rnd.opsres",
+            "rnd.vision",
+            "rnd.fubot-quality"
+          ]
+        },
+        {
+          "id": "foundation",
+          "title": "共用底層能力（規劃中）",
+          "members": [
+            "rnd.ese",
+            "rnd.evtl",
+            "rnd.tkg"
+          ]
+        },
+        {
+          "id": "prod",
+          "title": "相關正式元件（不在本頁修改）",
+          "members": [
+            "prod.eagle-vision",
+            "sys.fubao"
+          ]
+        }
+      ],
+      "notes": [
+        "成熟度與驗證等級分開標示，見「能力成熟度」頁；名詞見「技術名詞」頁。",
+        "整合實驗室對各模組：呼叫＝執行凍結引擎；驗證＝只測 adapter、實驗用模擬輸出。",
+        "研發原型只在 Mac mini 本機、只用合成或離線資料；沒有任何研發模組部署到正式環境。"
       ]
     }
   ],

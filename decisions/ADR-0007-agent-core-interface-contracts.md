@@ -6,7 +6,7 @@
 - Affects: target.product-agent-runtime, target.pms-agent-api, target.fr-procore-adapter, fr.agent-core-spec
 
 ## Context
-ADR-0006 定了 runtime 與位置；Jared（UI）、Lee（REST）需要可以各自開發的契約。
+ADR-0006 定了 runtime 與位置；前端（UI）、後端（REST）負責人需要可以各自開發的契約。
 
 ## Decision（提案，待 Duck 拍板）
 - Context Envelope 分三層：ClientContext（提示）、ServerContext（以使用者本人 PMS token 驗證；不用服務帳號）、DerivedContext。
@@ -16,4 +16,4 @@ ADR-0006 定了 runtime 與位置；Jared（UI）、Lee（REST）需要可以各
 - 沿用 FR Lab 凍結資產：edit-proposal、export-plan、approval、opId、對帳狀態。
 
 ## Open
-E2E 缺「發行修訂版」一步（依賴 PMS B1–B3）；Procore 執行位置；誰能核准；Open Items 定義。見 ~/fr-agent-core-spec/INTEGRATION-CHECKLIST.md。
+E2E 缺「發行修訂版」一步（依賴 PMS B1–B3）；Procore 執行位置；誰能核准；Open Items 定義。見 fr-agent-core-spec（本機）。

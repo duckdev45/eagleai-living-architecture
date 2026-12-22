@@ -10,9 +10,12 @@ from .model import Arch, load_json, dump_json, parse_adrs, ROOT, STATUS_FIELDS
 
 STRUCT_COMP = ["name", "layer", "kind", "parent", "responsibility", "repository", "source_path",
                "execution_environment", "implementation_status", "verification_status",
-               "deployment_status", "lifecycle_status", "owner", "approved_by"]
+               "deployment_status", "lifecycle_status", "owner", "approved_by",
+               "catalog.maturity", "catalog.verification_level",  # R&D catalog ladders: a transition is a structural change
+               "catalog.category", "catalog.abbr", "catalog.scope", "catalog.out_of_scope", "catalog.basis", "catalog.rounds",
+               "catalog.verified_by"]  # scope / out_of_scope = responsibility; basis + verified_by = what the level rests on
 MINOR_COMP = ["commit", "branch", "last_verified", "last_verified_basis", "evidence", "summary", "description",
-              "known_limitations", "status_basis", "tags", "execution_note"]
+              "known_limitations", "status_basis", "tags", "execution_note", "catalog"]
 STRUCT_DEP = ["source", "target", "type", "flow_kind", "flow", "direction", "access", "trust_boundary",
               "status", "approved_by"]
 MINOR_DEP = ["evidence", "note"]
@@ -60,10 +63,17 @@ def write_snapshot(root, state):
 
 
 # --------------------------------------------------------------------- diff ----
+def _get(obj, f):
+    if "." in f:
+        head, tail = f.split(".", 1)
+        return (obj.get(head) or {}).get(tail)
+    return obj.get(f)
+
+
 def _fields(old, new, names):
     out = {}
     for f in names:
-        a, b = old.get(f), new.get(f)
+        a, b = _get(old, f), _get(new, f)
         if a != b:
             out[f] = (a, b)
     return out
@@ -111,12 +121,22 @@ def diff(old, new):
     n_st = new.get("adr_status")
     r["changed_adrs"] = [{"id": a, "from": o_st[a], "to": n_st[a]} for a in sorted(set(o_st or {}) & set(n_st or {}))
                          if o_st[a] != n_st[a]] if o_st is not None and n_st is not None else []
+    ot = {t["id"]: t for t in old["arch"].get("glossary", [])}
+    nt = {t["id"]: t for t in new["arch"].get("glossary", [])}
+    r["glossary_added"] = sorted(set(nt) - set(ot))
+    r["glossary_removed"] = sorted(set(ot) - set(nt))
+    r["glossary_changed"] = sorted(k for k in set(nt) & set(ot) if nt[k] != ot[k])
+    # a capability's claimed level is a catalog ladder too: its transition is structural
+    r["glossary_level_changes"] = ["%s %s: %s -> %s" % (k, f, ot[k].get(f), nt[k].get(f)) for k in sorted(set(nt) & set(ot))
+                                   for f in ("maturity", "verification_level", "components", "planned_in") if ot[k].get(f) != nt[k].get(f)]
+    r["glossary_level_changes"] += ["%s added: %s / %s" % (k, nt[k]["maturity"], nt[k]["verification_level"])
+                                    for k in r["glossary_added"] if nt[k].get("category") == "CAPABILITY" and nt[k].get("maturity")]
     oc_, nc_ = old["arch"]["meta"].get("evidence_cutoff"), new["arch"]["meta"].get("evidence_cutoff")
     if oc_ != nc_:  # meta-only: shown in the delta, never structural (no new version by itself)
         r["evidence_cutoff"] = [oc_, nc_]
     r["structural"] = bool(r["added_components"] or r["removed_components"] or r["changed_components"]
                            or r["added_dependencies"] or r["removed_dependencies"] or r["changed_dependencies"]
-                           or r["new_adrs"] or r["changed_adrs"])
+                           or r["new_adrs"] or r["changed_adrs"] or r["glossary_removed"] or r["glossary_level_changes"])
     # affected views = views that touch any changed component (new tree, or old tree for removed ones)
     changed = set(r["added_components"]) | set(x["id"] for x in r["changed_components"])
     for did in set(r["added_dependencies"]) | set(x["id"] for x in r["changed_dependencies"]):
@@ -147,9 +167,10 @@ def _views_touching(state, comp_ids):
 def format_delta(d, brief=False):
     if not d["structural"]:
         extra = ""
-        if d["refreshed_components"] or d["gaps_opened"] or d["gaps_closed"]:
-            extra = "  (non-structural refresh: %d component(s) evidence/commit/notes; gaps +%d/-%d)" % (
-                len(d["refreshed_components"]), len(d["gaps_opened"]), len(d["gaps_closed"]))
+        if d["refreshed_components"] or d["gaps_opened"] or d["gaps_closed"] or d.get("glossary_added") or d.get("glossary_changed"):
+            extra = "  (non-structural refresh: %d component(s) evidence/commit/notes; gaps +%d/-%d; glossary +%d/~%d)" % (
+                len(d["refreshed_components"]), len(d["gaps_opened"]), len(d["gaps_closed"]),
+                len(d.get("glossary_added", [])), len(d.get("glossary_changed", [])))
         if d.get("evidence_cutoff"):
             extra += "  (evidence_cutoff %s -> %s)" % tuple(d["evidence_cutoff"])
         return "ARCHITECTURE_UNCHANGED" + extra
@@ -173,6 +194,10 @@ def format_delta(d, brief=False):
     sec("Removed dependencies", d["removed_dependencies"])
     sec("Changed dependencies", ["%s: %s" % (c["id"], "; ".join("%s %s -> %s" % (k, v[0], v[1]) for k, v in c["fields"].items())) for c in d["changed_dependencies"]])
     sec("Trust boundary changes", ["%s: %s -> %s" % (t["id"], t["from"], t["to"]) for t in d["trust_boundary_changes"]])
+    sec("Glossary terms added", d.get("glossary_added", []))
+    sec("Glossary terms removed", d.get("glossary_removed", []))
+    sec("Glossary capability changes", d.get("glossary_level_changes", []))
+    sec("Glossary terms changed", d.get("glossary_changed", []))
     sec("New architecture decisions", d["new_adrs"])
     sec("Changed architecture decisions", ["%s: %s -> %s" % (x["id"], x["from"], x["to"]) for x in d.get("changed_adrs", [])])
     sec("Unresolved blockers", d["open_blockers"])

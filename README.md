@@ -30,6 +30,8 @@ GitHub shows `output/index.html` as source, not as a page. Clone the repo or dow
 | Views | `views.json` | layout only (which components on which row); no status |
 | Decisions | `decisions/ADR-*.md` | `APPROVED`, `RECORDED`, `PROPOSED`, `SUPERSEDED` |
 | History | `history/` | per-version snapshots, deltas, `CHANGELOG.md` |
+| R&D catalog | `catalog` on `rnd.*` components | English name, abbreviation, Chinese name, scope, **maturity** (PLANNED / IN_PROGRESS / PROTOTYPE / DEPLOYED) and **verification level** (NOT_VERIFIED / SYNTHETIC_VERIFIED / HUMAN_VERIFIED / PRODUCTION_VERIFIED), kept as two separate ladders |
+| Glossary | `glossary[]` in `architecture.json` | capabilities, methods, statuses, metrics, contracts; capability levels may not exceed the components that implement them |
 
 Hard rules enforced by `arch.py validate`:
 
@@ -38,6 +40,8 @@ Hard rules enforced by `arch.py validate`:
 - Proposals stay `PROPOSED`; `APPROVED` needs an ADR that a human approved.
 - Current views and current dependencies cannot contain unimplemented items. Unimplemented dependencies are drawn dashed.
 - Anything `UNKNOWN` must say what is unknown.
+- A frozen research prototype cannot be catalogued as DEPLOYED or PRODUCTION_VERIFIED; proposals can only be PLANNED or IN_PROGRESS.
+- No local filesystem paths in the published model, ADRs, history or pages: write `LOCAL_ONLY` and keep the location in the git-ignored `.local-refs.json` (`arch.py localref`).
 - A leak scan blocks secret-shaped strings, e-mail addresses, private IPs and locally configured restricted terms.
 
 ## Views
@@ -49,6 +53,7 @@ Hard rules enforced by `arch.py validate`:
 | L2 | Feature flows: Field Report edit journey, push to Procore (target), QA ticket lifecycle, RAG retrieval, contract review, runtime-input integration |
 | L3 | Detailed execution: decision flow, run lifecycle, failure handling (with human-approval and failure paths) |
 | CT / CHANGE | Current vs Target; the change between the last two released versions |
+| R&D | `rnd.html` (R&D Architecture with the module relationship view), `maturity.html` (Capability Maturity), `glossary.html` (Technology Glossary) |
 
 Every diagram shows the architecture version, last-updated date, evidence cutoff, the CURRENT / TARGET / CHANGE marker, the repo commits of the components it shows, and a legend.
 
@@ -95,7 +100,7 @@ AGENTS.md             rules for agents editing this repo
 
 ## Governance
 
-- No secrets, tokens, customer or resident data, amounts, vendor prices or private contract content. Evidence entries record where something is (path, commit, date), not what it says.
+- No secrets, tokens, customer or resident data, amounts, vendor prices or private contract content. Evidence entries record where something is (commit, date, `LOCAL_ONLY`), not what it says. Colleagues are named by role; unremediated weaknesses are named by item and status only.
 - Anything shared outside the machine goes through an explicit allowlist (`arch.py bundle`).
 - Raw evidence marked `LOCAL_ONLY` stays on the Mac mini.
 - This repo only describes other systems. It does not modify products, QA, the RAG assistant, the agent runner or the domain core.

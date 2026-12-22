@@ -19,7 +19,7 @@ import tempfile
 MARKER = ".arch-home"
 TXN = ".arch-txn"
 PATCH_LOG = os.path.join("history", "patches.jsonl")
-COLLECTIONS = ("components", "dependencies", "evidence", "gaps", "trust_boundaries")
+COLLECTIONS = ("components", "dependencies", "evidence", "gaps", "trust_boundaries", "glossary")
 PATCH_ID = re.compile(r"^[A-Za-z0-9._:-]{2,80}$")
 STAGE_ITEMS = ("architecture.json", "views.json", "decisions", "history", "schemas", "output")
 
@@ -223,7 +223,7 @@ def apply_ops(arch, views, ops, decisions_dir, today=None):
                 raise PatchError("op %d: decision %s already exists" % (i, op["file"]))
             new_decisions.append((op["file"], op["text"]))
             continue
-        coll = views["views"] if op["collection"] == "views" else arch[op["collection"]]
+        coll = views["views"] if op["collection"] == "views" else arch.setdefault(op["collection"], [])
         idx = {e.get("id"): e for e in coll}
         if op["op"] == "set":
             if op["id"] not in idx:

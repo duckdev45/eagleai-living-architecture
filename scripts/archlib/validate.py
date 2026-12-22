@@ -8,7 +8,8 @@ import os
 import re
 
 from . import jsonschema_lite as js
-from .model import Arch, NON_CURRENT_LIFE, load_json, ROOT
+from . import public as P
+from .model import Arch, NON_CURRENT_LIFE, MATURITY, VERIFICATION_LEVEL, load_json, ROOT
 from .render import NW, text_width
 
 LEAK_PATTERNS = [
@@ -251,6 +252,136 @@ def validate_all(root=ROOT, scan=True):
             if e not in A.ev:
                 errs.append("%s: unknown evidence %s" % (g["id"], e))
 
+    # ---- R&D catalog: maturity and verification level are separate ladders; rules only block over-claiming ----
+    abbrs = {}
+    cutoff = arch["meta"].get("evidence_cutoff")
+    for c in arch["components"]:
+        cat = c.get("catalog")
+        if not cat:
+            if c["id"].startswith("rnd."):
+                errs.append("%s: R&D component (rnd.*) needs a catalog entry (maturity and verification level)" % c["id"])
+            continue
+        cid = c["id"]
+        impl, ver, dep, life = (c["implementation_status"], c["verification_status"],
+                                c["deployment_status"], c["lifecycle_status"])
+        m, vl = cat["maturity"], cat["verification_level"]
+        abbrs.setdefault(cat["abbr"], []).append(cid)
+        if m in ("PLANNED", "IN_PROGRESS") and vl != "NOT_VERIFIED":
+            errs.append("%s: maturity %s can only carry verification level NOT_VERIFIED" % (cid, m))
+        if m == "PLANNED" and (impl != "NOT_STARTED" or life not in ("PROPOSED", "APPROVED")):
+            errs.append("%s: catalog maturity PLANNED needs implementation NOT_STARTED and lifecycle PROPOSED/APPROVED" % cid)
+        if m == "IN_PROGRESS" and (life in ("FROZEN", "ACTIVE", "DEPRECATED", "REMOVED") or dep == "DEPLOYED"):
+            errs.append("%s: catalog maturity IN_PROGRESS conflicts with lifecycle %s / deployment %s" % (cid, life, dep))
+        if m == "PROTOTYPE" and (impl not in ("PARTIAL", "IMPLEMENTED") or life in ("PROPOSED", "APPROVED")):
+            errs.append("%s: catalog maturity PROTOTYPE needs an existing implementation (not a proposal)" % cid)
+        if m == "DEPLOYED" and dep != "DEPLOYED":
+            errs.append("%s: catalog maturity DEPLOYED needs deployment_status DEPLOYED (DEPLOYMENT evidence)" % cid)
+        if dep == "DEPLOYED" and m != "DEPLOYED":
+            errs.append("%s: deployed component must be catalogued with maturity DEPLOYED" % cid)
+        if life == "FROZEN" and (m == "DEPLOYED" or vl == "PRODUCTION_VERIFIED"):
+            errs.append("%s: a FROZEN research prototype cannot be catalogued as DEPLOYED or PRODUCTION_VERIFIED" % cid)
+        if life in ("PROPOSED", "APPROVED") and m not in ("PLANNED", "IN_PROGRESS"):
+            errs.append("%s: lifecycle %s can only be catalogued as PLANNED or IN_PROGRESS" % (cid, life))
+        # the claim must name its own proof: catalog.verified_by lists the evidence behind the verification level
+        vb = cat.get("verified_by", [])
+        vk = [A.ev[e] for e in vb if e in A.ev]
+        for e in vb:
+            if e not in c["evidence"]:
+                errs.append("%s: catalog verified_by %s is not in the component's evidence" % (cid, e))
+        if vl == "NOT_VERIFIED" and vb:
+            errs.append("%s: verified_by given but verification level is NOT_VERIFIED" % cid)
+        if vl != "NOT_VERIFIED":
+            if ver not in ("PARTIAL", "VERIFIED"):
+                errs.append("%s: verification level %s needs verification_status PARTIAL/VERIFIED" % (cid, vl))
+            if not any(e["kind"] == "TEST_RESULT" for e in vk):
+                errs.append("%s: verification level %s needs a TEST_RESULT in catalog.verified_by" % (cid, vl))
+        if vl == "HUMAN_VERIFIED" and not any(e["kind"] == "HUMAN_DECISION" and e["basis"] == "DIRECT" for e in vk):
+            errs.append("%s: verification level HUMAN_VERIFIED needs a DIRECT HUMAN_DECISION record of the human check in "
+                        "catalog.verified_by (a named person verified the outputs)" % cid)
+        if vl == "PRODUCTION_VERIFIED" and (m != "DEPLOYED" or ver != "VERIFIED" or not any(e["kind"] == "DEPLOYMENT" for e in vk)):
+            errs.append("%s: PRODUCTION_VERIFIED needs maturity DEPLOYED, verification_status VERIFIED and DEPLOYMENT evidence in "
+                        "catalog.verified_by" % cid)
+        for dv in [cat["started"]] + [r["date"] for r in cat.get("rounds", []) if r.get("date")]:
+            try:
+                datetime.date.fromisoformat(dv)
+            except ValueError:
+                errs.append("%s: catalog date %s is not a real calendar date" % (cid, dv))
+        for r in cat.get("rounds", []):
+            if r.get("date") and cutoff and r["date"] > cutoff:
+                errs.append("%s: catalog round %s dated %s is after evidence_cutoff %s" % (cid, r["round"], r["date"], cutoff))
+        if cutoff and cat["started"] > cutoff:
+            errs.append("%s: catalog started %s is after evidence_cutoff %s" % (cid, cat["started"], cutoff))
+        for t in cat.get("terms", []):
+            if t not in A.terms:
+                errs.append("%s: catalog term %s not in glossary" % (cid, t))
+    for ab, ids in sorted(abbrs.items()):
+        if len(ids) > 1:
+            errs.append("catalog abbreviation %s used by %s" % (ab, ", ".join(ids)))
+    dup([t["id"] for t in arch.get("glossary", [])], "glossary term")
+
+    def level(cid):  # (maturity, verification level) a capability may claim through this component
+        c = A.comps[cid]
+        if c.get("catalog"):
+            return c["catalog"]["maturity"], c["catalog"]["verification_level"]
+        # an uncatalogued component backs no verification claim: catalogue it (with verified_by) first
+        e = A.eff(cid)
+        m = ("DEPLOYED" if e["deployment_status"] == "DEPLOYED" else "PLANNED" if e["lifecycle_status"] in ("PROPOSED", "APPROVED")
+             else "PROTOTYPE" if e["implementation_status"] in ("PARTIAL", "IMPLEMENTED") else "PLANNED")
+        return m, "NOT_VERIFIED"
+    term_abbrs = {}
+    for t in arch.get("glossary", []):
+        tid = t["id"]
+        for cid in t.get("components", []):
+            if cid not in A.comps:
+                errs.append("%s: unknown component %s" % (tid, cid))
+        for r in t.get("related", []):
+            if r not in A.terms:
+                errs.append("%s: related term %s not in glossary" % (tid, r))
+        if t.get("abbr"):
+            if t["abbr"] in abbrs:
+                errs.append("%s: abbreviation %s already names a catalog module" % (tid, t["abbr"]))
+            term_abbrs.setdefault(t["abbr"], []).append(tid)
+        for cid in t.get("components", []):  # implementers must exist as code; planned homes go in planned_in
+            cc = A.comps.get(cid)
+            if cc and (A.eff(cid)["implementation_status"] not in ("PARTIAL", "IMPLEMENTED", "ROLLUP")
+                       or cc["lifecycle_status"] in ("PROPOSED", "APPROVED", "REMOVED")
+                       or (cc.get("catalog") and cc["catalog"]["maturity"] in ("PLANNED", "IN_PROGRESS") and cc["implementation_status"] == "NOT_STARTED")):
+                errs.append("%s: %s is not implemented and cannot be listed as an implementer; use planned_in" % (tid, cid))
+        for cid in t.get("planned_in", []):
+            pc = A.comps.get(cid)
+            if not pc:
+                errs.append("%s: unknown planned_in component %s" % (tid, cid))
+            elif not pc.get("catalog") or pc["catalog"]["maturity"] not in ("PLANNED", "IN_PROGRESS"):
+                errs.append("%s: planned_in %s must be a catalogued PLANNED/IN_PROGRESS item (existing implementers go in components)" % (tid, cid))
+            if cid in t.get("components", []):
+                errs.append("%s: %s is both an implementer and planned_in" % (tid, cid))
+        if t["category"] == "CAPABILITY":
+            if not (t.get("components") or t.get("planned_in")) or "maturity" not in t or "verification_level" not in t:
+                errs.append("%s: a CAPABILITY term needs components (or planned_in), maturity and verification_level" % tid)
+                continue
+            if t["maturity"] == "PLANNED" and t.get("components"):
+                errs.append("%s: a PLANNED capability has no implementation; list its future homes in planned_in, not components" % tid)
+            if t["maturity"] in ("PLANNED", "IN_PROGRESS") and t["verification_level"] != "NOT_VERIFIED":
+                errs.append("%s: capability maturity %s can only carry verification level NOT_VERIFIED" % (tid, t["maturity"]))
+            if not t.get("components") and (t["maturity"] != "PLANNED" or t["verification_level"] != "NOT_VERIFIED"):
+                errs.append("%s: a capability with no implementing component can only be PLANNED / NOT_VERIFIED" % tid)
+            # the capability may not claim more than ANY listed implementer (lowest one bounds it)
+            lv = [level(c) for c in t.get("components", []) if c in A.comps]
+            if lv and MATURITY.index(t["maturity"]) > min(MATURITY.index(x[0]) for x in lv):
+                errs.append("%s: capability maturity %s is above an implementing component (list planned homes in planned_in)" % (tid, t["maturity"]))
+            if lv and VERIFICATION_LEVEL.index(t["verification_level"]) > min(VERIFICATION_LEVEL.index(x[1]) for x in lv):
+                errs.append("%s: capability verification level %s is above an implementing component" % (tid, t["verification_level"]))
+        elif "maturity" in t or "verification_level" in t:
+            errs.append("%s: maturity / verification_level only apply to CAPABILITY terms" % tid)
+    for ab, ids in sorted(term_abbrs.items()):
+        if len(ids) > 1:
+            errs.append("glossary abbreviation %s used by %s" % (ab, ", ".join(ids)))
+
+    # ---- public model text: no local filesystem paths (locations stay in the git-ignored local refs file) ----
+    for where, n in P.model_paths(arch, views):
+        errs.append("%s: %d local filesystem path(s) in public model text; write %s (ref/source_path) or reword, and keep the "
+                    "location in %s (arch.py localref)" % (where, n, P.LOCAL_ONLY, P.LOCAL_REFS))
+
     # ---- dangling GAP references in text ----
     gap_ids = {g["id"] for g in arch["gaps"]}
     for ref in sorted(set(re.findall(r"GAP-\d+", json.dumps(arch, ensure_ascii=False))) - gap_ids):
@@ -332,15 +463,29 @@ def validate_all(root=ROOT, scan=True):
         if e["id"] not in used_ev and e["kind"] != "ADR":
             warns.append("evidence %s is referenced by nothing" % e["id"])
 
-    # ---- local evidence paths (informational; absent on other machines) ----
-    for e in arch["evidence"]:
-        if e["ref"].startswith("~/"):
-            first = re.split(r"[;\s]", e["ref"])[0]
+    # ---- local locations (informational; the refs file exists only on the machine that keeps the evidence) ----
+    refs = P.load_local_refs(root)
+    if refs is not None:
+        for e in arch["evidence"]:
+            if e["ref"] == P.LOCAL_ONLY and "%s.ref" % e["id"] not in refs:
+                warns.append("%s: ref is LOCAL_ONLY but %s has no %s.ref" % (e["id"], P.LOCAL_REFS, e["id"]))
+        for key, loc in sorted(refs.items()):
+            if not key.endswith(".ref"):
+                continue  # component locations may be globs or lists; only evidence locations are checked
+            first = re.split(r"[;\s]", str(loc))[0]
             p = os.path.expanduser(first)
             if os.path.isabs(p) and os.path.expanduser("~") != "~" and not os.path.exists(p):
-                warns.append("%s: local path %s not found on this machine" % (e["id"], first))
+                warns.append("%s: local location not found on this machine" % key)
 
     if scan:
         for f in leak_scan(root):
             errs.append("LEAK " + f)
+        # published history and ADRs: warn here (they change outside apply); publish-check blocks them
+        for dp, dns, fns in os.walk(root):
+            dns[:] = [d for d in dns if d not in SCAN_SKIP_DIRS and d != "output"]
+            for fn in fns:
+                rel = os.path.relpath(os.path.join(dp, fn), root)
+                if rel not in ("architecture.json", "views.json") and P.is_public_data(rel):
+                    with open(os.path.join(dp, fn), "r", encoding="utf-8", errors="replace") as f:
+                        warns += ["PUBLIC " + x for x in P.scan_public_text(rel, f.read())]
     return errs, warns

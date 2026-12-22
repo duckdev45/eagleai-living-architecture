@@ -14,6 +14,7 @@
   arch.py selftest            synthetic status change on a temp copy; proves views regenerate correctly
   arch.py check               validate + build + reproducibility + selftest
   arch.py bundle              allowlisted share package in dist/
+  arch.py localref [KEY [PATH]]  list / show / record a local location (KEY like EV-X.ref) in the git-ignored .local-refs.json
 """
 import argparse
 import datetime
@@ -32,6 +33,7 @@ from archlib import delta as D  # noqa: E402
 from archlib import report as R  # noqa: E402
 from archlib import validate as V  # noqa: E402
 from archlib import txn as T  # noqa: E402
+from archlib import public as P  # noqa: E402
 from archlib.model import Arch, ROOT, parse_adrs  # noqa: E402
 
 
@@ -404,6 +406,8 @@ def cmd_publish_check(root, ref="HEAD"):
             probs.append("%s: not UTF-8 text" % f)
             continue
         probs += V.scan_text(f, text)
+        if P.is_public_data(f):
+            probs += P.scan_public_text(f, text)
     tmp = tempfile.mkdtemp(prefix="arch-publish-")
     try:
         a = subprocess.Popen(["git", "-C", root, "archive", ref], stdout=subprocess.PIPE)
@@ -437,6 +441,10 @@ def cmd_bundle(root):
                 files.append(rel)
     abs_files = [os.path.join(root, r) for r in files]
     bad = V.leak_scan(root, abs_files)
+    for r in files:  # same public-path rule as build / publish-check
+        if P.is_public_data(r):
+            with open(os.path.join(root, r), "r", encoding="utf-8", errors="replace") as f:
+                bad += P.scan_public_text(r, f.read())
     if bad:
         print("bundle blocked:\n  " + "\n  ".join(bad))
         return 1
@@ -449,10 +457,31 @@ def cmd_bundle(root):
     return 0
 
 
+def cmd_localref(root, args):
+    """Local locations of LOCAL_ONLY evidence / components. The file never leaves this machine (git-ignored, not allowlisted)."""
+    refs = P.load_local_refs(root) or {}
+    if not args:
+        for k in sorted(refs):
+            print(k)
+        print("%d local ref(s) in %s" % (len(refs), os.path.join(root, P.LOCAL_REFS)))
+        return 0
+    key = args[0]
+    if len(args) == 1:
+        if key not in refs:
+            print("no local ref %s" % key)
+            return 1
+        print(refs[key])
+        return 0
+    P.update_local_ref(root, key, " ".join(args[1:]))
+    print("recorded %s" % key)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["validate", "build", "delta", "release", "sync", "status", "hash", "selftest", "check", "bundle",
-                                    "apply", "where", "publish-check"])
+                                    "apply", "where", "publish-check", "localref"])
+    ap.add_argument("args", nargs="*", help="localref: KEY [PATH]")
     ap.add_argument("--root", default=None, help="architecture root (default: .arch-home marker, ARCH_HOME, else this script's tree)")
     ap.add_argument("--patch", default=None)
     ap.add_argument("--ref", default="HEAD")
@@ -472,6 +501,8 @@ def main(argv=None):
     if a.cmd == "where":
         print(root)
         return 0
+    if a.cmd == "localref":
+        return cmd_localref(root, a.args)
     if a.cmd == "apply":
         return cmd_apply(root, a.base, a.patch, a.bump, a.note)
     if a.cmd == "publish-check":

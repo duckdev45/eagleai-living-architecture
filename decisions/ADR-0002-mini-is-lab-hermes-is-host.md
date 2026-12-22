@@ -11,7 +11,7 @@ Mini 上有 QA、MR 審查、Agent POC、Evals、福寶與資料服務。團隊�
 ## Decision（記錄既有文件中的決定，非本輪新核准）
 - Mini 是內部 Lab，不是對外產品的執行環境；正式產品 runtime／SDK 尚未決定（PENDING）。
 - Hermes 主要是宿主（L3：排程、webhook、Slack、憑證、skills）；邏輯在工作域目錄（L1），模型從 L2 CLI 進來（claude／codex）。
-- 邊界規則 B1–B6（見 ~/ARCHITECTURE.md §4）。
+- 邊界規則 B1–B6（見 舊版架構文件 §4）。
 
 ## Status note
-RECORDED：決定出現在 ~/ARCHITECTURE.md 與 12/12 交接文件；無法獨立驗證當時的核准紀錄。要讓依賴它的目標元件標為已核准，需 Duck 把此 ADR 改成 APPROVED。
+RECORDED：決定出現在 舊版架構文件與 12/12 交接文件；無法獨立驗證當時的核准紀錄。要讓依賴它的目標元件標為已核准，需 Duck 把此 ADR 改成 APPROVED。

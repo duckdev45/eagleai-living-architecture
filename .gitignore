@@ -7,3 +7,6 @@ dist/
 .sync-stamp
 .arch.lock.*/
 .arch-txn
+.local-refs.json
+.local-refs.json.tmp-*
+.local-refs.json.lock

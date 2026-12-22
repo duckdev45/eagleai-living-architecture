@@ -2,6 +2,120 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.12.0 — 2026-12-22
+
+R&D Architecture Catalog: 12 研發模組／共用能力、43 名詞、成熟度與驗證等級、公開內容去除本機路徑與敏感細節
+
+```
+ARCHITECTURE DELTA  v0.11.0 -> v0.12.0
+Evidence cutoff: 2026-12-20 -> 2026-12-22
+Added components (12):
+  - rnd.cintel
+  - rnd.edai
+  - rnd.edi
+  - rnd.eiil
+  - rnd.ese
+  - rnd.ev3d
+  - rnd.evtl
+  - rnd.fubot-quality
+  - rnd.opsres
+  - rnd.speech
+  - rnd.tkg
+  - rnd.vision
+Added dependencies (19):
+  - D.RND-01
+  - D.RND-02
+  - D.RND-03
+  - D.RND-04
+  - D.RND-05
+  - D.RND-06
+  - D.RND-07
+  - D.RND-08
+  - D.RND-09
+  - D.RND-10
+  - D.RND-11
+  - D.RND-12
+  - D.RND-13
+  - D.RND-14
+  - D.RND-15
+  - D.RND-16
+  - D.RND-17
+  - D.RND-18
+  - D.RND-19
+Glossary terms added (43):
+  - T.abstention
+  - T.audit-chain
+  - T.authorization-cache
+  - T.bitemporal
+  - T.capability-maturity
+  - T.checkpoint-replay
+  - T.cic
+  - T.coverage
+  - T.critical-info-gate
+  - T.crosswalk
+  - T.document-reconciliation
+  - T.drawing-diff
+  - T.entity-resolution
+  - T.evidence-linking
+  - T.execution-failure-rate
+  - T.false-acceptance
+  - T.fault-injection
+  - T.frozen
+  - T.frozen-challenge
+  - T.health-identity
+  - T.holdout
+  - T.human-confirmed-simulated
+  - T.human-verification
+  - T.idempotency
+  - T.integration-evidence-level
+  - T.invalidation
+  - T.label-separation
+  - T.macro-average
+  - T.matched-baseline
+  - T.micro-average
+  - T.multi-dim-state
+  - T.mutation-testing
+  - T.negative-control
+  - T.partial-diff
+  - T.post-blind
+  - T.progress-candidate-state
+  - T.provenance
+  - T.reconstruction-gate
+  - T.resource-gate
+  - T.shared-regression
+  - T.silent-failure
+  - T.synthetic-world
+  - T.verification-level
+Glossary capability changes (15):
+  - T.audit-chain added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.authorization-cache added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.bitemporal added: PLANNED / NOT_VERIFIED
+  - T.critical-info-gate added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.document-reconciliation added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.drawing-diff added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.entity-resolution added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.evidence-linking added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.fault-injection added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.human-verification added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.invalidation added: PLANNED / NOT_VERIFIED
+  - T.multi-dim-state added: PLANNED / NOT_VERIFIED
+  - T.progress-candidate-state added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.provenance added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.reconstruction-gate added: PROTOTYPE / SYNTHETIC_VERIFIED
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (6):
+  - L0.current
+  - L0.target
+  - L1.field-report
+  - L1.mini
+  - L1.products-infra
+  - L1.rnd-architecture
+```
+
 ## v0.11.0 — 2026-12-20
 
 Chandra OCR 首輪重掃完成＋驗算不過的列加註 ERP 合約明細
@@ -10,7 +124,7 @@ Chandra OCR 首輪重掃完成＋驗算不過的列加註 ERP 合約明細
 ARCHITECTURE DELTA  v0.10.0 -> v0.11.0
 Evidence cutoff: 2026-12-17 -> 2026-12-20
 Changed components (1):
-  - mini.chandra-ocr: source_path ai.eagle.chandra-ocr -> ~/ocr-bench
+  - mini.chandra-ocr: source_path ai.eagle.chandra-ocr -> ocr-bench（本機）
 Status transitions (1):
   - mini.chandra-ocr  verification: UNVERIFIED -> PARTIAL
 Added dependencies (3):
@@ -38,7 +152,7 @@ QA 可靠性：GAP-001／018 關閉、MR 共識、執行鎖、判官固定模型
 ARCHITECTURE DELTA  v0.9.0 -> v0.10.0
 Evidence cutoff: 2026-12-16 -> 2026-12-17
 Changed components (2):
-  - qa.judge: repository qa-tickets -> eagle-qa; source_path ~/qa/qa-tickets (judge／blind_replay) -> eagle-qa：QA/系統/工具（qa.py 判官與盲判、cand.py、journey_gate.py、blind_replay.py）
+  - qa.judge: repository qa-tickets -> eagle-qa; source_path qa（本機） (judge／blind_replay) -> eagle-qa：QA/系統/工具（qa.py 判官與盲判、cand.py、journey_gate.py、blind_replay.py）
   - qa.pipeline-filter: status/responsibility only
 Status transitions (1):
   - qa.pipeline-filter  verification: PARTIAL -> VERIFIED
@@ -164,7 +278,7 @@ Unresolved blockers (4):
 
 ## v0.4.0 — 2026-12-14
 
-FR Phase 0 Agent Core Interface Spec (draft; Natt runtime decision recorded)
+FR Phase 0 Agent Core Interface Spec (draft; PM runtime decision recorded)
 
 ```
 ARCHITECTURE DELTA  v0.3.0 -> v0.4.0

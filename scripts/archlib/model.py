@@ -9,6 +9,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 NON_CURRENT_LIFE = ("PROPOSED", "APPROVED", "REMOVED")
 LEVEL_ORDER = ["L0", "L1", "L2", "L3", "CT", "CHANGE"]
 STATUS_FIELDS = ("implementation_status", "verification_status", "deployment_status", "lifecycle_status")
+# R&D catalog: two separate ladders (never merged into one score). Order = how far the item has come.
+MATURITY = ("PLANNED", "IN_PROGRESS", "PROTOTYPE", "DEPLOYED")
+VERIFICATION_LEVEL = ("NOT_VERIFIED", "SYNTHETIC_VERIFIED", "HUMAN_VERIFIED", "PRODUCTION_VERIFIED")
+MATURITY_ZH = {"PLANNED": "規劃中", "IN_PROGRESS": "研發中", "PROTOTYPE": "原型", "DEPLOYED": "已部署"}
+VERIFICATION_LEVEL_ZH = {"NOT_VERIFIED": "未驗證", "SYNTHETIC_VERIFIED": "合成資料驗證", "HUMAN_VERIFIED": "人工驗證",
+                         "PRODUCTION_VERIFIED": "正式環境驗證"}
 
 # component presentation classes (derived from the four status fields — never stored)
 CLASS_LABEL = {
@@ -82,6 +88,8 @@ class Arch(object):
         self.ev = {e["id"]: e for e in arch.get("evidence", [])}
         self.tb = {t["id"]: t for t in arch.get("trust_boundaries", [])}
         self.layers = {l["id"]: l for l in arch.get("layers", [])}
+        self.terms = {t["id"]: t for t in arch.get("glossary", [])}
+        self.catalog = [c["id"] for c in arch.get("components", []) if c.get("catalog")]
         self.views = {v["id"]: v for v in views.get("views", [])}
         self.children = {}
         for c in arch.get("components", []):

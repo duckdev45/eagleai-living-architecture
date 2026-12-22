@@ -211,6 +211,11 @@ def scenario_cutoff():
             for k in ("date", "last_verified"):
                 if isinstance(x.get(k), str) and x[k] > start:
                     x[k] = start
+            cat = x.get("catalog") or {}
+            for r in [cat] + cat.get("rounds", []):  # R&D catalog dates are bounded by the cutoff too
+                for k in ("date", "started"):
+                    if isinstance(r.get(k), str) and r[k] > start:
+                        r[k] = start
         with open(os.path.join(root, "architecture.json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
         # the delta compares against the latest snapshot: lower its cutoff too, or a move back to the
@@ -513,6 +518,123 @@ def scenario_determinism():
     check("status agrees across interpreters (no false 'stale')", st.returncode == 0 and st2.returncode == 0, st.stdout + st2.stdout)
 
 
+def scenario_catalog():
+    """R&D catalog: two ladders, over-claims rejected, frozen != deployed, no local paths in public text, glossary links."""
+    root = copy("catalog")
+    model = lambda: json.load(open(os.path.join(root, "architecture.json"), encoding="utf-8"))
+    snaps = lambda: os.listdir(os.path.join(root, "history", "snapshots"))
+    test_ev = next(e["id"] for e in model()["evidence"] if e["kind"] == "TEST_RESULT")
+    cut = model()["meta"]["evidence_cutoff"]
+
+    def ops_patch(pid, ops):
+        p = os.path.join(TMP, "patch-catalog-%s.json" % pid)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"patch_id": pid, "note": "catalog test", "ops": ops}, f, ensure_ascii=False)
+        return p
+
+    def probe(cid, life="FROZEN", impl="IMPLEMENTED", ver="PARTIAL", dep="LAB_ONLY", maturity="PROTOTYPE", level="SYNTHETIC_VERIFIED",
+              abbr="PRB", terms=None, ref_ev=None):
+        cat = {"category": "MODULE", "name_en": "Probe Module", "abbr": abbr, "name_zh": "測試模組", "scope": "acceptance probe",
+               "maturity": maturity, "verification_level": level, "basis": "probe", "started": cut}
+        if level != "NOT_VERIFIED":
+            cat["verified_by"] = [ref_ev or test_ev]
+        if terms:
+            cat["terms"] = terms
+        return {"op": "add", "collection": "components", "value": {
+            "id": cid, "name": "Probe", "summary": "probe", "description": "probe", "layer": "mini-rnd", "kind": "repo",
+            "responsibility": "probe", "repository": "probe", "source_path": "LOCAL_ONLY", "commit": "NOT_APPLICABLE",
+            "execution_environment": "MINI_CLI", "implementation_status": impl, "verification_status": ver, "deployment_status": dep,
+            "lifecycle_status": life, "last_verified": cut if ver in ("PARTIAL", "VERIFIED") else None,
+            "last_verified_basis": "DIRECT" if ver in ("PARTIAL", "VERIFIED") else "NONE",
+            "evidence": [ref_ev or test_ev], "known_limitations": ["probe"], "owner": "probe", "catalog": cat}}
+
+    def rejected(label, pid, ops, expect):
+        before = tree_digest(root)
+        r = arch(root, "apply", "--base", h(root), "--patch", ops_patch(pid, ops))
+        check("catalog: %s -> ARCHITECTURE_SYNC_FAILED, nothing written" % label,
+              r.returncode == 2 and "ARCHITECTURE_SYNC_FAILED" in r.stdout and expect in r.stdout and tree_digest(root) == before, r.stdout[-400:])
+
+    rejected("FROZEN prototype catalogued as DEPLOYED", "K1", [probe("rnd.probe-a", maturity="DEPLOYED")], "FROZEN research prototype")
+    rejected("FROZEN prototype catalogued as PRODUCTION_VERIFIED", "K2", [probe("rnd.probe-a", level="PRODUCTION_VERIFIED")], "FROZEN research prototype")
+    rejected("PLANNED with an implementation", "K3", [probe("rnd.probe-a", life="PROPOSED", maturity="PLANNED")], "PLANNED needs")
+    rejected("proposal catalogued as PROTOTYPE", "K4",
+             [probe("rnd.probe-a", life="PROPOSED", impl="NOT_STARTED", ver="UNVERIFIED", dep="NOT_DEPLOYED")], "can only be catalogued as PLANNED")
+    rejected("HUMAN_VERIFIED without a human decision", "K5", [probe("rnd.probe-a", level="HUMAN_VERIFIED")], "needs a DIRECT HUMAN_DECISION")
+    rejected("SYNTHETIC_VERIFIED without test evidence", "K6", [probe("rnd.probe-a", ver="UNVERIFIED")], "needs verification_status PARTIAL")
+    rejected("local path in an evidence ref", "K7", [{"op": "add", "collection": "evidence", "value": {
+        "id": "EV-PROBE-PATH", "kind": "FILE", "title": "probe", "ref": "~" + "/probe/file.md", "date": cut, "basis": "DIRECT",
+        "underlying_access": "LOCAL_ONLY"}}], "local filesystem path")
+    rejected("glossary term naming an unknown component", "K8", [{"op": "add", "collection": "glossary", "value": {
+        "id": "T.probe", "term": "Probe", "zh": "測試", "category": "METHOD", "definition": "probe", "components": ["rnd.nope"]}}], "unknown component")
+    rejected("capability above its implementing component", "K9", [probe("rnd.probe-a"), {"op": "add", "collection": "glossary", "value": {
+        "id": "T.probe", "term": "Probe", "zh": "測試", "category": "CAPABILITY", "definition": "probe", "components": ["rnd.probe-a"],
+        "maturity": "DEPLOYED", "verification_level": "SYNTHETIC_VERIFIED"}}], "above an implementing component")
+    rejected("duplicate catalog abbreviation", "K10", [probe("rnd.probe-a"), probe("rnd.probe-b")], "catalog abbreviation PRB")
+    nocat = probe("rnd.probe-a")
+    del nocat["value"]["catalog"]
+    rejected("R&D component without a catalog entry", "K13", [nocat], "needs a catalog entry")
+    rejected("capability listing a PLANNED item as implementer", "K14", [
+        probe("rnd.probe-a"), probe("rnd.probe-p", life="PROPOSED", impl="NOT_STARTED", ver="UNVERIFIED", dep="NOT_DEPLOYED",
+                                    maturity="PLANNED", level="NOT_VERIFIED", abbr="PRP"),
+        {"op": "add", "collection": "glossary", "value": {"id": "T.probe", "term": "Probe", "zh": "測試", "category": "CAPABILITY",
+         "definition": "probe", "components": ["rnd.probe-a", "rnd.probe-p"], "maturity": "PROTOTYPE", "verification_level": "SYNTHETIC_VERIFIED"}}],
+        "use planned_in")
+    rejected("verification level citing no test result", "K15", [probe("rnd.probe-a", ref_ev=next(
+        e["id"] for e in model()["evidence"] if e["kind"] == "REPO_COMMIT"))], "needs a TEST_RESULT in catalog.verified_by")
+    rejected("duplicate glossary abbreviation", "K16", [{"op": "add", "collection": "glossary", "value": {
+        "id": "T.probe%d" % i, "term": "Probe %d" % i, "zh": "測試", "category": "METHOD", "definition": "probe", "abbr": "PRBX"}} for i in (1, 2)],
+        "glossary abbreviation PRBX")
+    rejected("system temp path in an evidence ref", "K17", [{"op": "add", "collection": "evidence", "value": {
+        "id": "EV-PROBE-TMP", "kind": "FILE", "title": "probe", "ref": "/" + "tmp/probe/file.md", "date": cut, "basis": "DIRECT",
+        "underlying_access": "LOCAL_ONLY"}}], "local filesystem path")
+    late = probe("rnd.probe-a")
+    late["value"]["catalog"]["rounds"] = [{"round": "R9", "status": "probe", "date": "2099-01-01"}]
+    rejected("catalog round dated after the evidence cutoff", "K18", [late], "after evidence_cutoff")
+    bad_day = probe("rnd.probe-a")
+    bad_day["value"]["catalog"]["rounds"] = [{"round": "R1", "status": "probe", "date": "2026-02-31"}]
+    rejected("catalog date that is not a calendar date", "K19", [bad_day], "not a real calendar date")
+    rejected("PLANNED capability claiming a verification level", "K21", [probe("rnd.probe-a"), {"op": "add", "collection": "glossary", "value": {
+        "id": "T.probe", "term": "Probe", "zh": "測試", "category": "CAPABILITY", "definition": "probe", "components": ["rnd.probe-a"],
+        "maturity": "PLANNED", "verification_level": "SYNTHETIC_VERIFIED"}}], "can only carry verification level NOT_VERIFIED")
+    rejected("PLANNED capability listing an implementer", "K22", [probe("rnd.probe-a"), {"op": "add", "collection": "glossary", "value": {
+        "id": "T.probe", "term": "Probe", "zh": "測試", "category": "CAPABILITY", "definition": "probe", "components": ["rnd.probe-a"],
+        "maturity": "PLANNED", "verification_level": "NOT_VERIFIED"}}], "a PLANNED capability has no implementation")
+    rejected("file URL in an evidence ref", "K20", [{"op": "add", "collection": "evidence", "value": {
+        "id": "EV-PROBE-URL", "kind": "FILE", "title": "probe", "ref": "file" + ":///probe/file.md", "date": cut, "basis": "DIRECT",
+        "underlying_access": "LOCAL_ONLY"}}], "local filesystem path")
+    n = len(snaps())
+    view = {"op": "add", "collection": "views", "value": {"id": "L1.rnd-probe", "level": "L1", "title": "probe", "summary": "probe",
+                                                         "state": "TARGET", "type": "graph", "groups": [{"id": "g", "title": "g", "members": ["rnd.probe-a"]}]}}
+    term = {"op": "add", "collection": "glossary", "value": {"id": "T.probe", "term": "Probe Capability", "zh": "測試能力", "category": "CAPABILITY",
+                                                             "definition": "probe", "components": ["rnd.probe-a"], "maturity": "PROTOTYPE",
+                                                             "verification_level": "SYNTHETIC_VERIFIED"}}
+    r = arch(root, "apply", "--base", h(root), "--patch", ops_patch("K11", [probe("rnd.probe-a", terms=["T.probe"]), term, view]))
+    out = os.path.join(root, "output")
+    pages = {fn: open(os.path.join(out, fn), encoding="utf-8").read() for fn in ("rnd.html", "glossary.html", "maturity.html")
+             if os.path.isfile(os.path.join(out, fn))}
+    check("catalog: valid module + capability term + view applied; rnd / glossary / maturity pages list them",
+          r.returncode == 0 and len(snaps()) == n + 1 and len(pages) == 3 and "Probe Module（PRB）" in pages["rnd.html"]
+          and "Probe Capability" in pages["glossary.html"] and "Probe Module" in pages["maturity.html"], r.stdout[-400:])
+    cat = dict(next(c for c in model()["components"] if c["id"] == "rnd.probe-a")["catalog"], verification_level="NOT_VERIFIED")
+    cat.pop("verified_by", None)
+    term2 = dict(term["value"], verification_level="NOT_VERIFIED")
+    r = arch(root, "apply", "--base", h(root), "--patch", ops_patch("K12", [
+        {"op": "set", "collection": "components", "id": "rnd.probe-a", "fields": {"catalog": cat}},
+        {"op": "set", "collection": "glossary", "id": "T.probe", "fields": {k: v for k, v in term2.items() if k != "id"}}]))
+    check("catalog: a verification-level change is structural (new version, shown in the delta)",
+          r.returncode == 0 and len(snaps()) == n + 2 and "catalog.verification_level SYNTHETIC_VERIFIED -> NOT_VERIFIED" in r.stdout, r.stdout[-400:])
+    c, o = consistent(root)
+    check("catalog: model and views consistent after catalog changes", c, o)
+    r = arch(root, "localref", "EV-PROBE.ref", "/tmp/probe-location")
+    rr = arch(root, "localref", "EV-PROBE.ref")
+    ignored = ".local-refs.json" in open(os.path.join(root, ".gitignore"), encoding="utf-8").read()
+    allowed = any(l.strip() == ".local-refs.json" for l in open(os.path.join(root, "bundle-allowlist.txt"), encoding="utf-8"))
+    check("localref: location recorded outside the published model (git-ignored, not allowlisted, mode 600)",
+          r.returncode == 0 and rr.stdout.strip() == "/tmp/probe-location" and ignored and not allowed
+          and oct(os.stat(os.path.join(root, ".local-refs.json")).st_mode & 0o777) == "0o600"
+          and "/tmp/probe-location" not in open(os.path.join(root, "architecture.json"), encoding="utf-8").read(), r.stdout + rr.stdout)
+
+
 def scenario_publish():
     root = copy("pub")
     remote = os.path.join(TMP, "remote.git")
@@ -581,11 +703,16 @@ def scenario_publish():
     bad("leak in an intermediate commit (tip is clean)", hidden_in_middle, "email address")
     g("reset", "-q", "--hard", "HEAD~1")
 
+    def path_in_history():
+        with open(os.path.join(root, "history", "CHANGELOG.md"), "a", encoding="utf-8") as f:
+            f.write("\nsee " + "~" + "/somewhere/notes.md\n")
+    bad("local filesystem path in published history", path_in_history, "local filesystem path")
+
 
 def main():
     before = fingerprint()
     try:
-        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_cutoff, scenario_decisions, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_publish):
+        for s in (scenario_concurrency, scenario_stress, scenario_stale_dup_noop, scenario_cutoff, scenario_decisions, scenario_faults, scenario_fail_closed, scenario_determinism, scenario_catalog, scenario_publish):
             try:
                 s()
             except Exception as e:

@@ -6,10 +6,10 @@
 - Affects: mini.living-architecture
 
 ## Context
-Mac mini 的架構散在 ~/ARCHITECTURE.md、Desktop 的 HTML 報告、各工作域 README 與 Discovery 報告。每次盤點都要重畫，圖與現況很快分歧。
+Mac mini 的架構散在 舊版架構文件、Desktop 的 HTML 報告、各工作域 README 與 Discovery 報告。每次盤點都要重畫，圖與現況很快分歧。
 
 ## Decision
-- 架構的正本是 `~/architecture/architecture.json`（元件、依賴、證據、缺口）與 `views.json`（視圖版面）。
+- 架構的正本是 `本 repo/architecture.json`（元件、依賴、證據、缺口）與 `views.json`（視圖版面）。
 - 所有 HTML／SVG 由 `scripts/arch.py` 從這兩個檔案生成；不手繪、不在圖裡硬編碼狀態。
 - 實作、驗證、部署、生命週期四種狀態分開記錄；顏色由四種狀態推導。
 - 只用 JSON、JSON Schema、Markdown、Python 標準函式庫與靜態 HTML／SVG；不新增資料庫、服務、排程或 agent framework；不依賴 Hermes。

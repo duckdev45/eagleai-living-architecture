@@ -77,7 +77,8 @@ SAMPLES = (
 
 
 def _demo(case, label, expected, human):
-    command = ("cd ~/agent-runner-lab &&\n"
+    command = ("# 在 agent-runner-lab 所在的上層目錄執行（Mac mini 上的本機 repo）\n"
+               "cd agent-runner-lab &&\n"
                "python3 runner/air.py run journeys/%s.request.json \\\n  --env env/eval-synthetic.json" % case)
     key = "disposition" if case == "A-classify" else "verdict"
     outcome = "COMPLETED_NEEDS_HUMAN" if human else "COMPLETED"

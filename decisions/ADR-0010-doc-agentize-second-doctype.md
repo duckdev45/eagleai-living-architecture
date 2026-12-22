@@ -12,7 +12,7 @@ FR Agent Core 只在一種文件（Field Report）上驗證過。ADR-0006 留下
 - 順序：FR Web Phase 0 → Field Report（第一棒，目標 12/24）→ Pay App PoC（第二棒，目標 1/08）。
 - 用第二個 docType 驗證哪些可以共用：Context、Runtime、Approval lifecycle、UI parts、Evaluation harness；工具、資料模型與業務規則預期維持各自的 domain。
 - 兩種文件都實際整合之後，才評估是否抽出 eagle-agent-service。
-- 日期是規劃目標；Phase 0 是否包含 Agent 依 Natt 的 D-N5 決定。
+- 日期是規劃目標；Phase 0 是否包含 Agent 依 PM 的 D-N5 決定。
 
 ## Not assumed
 共用比例（例如 70–80%）沒有證據，不得當作規劃前提；第二種文件的結果才是證據。
