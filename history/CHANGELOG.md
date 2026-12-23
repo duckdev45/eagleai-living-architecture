@@ -2,6 +2,282 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.17.0 — 2026-12-23
+
+首頁改為兩個分頁：EDT（Lab 目前在做什麼、工程數位孿生分層）與 Agent Core（runtime 流程、實際應用）；Agent Core、PMS Agent API、Procore 模組狀態更新到 12/23
+
+```
+ARCHITECTURE DELTA  v0.16.0 -> v0.17.0
+Changed components (4):
+  - ext.procore: status/responsibility only
+  - sbx.fr-agent-integration: execution_environment UNKNOWN -> AWS
+  - target.fr-procore-adapter: repository UNKNOWN -> gitlab eagle-ai/pms/fullstack/pms; source_path UNKNOWN -> server/src/modules/procore
+  - target.pms-agent-api: repository UNKNOWN -> gitlab eagle-ai/pms/fullstack/pms; source_path UNKNOWN -> server/src/modules/agent
+Status transitions (14):
+  - ext.procore  implementation: NOT_STARTED -> NOT_APPLICABLE
+  - ext.procore  verification: UNVERIFIED -> NOT_APPLICABLE
+  - ext.procore  deployment: NOT_DEPLOYED -> NOT_APPLICABLE
+  - ext.procore  lifecycle: PROPOSED -> ACTIVE
+  - sbx.fr-agent-integration  deployment: UNKNOWN -> DEPLOYED
+  - sbx.fr-agent-integration  lifecycle: FROZEN -> EXPERIMENTAL
+  - target.fr-procore-adapter  implementation: NOT_STARTED -> IMPLEMENTED
+  - target.fr-procore-adapter  verification: UNVERIFIED -> UNKNOWN
+  - target.fr-procore-adapter  deployment: NOT_DEPLOYED -> DEPLOYED
+  - target.fr-procore-adapter  lifecycle: PROPOSED -> ACTIVE
+  - target.pms-agent-api  implementation: NOT_STARTED -> IMPLEMENTED
+  - target.pms-agent-api  verification: UNVERIFIED -> PARTIAL
+  - target.pms-agent-api  deployment: NOT_DEPLOYED -> DEPLOYED
+  - target.pms-agent-api  lifecycle: PROPOSED -> ACTIVE
+Added dependencies (1):
+  - D.T-13
+Changed dependencies (4):
+  - D.FR-46: flow 合成資料的對話與工具結果（Demo 核准範圍；PMS 模式拒絕真實模型） -> 合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿
+  - D.T-02: flow 推送報告／觀察項並留下可對帳紀錄 -> 推送報告 PDF／開觀察項（程式已上線，尚無實際送出證據）; status PROPOSED -> CURRENT
+  - D.T-03: status PROPOSED -> CURRENT
+  - D.T-12: flow 核准後執行 Export Plan（Idempotency-Key、opId、對帳） -> 核准後執行（冪等鍵、固定步驟編號、對帳）; status PROPOSED -> CURRENT
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (19):
+  - L0.applications
+  - L0.current
+  - L0.engineering-twin
+  - L0.lab-now
+  - L0.target
+  - L1.agent-runtime
+  - L1.field-report
+  - L1.fubao-rag
+  - L1.mini
+  - L1.products-infra
+  - L1.qa-mr
+  - L1.rnd-architecture
+  - L2.agent-core-runtime
+  - L2.contract-review
+  - L2.fr-edit-journey
+  - L2.fr-push-procore
+  - L2.qa-ticket-lifecycle
+  - L2.rag-retrieval
+  - L3.fr-revision-publish
+```
+
+## v0.16.0 — 2026-12-23
+
+Engineering Digital Twin Round 01 結案：由規劃改為部分驗證的合成原型；其他模組成熟度不變
+
+```
+ARCHITECTURE DELTA  v0.15.0 -> v0.16.0
+Changed components (1):
+  - rnd.edt: kind function -> repo; repository 尚未建立 -> eagle-engineering-digital-twin-rnd（本機，無 remote）; catalog.maturity PLANNED -> PROTOTYPE; catalog.verification_level NOT_VERIFIED -> SYNTHETIC_VERIFIED; catalog.scope 圖面異動影響範圍、局部狀態失效、合法通過召回率。 -> 圖面多對多適用與改版影響、多軸工程狀態、雙時間查詢、決定與通知事件、核對後重建、授權出口、本機檢視原型。; catalog.out_of_scope 不取代既有正式系統。 -> 不接真實資料、不部署、不自動核准或派工、不判斷付款、不定案公司編號規則。; catalog.basis 只有任務書中的定位；EVI Round 01 只驗證合成契約，不代表本模組已開始。 -> 合成資料的研究原型，結案等級為部分驗證。凍結後正式題 500 題只跑一次：491 題通過、1 題漏擋、8 題執行失敗；16 個 gate 中 8 通過、6 部分通過、2 未通過（安全重建、正式挑戰）。引擎、題目與評估器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。; catalog.rounds None -> [{'round': 'Round 01 凍結', 'status': '挑戰前凍結', 'tag': 'edt-r01-freeze', 'commit': 'd59257d', 'date': '2026-12-23'}, {'round': 'Round 01', 'status': '已結案（部分驗證）', 'tag': 'edt-r01-final', 'commit': 'd098c4e', 'date': '2026-12-23'}]; catalog.verified_by None -> ['EV-RND-EDT-TEST']
+Status transitions (4):
+  - rnd.edt  implementation: NOT_STARTED -> IMPLEMENTED
+  - rnd.edt  verification: UNVERIFIED -> PARTIAL
+  - rnd.edt  deployment: NOT_DEPLOYED -> LAB_ONLY
+  - rnd.edt  lifecycle: PROPOSED -> FROZEN
+Added dependencies (2):
+  - D.RND-34
+  - D.RND-35
+Glossary terms added (4):
+  - T.decision-ledger
+  - T.delivery-ledger
+  - T.drawing-applicability
+  - T.verified-rebuild
+Glossary capability changes (11):
+  - T.bitemporal components: ['rnd.tkg'] -> ['rnd.tkg', 'rnd.edt']
+  - T.engineering-digital-twin maturity: PLANNED -> PROTOTYPE
+  - T.engineering-digital-twin verification_level: NOT_VERIFIED -> SYNTHETIC_VERIFIED
+  - T.engineering-digital-twin components: None -> ['rnd.edt']
+  - T.engineering-digital-twin planned_in: ['rnd.edt'] -> None
+  - T.multi-dim-state components: ['rnd.ese'] -> ['rnd.ese', 'rnd.edt']
+  - T.shared-regression components: ['rnd.eiil', 'rnd.ese', 'rnd.tvh'] -> ['rnd.eiil', 'rnd.ese', 'rnd.tvh', 'rnd.edt']
+  - T.decision-ledger added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.delivery-ledger added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.drawing-applicability added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.verified-rebuild added: PROTOTYPE / NOT_VERIFIED
+Glossary terms changed (4):
+  - T.bitemporal
+  - T.engineering-digital-twin
+  - T.multi-dim-state
+  - T.shared-regression
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (1):
+  - L1.rnd-architecture
+```
+
+## v0.15.0 — 2026-12-23
+
+Trust & Validation Hardening Sprint 01 結案：新增候選修補與共用回歸；原模組成熟度不變
+
+```
+ARCHITECTURE DELTA  v0.14.0 -> v0.15.0
+Evidence cutoff: 2026-12-22 -> 2026-12-23
+Added components (1):
+  - rnd.tvh
+Added dependencies (3):
+  - D.RND-31
+  - D.RND-32
+  - D.RND-33
+Glossary terms added (6):
+  - T.evaluation-integrity
+  - T.execution-safety
+  - T.qualification-separation
+  - T.scoped-reinspection
+  - T.serving-boundary
+  - T.temporal-validity
+Glossary capability changes (7):
+  - T.shared-regression components: ['rnd.eiil', 'rnd.ese'] -> ['rnd.eiil', 'rnd.ese', 'rnd.tvh']
+  - T.evaluation-integrity added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.execution-safety added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.qualification-separation added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.scoped-reinspection added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.serving-boundary added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.temporal-validity added: PROTOTYPE / SYNTHETIC_VERIFIED
+Glossary terms changed (1):
+  - T.shared-regression
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (1):
+  - L1.rnd-architecture
+```
+
+## v0.14.0 — 2026-12-23
+
+EVI Round 01 結案：新增驗證層；EDT、EIT、EAO 列為規劃
+
+```
+ARCHITECTURE DELTA  v0.13.0 -> v0.14.0
+Added components (4):
+  - rnd.eao
+  - rnd.edt
+  - rnd.eit
+  - rnd.evi
+Added dependencies (11):
+  - D.RND-20
+  - D.RND-21
+  - D.RND-22
+  - D.RND-23
+  - D.RND-24
+  - D.RND-25
+  - D.RND-26
+  - D.RND-27
+  - D.RND-28
+  - D.RND-29
+  - D.RND-30
+Glossary terms added (12):
+  - T.agent-task-contract
+  - T.blind-evaluation-runner
+  - T.delegated-authorization
+  - T.engineering-digital-twin
+  - T.golden-dataset-registry
+  - T.product-readiness-gate
+  - T.protocol-gateway
+  - T.review-adjudication
+  - T.scoped-state-validation
+  - T.source-authority
+  - T.two-track-sampling
+  - T.validation-portal
+Glossary capability changes (12):
+  - T.agent-task-contract added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.blind-evaluation-runner added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.delegated-authorization added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.engineering-digital-twin added: PLANNED / NOT_VERIFIED
+  - T.golden-dataset-registry added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.product-readiness-gate added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.protocol-gateway added: PLANNED / NOT_VERIFIED
+  - T.review-adjudication added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.scoped-state-validation added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.source-authority added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.two-track-sampling added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.validation-portal added: PROTOTYPE / SYNTHETIC_VERIFIED
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (1):
+  - L1.rnd-architecture
+```
+
+## v0.13.0 — 2026-12-23
+
+ESTE Round 01 結案：ESE、EVTL、TKG 由規劃改為凍結原型
+
+```
+ARCHITECTURE DELTA  v0.12.0 -> v0.13.0
+Changed components (3):
+  - rnd.ese: repository 尚未建立 -> eagle-engineering-state-trust-rnd（本機，無 remote）; catalog.maturity PLANNED -> PROTOTYPE; catalog.verification_level NOT_VERIFIED -> SYNTHETIC_VERIFIED; catalog.basis 任務書已備（Engineering State & Trust Engine Round 01），尚未開始。 -> 合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。; catalog.rounds None -> [{'round': 'Round 01 引擎凍結', 'status': '挑戰前凍結', 'tag': 'est-r01-freeze', 'commit': 'bc0073a', 'date': '2026-12-22'}, {'round': 'Round 01', 'status': '已結案（凍結）', 'tag': 'est-r01-final', 'commit': '9c26c61', 'date': '2026-12-22'}]; catalog.verified_by None -> ['EV-RND-ESTE-TEST']
+  - rnd.evtl: repository 尚未建立 -> eagle-engineering-state-trust-rnd（本機，無 remote）; catalog.maturity PLANNED -> PROTOTYPE; catalog.verification_level NOT_VERIFIED -> SYNTHETIC_VERIFIED; catalog.basis 任務書已備；前身為 EDAI Trust Sprint 與 EIIL 實驗室信任層（皆為合成驗證原型）。 -> 合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。; catalog.rounds None -> [{'round': 'Round 01 引擎凍結', 'status': '挑戰前凍結', 'tag': 'est-r01-freeze', 'commit': 'bc0073a', 'date': '2026-12-22'}, {'round': 'Round 01', 'status': '已結案（凍結）', 'tag': 'est-r01-final', 'commit': '9c26c61', 'date': '2026-12-22'}]; catalog.verified_by None -> ['EV-RND-ESTE-TEST']
+  - rnd.tkg: repository 尚未建立 -> eagle-engineering-state-trust-rnd（本機，無 remote）; catalog.maturity PLANNED -> PROTOTYPE; catalog.verification_level NOT_VERIFIED -> SYNTHETIC_VERIFIED; catalog.basis 任務書已備（Bitemporal Engineering Knowledge Graph），尚未開始。 -> 合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。; catalog.rounds None -> [{'round': 'Round 01 引擎凍結', 'status': '挑戰前凍結', 'tag': 'est-r01-freeze', 'commit': 'bc0073a', 'date': '2026-12-22'}, {'round': 'Round 01', 'status': '已結案（凍結）', 'tag': 'est-r01-final', 'commit': '9c26c61', 'date': '2026-12-22'}]; catalog.verified_by None -> ['EV-RND-ESTE-TEST']
+Status transitions (12):
+  - rnd.ese  implementation: NOT_STARTED -> IMPLEMENTED
+  - rnd.ese  verification: UNVERIFIED -> PARTIAL
+  - rnd.ese  deployment: NOT_DEPLOYED -> LAB_ONLY
+  - rnd.ese  lifecycle: PROPOSED -> FROZEN
+  - rnd.evtl  implementation: NOT_STARTED -> IMPLEMENTED
+  - rnd.evtl  verification: UNVERIFIED -> PARTIAL
+  - rnd.evtl  deployment: NOT_DEPLOYED -> LAB_ONLY
+  - rnd.evtl  lifecycle: PROPOSED -> FROZEN
+  - rnd.tkg  implementation: NOT_STARTED -> IMPLEMENTED
+  - rnd.tkg  verification: UNVERIFIED -> PARTIAL
+  - rnd.tkg  deployment: NOT_DEPLOYED -> LAB_ONLY
+  - rnd.tkg  lifecycle: PROPOSED -> FROZEN
+Changed dependencies (7):
+  - D.RND-11: flow 證據交換契約、授權與稽核（規劃） -> 證據交換契約驗證；授權在讀取時檢查; status PROPOSED -> CURRENT
+  - D.RND-12: flow 當時有效／當時已知的雙時間查詢（規劃） -> 當時有效／當時已知的雙時間查詢; status PROPOSED -> CURRENT
+  - D.RND-13: flow 依當前權限過濾的關聯查詢（規劃） -> 查詢模組內建權限過濾（規劃）；目前由原型頁面後端檢查
+  - D.RND-14: flow 23 項共用回歸案例與已知反例（規劃中的輸入） -> 23 項共用回歸案例；58% 誤判場景的同條件對照; status PROPOSED -> CURRENT
+  - D.RND-15: flow 實體解析與 trustlib 作為信任層前身（規劃） -> 信任測試對照執行凍結的 trustlib；授權層另行實作; status PROPOSED -> CURRENT
+  - D.RND-16: flow 圖面異動、版次、PARTIAL_DIFF 作為失效來源（規劃） -> 只測圖面正規化 adapter；完整差異引擎未執行，影響範圍為模擬; status PROPOSED -> CURRENT
+  - D.RND-18: flow 語音觀測候選（規劃） -> 只測語音欄位 adapter，合成文字; status PROPOSED -> CURRENT
+Glossary capability changes (22):
+  - T.audit-chain components: ['rnd.edai', 'rnd.eiil'] -> ['rnd.edai', 'rnd.eiil', 'rnd.evtl']
+  - T.audit-chain planned_in: ['rnd.evtl'] -> None
+  - T.authorization-cache components: ['rnd.edai', 'rnd.eiil'] -> ['rnd.edai', 'rnd.eiil', 'rnd.evtl']
+  - T.authorization-cache planned_in: ['rnd.evtl'] -> None
+  - T.bitemporal maturity: PLANNED -> PROTOTYPE
+  - T.bitemporal verification_level: NOT_VERIFIED -> SYNTHETIC_VERIFIED
+  - T.bitemporal components: None -> ['rnd.tkg']
+  - T.bitemporal planned_in: ['rnd.tkg'] -> None
+  - T.cic components: ['rnd.eiil'] -> ['rnd.eiil', 'rnd.evtl']
+  - T.cic planned_in: ['rnd.evtl'] -> None
+  - T.human-verification components: ['rnd.edai'] -> ['rnd.edai', 'rnd.evtl']
+  - T.human-verification planned_in: ['rnd.evtl'] -> None
+  - T.invalidation maturity: PLANNED -> PROTOTYPE
+  - T.invalidation verification_level: NOT_VERIFIED -> SYNTHETIC_VERIFIED
+  - T.invalidation components: None -> ['rnd.ese']
+  - T.invalidation planned_in: ['rnd.ese'] -> None
+  - T.multi-dim-state maturity: PLANNED -> PROTOTYPE
+  - T.multi-dim-state verification_level: NOT_VERIFIED -> SYNTHETIC_VERIFIED
+  - T.multi-dim-state components: None -> ['rnd.ese']
+  - T.multi-dim-state planned_in: ['rnd.ese'] -> None
+  - T.shared-regression components: ['rnd.eiil'] -> ['rnd.eiil', 'rnd.ese']
+  - T.shared-regression planned_in: ['rnd.ese'] -> None
+Glossary terms changed (8):
+  - T.audit-chain
+  - T.authorization-cache
+  - T.bitemporal
+  - T.cic
+  - T.human-verification
+  - T.invalidation
+  - T.multi-dim-state
+  - T.shared-regression
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (1):
+  - L1.rnd-architecture
+```
+
 ## v0.12.0 — 2026-12-22
 
 R&D Architecture Catalog: 12 研發模組／共用能力、43 名詞、成熟度與驗證等級、公開內容去除本機路徑與敏感細節

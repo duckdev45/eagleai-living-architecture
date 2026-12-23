@@ -169,6 +169,8 @@ class Arch(object):
         v = self.views[vid]
         if v["type"] in ("change", "compare"):
             return {"view": v, "groups": [], "edges": [], "nodes": {}, "touched": set()}
+        if v["type"] == "stack":
+            return self._resolve_stack(v)
         groups, nodes, order = [], {}, 0
         for g in v.get("groups", []):
             gn, nxt = [], 0
@@ -201,6 +203,21 @@ class Arch(object):
             touched.add(n["comp"])
             touched.update(self.descendants(n["comp"]))
         return {"view": v, "groups": groups, "edges": edges, "nodes": nodes, "touched": touched}
+
+    def _resolve_stack(self, v):
+        """No lines, but the same node records, so the component table, commits and affected views work as elsewhere."""
+        from .stack import component_ids
+        nodes, touched = {}, set()
+        for cid in component_ids(v):
+            if cid in nodes:
+                continue
+            e, c = self.eff(cid), self.comps[cid]
+            nodes[cid] = {"key": cid, "comp": cid, "label": c["name"], "summary": c["summary"], "cls": self.classify(cid),
+                          "impl": e["implementation_status"], "ver": e["verification_status"], "dep": e["deployment_status"],
+                          "life": e["lifecycle_status"], "order": len(nodes)}
+            touched.add(cid)
+            touched.update(self.descendants(cid))
+        return {"view": v, "groups": [], "edges": [], "nodes": nodes, "touched": touched}
 
     def _resolve_edges(self, v, nodes):
         by_comp = {}

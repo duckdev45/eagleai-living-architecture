@@ -13,3 +13,8 @@
 {"digest":"9a28ca9fbfd39c388ebb51bdf4be0ba0750c8f0c70c00afba0fd790678333bcc","note":"Chandra OCR 首輪重掃完成＋驗算不過的列加註 ERP 合約明細","patch_id":"chandra-ocr-erp-annotation-20261220-1","version":"0.11.0"}
 {"digest":"597476d141f395cce5633489f01258c69a050d0b448bc932f056e2165f1148ab","note":"ERP 加註接進每日 nightly_ingest","patch_id":"chandra-ocr-erp-nightly-20261220-1","version":"0.11.0"}
 {"digest":"896ce2c0d8802967491a320a520beaab8f41940a67e8456af1160010541291a8","note":"R&D Architecture Catalog: 12 研發模組／共用能力、43 名詞、成熟度與驗證等級、公開內容去除本機路徑與敏感細節","patch_id":"rnd-catalog-20261222-01","version":"0.12.0"}
+{"digest":"2e95ffd3a1b4ff2906c781055858f83fc2a5f8be51c9206bd7ac7cb5dc8d5e56","note":"ESTE Round 01 結案：ESE、EVTL、TKG 由規劃改為凍結原型","patch_id":"este-r01-closeout-20261222-02","version":"0.13.0"}
+{"digest":"1b16791c564f9d99ceb9e466d72f3e78ccd83b35ad77a6795fa984a02fe6f135","note":"EVI Round 01 結案：新增驗證層；EDT、EIT、EAO 列為規劃","patch_id":"evi-r01-closeout-20261222-01","version":"0.14.0"}
+{"digest":"74dfc91af845134a54b977e981245c7faaed8fe43f6ad9fae17d813725e3f0a2","note":"Trust & Validation Hardening Sprint 01 結案：新增候選修補與共用回歸；原模組成熟度不變","patch_id":"tvh-s01-closeout-20261223-01","version":"0.15.0"}
+{"digest":"f34853db1cdb3ee5e54a1b9b0260b2a243a0ef428f195dbb621c36021e6d68a3","note":"Engineering Digital Twin Round 01 結案：由規劃改為部分驗證的合成原型；其他模組成熟度不變","patch_id":"edt-r01-closeout-20261223-01","version":"0.16.0"}
+{"digest":"7192a814d501027c5a0d0cb04ab3d2cc994579a406bd62e51186430dd4430084","note":"首頁改為兩個分頁：EDT（Lab 目前在做什麼、工程數位孿生分層）與 Agent Core（runtime 流程、實際應用）；Agent Core、PMS Agent API、Procore 模組狀態更新到 12/23","patch_id":"lead-current-architecture-20261223-02","version":"0.17.0"}

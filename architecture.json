@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.12.0",
+    "architecture_version": "0.17.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-22",
-    "evidence_cutoff": "2026-12-22",
+    "last_updated": "2026-12-23",
+    "evidence_cutoff": "2026-12-23",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -253,28 +253,27 @@
     {
       "id": "ext.procore",
       "name": "Procore",
-      "summary": "Push 的目標系統；目前沒有任何整合與存取",
-      "description": "外部系統本身存在，但 App／PMS／Web／DB 都沒有 Procore 程式或 schema，Mac mini 沒有憑證或 sandbox。",
+      "summary": "PMS 推送報告與觀察項的外部系統",
+      "description": "外部系統。PMS 已有連線與推送程式，尚無實際送出的證據。",
       "layer": "external",
       "kind": "external",
-      "responsibility": "Phase 0「Push to Procore」的目標。",
+      "responsibility": "接收經核准的報告 PDF 與觀察項。",
       "repository": "n/a (SaaS)",
       "source_path": "n/a",
       "commit": "NOT_APPLICABLE",
       "execution_environment": "EXTERNAL_SAAS",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "status_basis": "僅 Phase 0 目標；整合尚無任何實作",
-      "last_verified": "2026-12-14",
-      "last_verified_basis": "REPORT",
+      "implementation_status": "NOT_APPLICABLE",
+      "verification_status": "NOT_APPLICABLE",
+      "deployment_status": "NOT_APPLICABLE",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-FR-DISC-INVENTORY",
-        "EV-FR-DISC-CAPABILITY"
+        "EV-PMS-AGENT-1223",
+        "EV-PMS-AGENT-DEPLOY-1223"
       ],
       "known_limitations": [
-        "帳號、sandbox、專案對照來源與負責人未定（OPEN-QUESTIONS P0）"
+        "測試帳號、測試案場與專案對應尚未備妥"
       ],
       "owner": null
     },
@@ -2778,33 +2777,31 @@
     {
       "id": "target.fr-procore-adapter",
       "name": "Procore 推送 adapter",
-      "summary": "mapping、預覽、推送紀錄、可重送",
-      "description": "契約已定為：後端依已發行版次＋同版 PDF＋產品 mapping 建 Export Plan，核准後執行，opId 去重、UNKNOWN 先對帳（ADR-0007 提案）。執行位置（PMS 或 sandbox 服務）未定。",
+      "summary": "帳號連結、專案對應、推送 PDF、開觀察項",
+      "description": "實作在 PMS 的 Procore 模組，經 Agent 核准流程執行：報告 PDF 與單一觀察項是兩種獨立動作，步驟編號固定，結果不明時先對帳、不重送。",
       "layer": "product",
       "kind": "function",
       "responsibility": "把報告或觀察項推到 Procore，並留下可對帳的紀錄。",
-      "repository": "UNKNOWN",
-      "source_path": "UNKNOWN",
-      "commit": "UNKNOWN",
+      "repository": "gitlab eagle-ai/pms/fullstack/pms",
+      "source_path": "server/src/modules/procore",
+      "commit": "a7f5c4c9",
       "execution_environment": "AWS",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "UNKNOWN",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-FR-DISC-CAPABILITY",
-        "EV-FR-DISC-OPTIONS",
-        "EV-ADR-0004",
-        "EV-ADR-0007",
-        "EV-SANDBOX-PROCORE"
+        "EV-PMS-AGENT-1223",
+        "EV-PMS-AGENT-DEPLOY-1223"
       ],
       "known_limitations": [
-        "提案，未核准；目的位置 D-PC-1 與 opId 存放 D-PC-2 未決",
-        "sandbox 展示存在（prod.sandbox-procore-upload），尚未達正式整合（細節不公開）"
+        "驗證 UNKNOWN：沒有實際送到 Procore 的證據；repo 有單元測試，本輪沒有執行",
+        "產品端尚無操作入口的證據"
       ],
-      "owner": null
+      "owner": null,
+      "branch": "origin/prd"
     },
     {
       "id": "target.fr-canonical-renderer",
@@ -2871,11 +2868,11 @@
       "known_limitations": [
         "Slice 1 只在本機分支（f94800a）、未推送／MR、未部署；產品內 install／typecheck／lint／test（443/443）／build 已 exit 0，但仍只有 mock 驗證",
         "沒有 route handler 與 React UI（前端負責人）；ALIGN-J 項目未對齊",
-        "Slice 3 的 approvals／executions／procore port 只有介面，呼叫即 NotInSliceError；PMS Agent API 未存在",
         "最新修訂版以 report/query 的 reportNo＋revision 推算（列表無 parentId，ALIGN-L 2／X2）；預簽章 URL 是否每次重簽待 後端負責人確認",
         "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決：route 接真實模型前不得送真實報告",
         "Phase 1 才考慮抽成 eagle-agent-service",
-        "sandbox vendored 版（f73b8bf）已含 route、React UI、真實模型 adapter、runtime 綁定 metadata 與歷史投影；本分支未同步（GAP-026）"
+        "產品分支的 approvals／executions／procore 只有介面；PMS Agent API 已上線，產品端尚未接",
+        "sandbox 版（0b59295）已遠超本分支，未同步（GAP-026）"
       ],
       "owner": "Duck",
       "approved_by": "ADR-0006",
@@ -3055,32 +3052,34 @@
     {
       "id": "target.pms-agent-api",
       "name": "PMS Agent API",
-      "summary": "/v1/agent/*：Threads、Approvals、Executions、Activity",
+      "summary": "核准、執行、活動與對話；已在 PMS 上線",
       "description": "可信後端保存 ApprovalRequest 與 Execution；decision 與 execution 皆以使用者 token 重新驗證權限、digest、版次、期限。",
       "layer": "product",
       "kind": "service",
       "responsibility": "Agent 對話保存、核准與執行分離的狀態正本、idempotency／opId／對帳、稽核紀錄。",
-      "repository": "UNKNOWN",
-      "source_path": "UNKNOWN",
-      "commit": "UNKNOWN",
+      "repository": "gitlab eagle-ai/pms/fullstack/pms",
+      "source_path": "server/src/modules/agent",
+      "commit": "a7f5c4c9",
       "execution_environment": "AWS",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-AGENT-CORE-SPEC",
-        "EV-ADR-0007",
-        "EV-ADR-0008"
+        "EV-PMS-AGENT-1223",
+        "EV-PMS-AGENT-DEPLOY-1223",
+        "EV-PMS-AGENT-READ-1221"
       ],
       "known_limitations": [
-        "提案：介面待 後端負責人對齊；表結構與模組位置由 後端負責人決定",
-        "Procore 執行放 PMS 或呼叫 sandbox 服務未定（ALIGN-L 1）",
-        "Thread／Audit 保存期限未定（後端負責人＋資料治理）"
+        "產品端（FR Web、App）尚未使用；sandbox 只在本機測試模式讀取",
+        "核准、執行、對帳與對話寫入沒有實測",
+        "repo 有單元測試，本輪沒有執行"
       ],
-      "owner": null
+      "owner": null,
+      "branch": "origin/prd",
+      "status_basis": "PMS 三個環境的映像都含這個模組；DEV 唯讀端點驗收 7 次呼叫全部成功（依報告）。核准與執行沒有實測。"
     },
     {
       "id": "prod.sandbox-procore-upload",
@@ -3114,23 +3113,23 @@
     {
       "id": "sbx.fr-agent-integration",
       "name": "FR Agent Sandbox",
-      "summary": "sandbox FR Agent：改寫、新增觀察、多步續跑、Push（mock）；已凍結",
-      "description": "React UI 接 vendored agent-core（純 TS、in-process tools、BackendPort）。工具分 Read／Client-Draft／Server Action；兩個 Client-Draft 工具的模型輸入只有業務欄位，proposalId 與 base 由 runtime 綁定，送給模型的歷史經過投影；Accept／Undo 結果由編輯器決定，不再呼叫模型；多步續跑由模型標示、瀏覽器設上限。Backend 預設 mock（approvals／executions／procore）；pms-dev 唯讀模式只在 loopback 且拒絕真實模型。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型。責任分工見 ADR-0009。",
+      "summary": "sandbox FR Agent：查詢、提案編輯、Procore 核准（模擬後端）",
+      "description": "每次請求先以使用者身分重新驗證情境，再決定本輪可用工具；模型選工具、讀資料、回答；提案的編號與基準版本由 runtime 綁定並先檢查；草稿修改由人接受或捨棄，Procore 動作一張卡一個核准。後端預設是模擬；PMS DEV 模式只限本機，一般對話拒絕真實模型。12/16 凍結後又加入多處編輯、復原同步、單筆觀察項核准與對話保存（模擬）。責任分工見 ADR-0009。",
       "layer": "product",
       "kind": "function",
-      "responsibility": "FR Agent POC 的凍結實作；其 Agent Core schema、wire contract、integration examples 是目前的整合基準（GAP-026）",
+      "responsibility": "FR Agent 目前的實作與整合試驗場；Agent Core 契約的整合基準仍是 f73b8bf（GAP-026）",
       "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
       "source_path": "frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent",
-      "branch": "origin/dev（5ef3f08 合併，tree 相同）",
-      "commit": "f73b8bf",
-      "execution_environment": "UNKNOWN",
+      "branch": "origin/dev",
+      "commit": "0b59295",
+      "execution_environment": "AWS",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
-      "deployment_status": "UNKNOWN",
-      "lifecycle_status": "FROZEN",
-      "status_basis": "Freeze：ENGINEERING_BASELINE_READY_FOR_FREEZE／LLM_QUALITY_ACCEPTANCE_PARTIAL／PRODUCTION_INTEGRATION_PENDING。vitest 250/250（子集）、隔離 e2e 62/62 兩次（mock）；最後一次 runtime metadata 修正後的真實模型定點驗收 3/4（4 情境、9 次呼叫）；34 案 smoke subset 未跑；Stage 3A PMS DEV live 17/23 PARTIAL",
-      "last_verified": "2026-12-16",
-      "last_verified_basis": "REPORT",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "EXPERIMENTAL",
+      "status_basis": "DEV 站執行 0b59295。本機重跑 agent-core 244/244、可執行的 server 測試 152/152，都是 mock 模型與合成資料；瀏覽器 e2e 與真實模型在這一版沒有重跑。最後一次真實模型定點驗收是凍結版 3/4（4 情境）。",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-SBX-FR-SLICE2-TESTS",
         "EV-SBX-FR-SLICE2-BROWSER",
@@ -3139,21 +3138,23 @@
         "EV-SBX-FR-DEV-DEPLOY",
         "EV-ADR-0009",
         "EV-DUCK-1216-HANDOFF",
-        "EV-DUCK-1216-KD-DECISIONS"
+        "EV-DUCK-1216-KD-DECISIONS",
+        "EV-SBX-AGENT-1223",
+        "EV-SBX-AGENT-1223-TEST",
+        "EV-SBX-DEPLOY-1223"
       ],
       "known_limitations": [
-        "部署 UNKNOWN：f73b8bf 經 5ef3f08 合入 dev（tree 相同），DEV 部署 job 成功；站台實際執行的版本未確認",
+        "只部署在 DEV 示範站，不是正式產品；站上目前用模擬或真實模型未確認",
+        "核准、執行與對話保存預設走模擬後端；PMS 正式 API 只在本機測試模式讀過，沒有寫入",
+        "沒有獨立的任務規劃、證據充分性檢查與覆蓋率",
+        "照片只讀得到基本資訊，讀不到影像、圖紙與 PDF 內容",
         "語意保留（F5）OPEN：真實模型改寫偶有語意擴張，確定性提示只警示、不攔截",
-        "Accept 後在紙面上 Undo 不寫回對話歷史，模型可能誤判上一輪的回答（OPEN）",
         "假版本警告在 runtime 綁定後只有小樣本改善，持續追蹤",
         "34 案 smoke subset 未跑（需預算授權）；舊 Stage 2 分數因 prompt 身分改變作廢",
         "跨報告 hand-off 之後的多步只處理定位的那一項",
         "SEC-1b OPEN（P0）：Demo 對外分享前必須完成，不阻擋內部 Integration Agreement（細節不公開）",
-        "正式 PMS 資料外送授權仍待決；PMS 模式拒絕真實模型",
-        "未接 FR Web、PMS /v1/agent/*、真實 Procore；mock 狀態存在 server memory，沒有 Threads API",
-        "Procore 目的位置與 opId 存放（D-PC-1、D-PC-2）未決；正式環境決定前 execution 一律 REFUSED",
-        "Push 用 PDF 為後端合成 bytes；正式來源 ALIGN-L 11（Web 產生後上傳）未實作",
-        "sandbox agent-core 已遠超產品分支 f94800a；正式產品的 canonical module 位置待 前後端負責人對齊（GAP-026）"
+        "一般對話在 PMS 模式拒絕真實模型；只有指定的一份 DEV 測試草稿可明確授權使用。正式資料外送仍待核准",
+        "正式產品的模組位置待前後端負責人對齊；產品 repo 沒有這份程式（GAP-026）"
       ],
       "owner": "Duck"
     },
@@ -3766,27 +3767,34 @@
     {
       "id": "rnd.ese",
       "name": "工程狀態引擎 ESE",
-      "summary": "多維工程狀態、證據失效與重算（規劃中）",
-      "description": "規劃：施工觀測、品質、圖面適用性、證據、工程量、估驗佐證、核准分開記錄；來源變更時沿依賴找出要重驗或降級的結論，保留歷史。",
+      "summary": "多維工程狀態、證據失效與重算（Round 01 凍結原型）",
+      "description": "施工觀測、品質、圖面適用性、證據、工程量、估驗佐證、核准分開記錄；來源變更時沿依賴找出要重驗或降級的結論，保留歷史。",
       "layer": "mini-rnd",
       "kind": "function",
       "responsibility": "提供可重播、可驗證的多維工程狀態與證據失效傳遞；歷史通過保留，目前適用性可降級。",
-      "repository": "尚未建立",
+      "repository": "eagle-engineering-state-trust-rnd（本機，無 remote）",
       "source_path": "LOCAL_ONLY",
-      "commit": "NOT_APPLICABLE",
+      "commit": "9c26c61",
       "execution_environment": "MINI_CLI",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-22",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-EST-BRIEF",
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
       "known_limitations": [
-        "只有任務書，尚未開始",
-        "真實資料試點不在範圍"
+        "題目與引擎出自同一作者，修正後尚無新的盲測",
+        "凍結版 3 個 gate 未過：授權、數量加總（正式挑戰抓到）、改版後覆核重開（挑戰後發現）；修正只列 POST_BLIND，不取代正式結果",
+        "研究原型，不可用於正式環境",
+        "只用合成資料，人員與核准皆為模擬",
+        "圖面沒有提供影響範圍時，合法通過的召回會下降、重作誤報會增加",
+        "圖面影響範圍為模擬輸出，完整差異引擎未執行",
+        "EVI Round 01 另發現一項 P0，凍結引擎未修復（細節不公開）"
       ],
       "owner": "Duck",
       "catalog": {
@@ -3795,42 +3803,68 @@
         "abbr": "ESE",
         "name_zh": "工程狀態引擎",
         "scope": "多維工程狀態、證據依賴與失效傳遞、部分完成與工程量佐證、重播與 checkpoint。",
-        "maturity": "PLANNED",
-        "verification_level": "NOT_VERIFIED",
-        "basis": "任務書已備（Engineering State & Trust Engine Round 01），尚未開始。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。",
         "started": "2026-12-22",
         "out_of_scope": "不判定付款，不寫入正式系統。",
         "terms": [
           "T.multi-dim-state",
           "T.invalidation",
           "T.shared-regression"
+        ],
+        "verified_by": [
+          "EV-RND-ESTE-TEST"
+        ],
+        "rounds": [
+          {
+            "round": "Round 01 引擎凍結",
+            "status": "挑戰前凍結",
+            "tag": "est-r01-freeze",
+            "commit": "bc0073a",
+            "date": "2026-12-22"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（凍結）",
+            "tag": "est-r01-final",
+            "commit": "9c26c61",
+            "date": "2026-12-22"
+          }
         ]
-      }
+      },
+      "status_basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。"
     },
     {
       "id": "rnd.evtl",
       "name": "證據與信任層 EVTL",
-      "summary": "共用證據交換契約、授權與人工確認（規劃中）",
-      "description": "規劃：各產品與引擎共用證據交換契約、授權（含快取與撤銷）、可信人工確認與稽核，各自保留資料模型。",
+      "summary": "共用證據交換契約、授權與模擬人工確認（Round 01 凍結原型）",
+      "description": "證據交換契約、授權（含快取與撤銷）、模擬人工確認與稽核；各產品與引擎保留自己的資料模型。",
       "layer": "mini-rnd",
       "kind": "function",
       "responsibility": "共用的證據與信任底層：誰說的、何時有效、誰能看、誰確認過。",
-      "repository": "尚未建立",
+      "repository": "eagle-engineering-state-trust-rnd（本機，無 remote）",
       "source_path": "LOCAL_ONLY",
-      "commit": "NOT_APPLICABLE",
+      "commit": "9c26c61",
       "execution_environment": "MINI_CLI",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-22",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-EST-BRIEF",
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
       "known_limitations": [
-        "只有任務書，尚未開始",
-        "可信身分（IdP）與受保護的信任根未決定"
+        "題目與引擎出自同一作者，修正後尚無新的盲測",
+        "凍結版 3 個 gate 未過：授權、數量加總（正式挑戰抓到）、改版後覆核重開（挑戰後發現）；修正只列 POST_BLIND，不取代正式結果",
+        "研究原型，不可用於正式環境",
+        "只用合成資料，人員與核准皆為模擬",
+        "可信身分（IdP）與受保護的信任根未決定",
+        "人工確認只以模擬身分驗證流程"
       ],
       "owner": "Duck",
       "catalog": {
@@ -3839,9 +3873,9 @@
         "abbr": "EVTL",
         "name_zh": "證據與信任層",
         "scope": "證據交換契約、授權與撤銷、可信人工確認、稽核紀錄；權限沿依賴傳遞。",
-        "maturity": "PLANNED",
-        "verification_level": "NOT_VERIFIED",
-        "basis": "任務書已備；前身為 EDAI Trust Sprint 與 EIIL 實驗室信任層（皆為合成驗證原型）。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。",
         "started": "2026-12-22",
         "out_of_scope": "不強迫產品共用實體資料表。",
         "terms": [
@@ -3849,32 +3883,59 @@
           "T.authorization-cache",
           "T.human-verification",
           "T.audit-chain"
+        ],
+        "verified_by": [
+          "EV-RND-ESTE-TEST"
+        ],
+        "rounds": [
+          {
+            "round": "Round 01 引擎凍結",
+            "status": "挑戰前凍結",
+            "tag": "est-r01-freeze",
+            "commit": "bc0073a",
+            "date": "2026-12-22"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（凍結）",
+            "tag": "est-r01-final",
+            "commit": "9c26c61",
+            "date": "2026-12-22"
+          }
         ]
-      }
+      },
+      "status_basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。"
     },
     {
       "id": "rnd.tkg",
       "name": "時態知識圖譜 TKG",
-      "summary": "雙時間工程知識查詢（規劃中）",
-      "description": "規劃：同時記錄有效時間與記錄時間，追加更正、不改歷史；查詢受當前權限限制。不預設需要新的圖資料庫。",
+      "summary": "雙時間工程紀錄查詢（Round 01 凍結原型）",
+      "description": "同時記錄有效時間與記錄時間，追加更正、不改歷史。以關聯式資料表實作，沒有使用圖資料庫。",
       "layer": "mini-rnd",
       "kind": "function",
       "responsibility": "回答「工程當時有效的是什麼」與「系統當時知道什麼」，並支援影響範圍查詢。",
-      "repository": "尚未建立",
+      "repository": "eagle-engineering-state-trust-rnd（本機，無 remote）",
       "source_path": "LOCAL_ONLY",
-      "commit": "NOT_APPLICABLE",
+      "commit": "9c26c61",
       "execution_environment": "MINI_CLI",
-      "implementation_status": "NOT_STARTED",
-      "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": null,
-      "last_verified_basis": "NONE",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-22",
+      "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-EST-BRIEF",
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
       "known_limitations": [
-        "只有任務書，尚未開始"
+        "題目與引擎出自同一作者，修正後尚無新的盲測",
+        "凍結版 3 個 gate 未過：授權、數量加總（正式挑戰抓到）、改版後覆核重開（挑戰後發現）；修正只列 POST_BLIND，不取代正式結果",
+        "研究原型，不可用於正式環境",
+        "只用合成資料，人員與核准皆為模擬",
+        "遞迴影響查詢會隨事件數變慢",
+        "單一主機、單一寫入程序"
       ],
       "owner": "Duck",
       "catalog": {
@@ -3883,13 +3944,344 @@
         "abbr": "TKG",
         "name_zh": "時態知識圖譜",
         "scope": "雙時間（有效時間、記錄時間）工程知識查詢、版次與更正歷史、依權限過濾的關聯查詢。",
-        "maturity": "PLANNED",
-        "verification_level": "NOT_VERIFIED",
-        "basis": "任務書已備（Bitemporal Engineering Knowledge Graph），尚未開始。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。",
         "started": "2026-12-22",
         "out_of_scope": "不預設採用新的圖資料庫。",
         "terms": [
           "T.bitemporal"
+        ],
+        "verified_by": [
+          "EV-RND-ESTE-TEST"
+        ],
+        "rounds": [
+          {
+            "round": "Round 01 引擎凍結",
+            "status": "挑戰前凍結",
+            "tag": "est-r01-freeze",
+            "commit": "bc0073a",
+            "date": "2026-12-22"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（凍結）",
+            "tag": "est-r01-final",
+            "commit": "9c26c61",
+            "date": "2026-12-22"
+          }
+        ]
+      },
+      "status_basis": "合成資料：80 項測試通過；凍結後正式挑戰 172 案只跑一次，凍結版 3 個 gate 未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。"
+    },
+    {
+      "id": "rnd.evi",
+      "name": "驗證智慧 EVI",
+      "summary": "跨模組共用的盲審、封存、評分與產品 gate（Round 01 凍結原型）",
+      "description": "橫向驗證層：發題、兩人盲審、裁決、資料集封存、版本比較、選樣與產品 gate。各模組保留自己的資料、引擎與權威。",
+      "layer": "mini-rnd",
+      "source_path": "LOCAL_ONLY",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "kind": "repo",
+      "responsibility": "判斷研發結果能否採信，不成為工程資料或核准的權威。",
+      "repository": "eagle-validation-intelligence-rnd（本機，無 remote）",
+      "commit": "f6b7b01",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-22",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST",
+        "EV-RND-EVI-BRIEF"
+      ],
+      "known_limitations": [
+        "正式挑戰 8 個 gate 未過：封存資料、審查流程、授權、評分、合法工作不受阻、工程狀態、資料層權威、跨組織信任；修正只列 POST_BLIND，不取代正式結果",
+        "平台與題目出自同一作者，沒有獨立審查，也沒有新的盲測",
+        "六個領域使用模擬輸出，沒有執行各模組引擎；實際執行的只有凍結的狀態引擎與信任函式庫的授權判斷",
+        "審查者、組織與身分都是模擬；人工時間沒有實測",
+        "Agent 協作是本機模擬，沒有驗證 MCP 或 A2A 相容性",
+        "研究原型，不可用於正式環境"
+      ],
+      "status_basis": "合成資料：76 項測試通過；凍結後正式挑戰 125 題只跑一次，111 通過、12 答錯、2 執行失敗，16 個 gate 有 8 個未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。",
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "EagleAI Validation Intelligence",
+        "abbr": "EVI",
+        "name_zh": "驗證智慧",
+        "scope": "共用審查契約、盲審與裁決、資料集封存、選樣、評分比較、產品 gate、跨層狀態與授權驗證。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料：76 項測試通過；凍結後正式挑戰 125 題只跑一次，111 通過、12 答錯、2 執行失敗，16 個 gate 有 8 個未過；修正後同題重跑列為 POST_BLIND，不是新的盲測；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-22",
+        "out_of_scope": "不接真實資料、不核准工程或付款、不取代各模組的專業判斷。",
+        "rounds": [
+          {
+            "round": "Round 01 平台凍結",
+            "status": "挑戰前凍結",
+            "tag": "evi-r01-freeze",
+            "commit": "3d59390",
+            "date": "2026-12-22"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（凍結）",
+            "tag": "evi-r01-final",
+            "commit": "f6b7b01",
+            "date": "2026-12-22"
+          }
+        ],
+        "terms": [
+          "T.golden-dataset-registry",
+          "T.review-adjudication",
+          "T.blind-evaluation-runner",
+          "T.two-track-sampling",
+          "T.product-readiness-gate",
+          "T.validation-portal",
+          "T.source-authority",
+          "T.scoped-state-validation",
+          "T.delegated-authorization",
+          "T.agent-task-contract",
+          "T.frozen-challenge",
+          "T.post-blind",
+          "T.mutation-testing"
+        ],
+        "verified_by": [
+          "EV-RND-EVI-TEST"
+        ]
+      }
+    },
+    {
+      "id": "rnd.edt",
+      "name": "工程孿生 EDT",
+      "summary": "由事件重建的工程狀態原型（Round 01 凍結，部分驗證）",
+      "description": "把圖面、查驗、缺失、數量、人工決定與通知存成事件，算出每個位置目前能相信什麼、依據是什麼、還有什麼不知道。不是 BIM 或 3D 檢視器。",
+      "layer": "mini-rnd",
+      "source_path": "LOCAL_ONLY",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "kind": "repo",
+      "responsibility": "提供唯讀的工程狀態投影、影響範圍與重建原型；不擁有來源資料，也不代人決定。",
+      "repository": "eagle-engineering-digital-twin-rnd（本機，無 remote）",
+      "commit": "d098c4e",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-EDT",
+        "EV-RND-EDT-TEST"
+      ],
+      "known_limitations": [
+        "結案等級為部分驗證：安全重建與正式挑戰兩個 gate 未通過，六個只算部分通過",
+        "引擎、題目與評估器出自同一作者，尚未獨立審查",
+        "編號規則尚未確認，成績只在合成假設下成立",
+        "圖面比對、影像、語音、3D 位置與合約擷取都是模擬輸入，不代表已完成整合",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Engineering Digital Twin",
+        "abbr": "EDT",
+        "name_zh": "工程數位孿生",
+        "scope": "圖面多對多適用與改版影響、多軸工程狀態、雙時間查詢、決定與通知事件、核對後重建、授權出口、本機檢視原型。",
+        "out_of_scope": "不接真實資料、不部署、不自動核准或派工、不判斷付款、不定案公司編號規則。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 500 題只跑一次：491 題通過、1 題漏擋、8 題執行失敗；16 個 gate 中 8 通過、6 部分通過、2 未通過（安全重建、正式挑戰）。引擎、題目與評估器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-23",
+        "rounds": [
+          {
+            "round": "Round 01 凍結",
+            "status": "挑戰前凍結",
+            "tag": "edt-r01-freeze",
+            "commit": "d59257d",
+            "date": "2026-12-23"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（部分驗證）",
+            "tag": "edt-r01-final",
+            "commit": "d098c4e",
+            "date": "2026-12-23"
+          }
+        ],
+        "terms": [
+          "T.engineering-digital-twin",
+          "T.drawing-applicability",
+          "T.decision-ledger",
+          "T.delivery-ledger",
+          "T.verified-rebuild",
+          "T.bitemporal",
+          "T.multi-dim-state",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.shared-regression"
+        ],
+        "verified_by": [
+          "EV-RND-EDT-TEST"
+        ]
+      },
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 500 題只跑一次：491 題通過、1 題漏擋、8 題執行失敗；16 個 gate 中 8 通過、6 部分通過、2 未通過（安全重建、正式挑戰）。引擎、題目與評估器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。"
+    },
+    {
+      "id": "rnd.eit",
+      "name": "工程身分信任 EIT",
+      "summary": "工程身分與信任（規劃中，尚未開始）",
+      "description": "規劃：可信登入、專案身分、專業資格、委派與跨組織授權。",
+      "layer": "mini-rnd",
+      "source_path": "LOCAL_ONLY",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "kind": "function",
+      "responsibility": "回答誰、在何時、哪個專案、能做何事。",
+      "repository": "尚未建立",
+      "commit": "NOT_APPLICABLE",
+      "implementation_status": "NOT_STARTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "PROPOSED",
+      "last_verified": null,
+      "last_verified_basis": "NONE",
+      "evidence": [
+        "EV-RND-EVI-BRIEF"
+      ],
+      "known_limitations": [
+        "尚未開始，等待批准",
+        "只有任務書中的定位；EVI Round 01 只驗證合成契約，不代表本模組已開始。"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Engineering Identity & Trust",
+        "abbr": "EIT",
+        "name_zh": "工程身分與信任",
+        "scope": "可信登入、專案身分、專業資格、委派與跨組織授權。",
+        "maturity": "PLANNED",
+        "verification_level": "NOT_VERIFIED",
+        "basis": "只有任務書中的定位；EVI Round 01 只驗證合成契約，不代表本模組已開始。",
+        "started": "2026-12-22",
+        "out_of_scope": "不取代既有正式系統。",
+        "terms": []
+      }
+    },
+    {
+      "id": "rnd.eao",
+      "name": "Agent 協作 EAO",
+      "summary": "Agent 協作層（規劃中，尚未開始）",
+      "description": "規劃：Agent 任務、最小資料範圍、證據與結果交換。",
+      "layer": "mini-rnd",
+      "source_path": "LOCAL_ONLY",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "kind": "function",
+      "responsibility": "派工與回收結果；結果一律是候選。",
+      "repository": "尚未建立",
+      "commit": "NOT_APPLICABLE",
+      "implementation_status": "NOT_STARTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "PROPOSED",
+      "last_verified": null,
+      "last_verified_basis": "NONE",
+      "evidence": [
+        "EV-RND-EVI-BRIEF"
+      ],
+      "known_limitations": [
+        "尚未開始，等待批准",
+        "只有任務書中的定位；EVI Round 01 只驗證合成契約，不代表本模組已開始。"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "EagleAI Agent Orchestration",
+        "abbr": "EAO",
+        "name_zh": "Agent 協作層",
+        "scope": "Agent 任務、最小資料範圍、證據與結果交換。",
+        "maturity": "PLANNED",
+        "verification_level": "NOT_VERIFIED",
+        "basis": "只有任務書中的定位；EVI Round 01 只驗證合成契約，不代表本模組已開始。",
+        "started": "2026-12-22",
+        "out_of_scope": "不取代既有正式系統。",
+        "terms": [
+          "T.protocol-gateway"
+        ]
+      }
+    },
+    {
+      "id": "rnd.tvh",
+      "name": "信任驗證強化 TVH",
+      "summary": "修補研發底層的候選版與共用回歸包（Sprint 01 凍結原型，尚未合併）",
+      "description": "在隔離副本修補信任、工程狀態與驗證三個模組的已知缺陷，並以同一批題比較原版、結案版與候選版。原模組的凍結版本與歷史成績不變。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供可審查的候選 patch、可攜回歸包與證據；不自行合併。",
+      "repository": "eagle-trust-validation-hardening-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "19df984",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-TVH",
+        "EV-RND-TVH-TEST"
+      ],
+      "status_basis": "合成資料；候選修補只在隔離副本。凍結後正式新題有效 171 題只跑一次，全部通過；16 個 gate 中 12 通過、3 部分通過、1 無法核對，整體為部分強化。出題與修補是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "整體為部分強化：一項 P0 無法安全核對，三個 gate 只算部分通過",
+        "修補、題目與評估器出自同一作者，尚未獨立審查",
+        "候選 patch 沒有合併；原模組的凍結版本仍保留已知缺陷",
+        "身分、簽章、工程紀錄與工程量都是合成資料，沒有驗證真實圖面影響範圍",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "LAB",
+        "name_en": "Trust & Validation Hardening",
+        "abbr": "TVH",
+        "name_zh": "信任驗證強化",
+        "scope": "根因修補候選、共用回歸包、證據時間有效性、局部重查、資格與委派、評分完整性、一致出口、執行保護。",
+        "out_of_scope": "不合併、不部署、不接真實資料、不取代獨立審查。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料；候選修補只在隔離副本。凍結後正式新題有效 171 題只跑一次，全部通過；16 個 gate 中 12 通過、3 部分通過、1 無法核對，整體為部分強化。出題與修補是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-23",
+        "rounds": [
+          {
+            "round": "Sprint 01 候選凍結",
+            "status": "挑戰前凍結",
+            "tag": "tvh-s01-freeze",
+            "commit": "740902a",
+            "date": "2026-12-23"
+          },
+          {
+            "round": "Sprint 01",
+            "status": "已結案（部分強化）",
+            "tag": "tvh-s01-final",
+            "commit": "19df984",
+            "date": "2026-12-23"
+          }
+        ],
+        "terms": [
+          "T.temporal-validity",
+          "T.scoped-reinspection",
+          "T.qualification-separation",
+          "T.evaluation-integrity",
+          "T.serving-boundary",
+          "T.execution-safety",
+          "T.shared-regression",
+          "T.frozen-challenge",
+          "T.mutation-testing"
+        ],
+        "verified_by": [
+          "EV-RND-TVH-TEST"
         ]
       }
     }
@@ -5413,14 +5805,14 @@
       "target": "ext.procore",
       "type": "writes",
       "flow_kind": "DATA",
-      "flow": "推送報告／觀察項並留下可對帳紀錄",
+      "flow": "推送報告 PDF／開觀察項（程式已上線，尚無實際送出證據）",
       "direction": "SOURCE_TO_TARGET",
       "access": "WRITE",
       "trust_boundary": "TB.PRODUCT-EXTERNAL",
       "evidence": [
-        "EV-FR-DISC-CAPABILITY"
+        "EV-PMS-AGENT-1223"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.T-03",
@@ -5433,9 +5825,9 @@
       "access": "READ",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-FR-DISC-OPTIONS"
+        "EV-PMS-AGENT-1223"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.T-04",
@@ -5712,14 +6104,14 @@
       "target": "target.fr-procore-adapter",
       "type": "calls",
       "flow_kind": "COMMAND",
-      "flow": "核准後執行 Export Plan（Idempotency-Key、opId、對帳）",
+      "flow": "核准後執行（冪等鍵、固定步驟編號、對帳）",
       "direction": "SOURCE_TO_TARGET",
       "access": "EXECUTE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-ADR-0007"
+        "EV-PMS-AGENT-1223"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.FR-46",
@@ -5727,13 +6119,14 @@
       "target": "ext.anthropic",
       "type": "calls",
       "flow_kind": "DATA",
-      "flow": "合成資料的對話與工具結果（Demo 核准範圍；PMS 模式拒絕真實模型）",
+      "flow": "合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿",
       "direction": "BIDIRECTIONAL",
       "access": "READ_WRITE",
       "trust_boundary": "TB.PRODUCT-EXTERNAL",
       "evidence": [
         "EV-SBX-FR-FREEZE",
-        "EV-SBX-FR-DEV-DEPLOY"
+        "EV-SBX-FR-DEV-DEPLOY",
+        "EV-SBX-AGENT-1223"
       ],
       "status": "CURRENT"
     },
@@ -5947,14 +6340,15 @@
       "target": "rnd.evtl",
       "type": "calls",
       "flow_kind": "COMMAND",
-      "flow": "證據交換契約、授權與稽核（規劃）",
+      "flow": "證據交換契約驗證；授權在讀取時檢查",
       "direction": "SOURCE_TO_TARGET",
       "access": "EXECUTE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-12",
@@ -5962,14 +6356,15 @@
       "target": "rnd.tkg",
       "type": "reads",
       "flow_kind": "DATA",
-      "flow": "當時有效／當時已知的雙時間查詢（規劃）",
+      "flow": "當時有效／當時已知的雙時間查詢",
       "direction": "TARGET_TO_SOURCE",
       "access": "READ",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-13",
@@ -5977,7 +6372,7 @@
       "target": "rnd.evtl",
       "type": "calls",
       "flow_kind": "COMMAND",
-      "flow": "依當前權限過濾的關聯查詢（規劃）",
+      "flow": "查詢模組內建權限過濾（規劃）；目前由原型頁面後端檢查",
       "direction": "SOURCE_TO_TARGET",
       "access": "EXECUTE",
       "trust_boundary": "TB.LOCAL",
@@ -5992,14 +6387,15 @@
       "target": "rnd.ese",
       "type": "produces",
       "flow_kind": "FILE",
-      "flow": "23 項共用回歸案例與已知反例（規劃中的輸入）",
+      "flow": "23 項共用回歸案例；58% 誤判場景的同條件對照",
       "direction": "SOURCE_TO_TARGET",
       "access": "NONE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-15",
@@ -6007,14 +6403,15 @@
       "target": "rnd.evtl",
       "type": "produces",
       "flow_kind": "FILE",
-      "flow": "實體解析與 trustlib 作為信任層前身（規劃）",
+      "flow": "信任測試對照執行凍結的 trustlib；授權層另行實作",
       "direction": "SOURCE_TO_TARGET",
       "access": "NONE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-16",
@@ -6022,14 +6419,15 @@
       "target": "rnd.ese",
       "type": "produces",
       "flow_kind": "DATA",
-      "flow": "圖面異動、版次、PARTIAL_DIFF 作為失效來源（規劃）",
+      "flow": "只測圖面正規化 adapter；完整差異引擎未執行，影響範圍為模擬",
       "direction": "SOURCE_TO_TARGET",
       "access": "NONE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-17",
@@ -6052,14 +6450,15 @@
       "target": "rnd.ese",
       "type": "produces",
       "flow_kind": "DATA",
-      "flow": "語音觀測候選（規劃）",
+      "flow": "只測語音欄位 adapter，合成文字",
       "direction": "SOURCE_TO_TARGET",
       "access": "NONE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-RND-EST-BRIEF"
+        "EV-RND-ESTE",
+        "EV-RND-ESTE-TEST"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.RND-19",
@@ -6075,6 +6474,275 @@
         "EV-RND-EST-BRIEF"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "D.RND-20",
+      "source": "rnd.evi",
+      "target": "rnd.ese",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "執行凍結狀態引擎，以合成事件驗證；引擎未修改",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-21",
+      "source": "rnd.evi",
+      "target": "rnd.edai",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "只執行凍結信任函式庫的授權判斷",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-22",
+      "source": "rnd.evi",
+      "target": "rnd.vision",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "照片評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-23",
+      "source": "rnd.evi",
+      "target": "rnd.edi",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "圖面評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-24",
+      "source": "rnd.evi",
+      "target": "rnd.ev3d",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "空間評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-25",
+      "source": "rnd.evi",
+      "target": "rnd.speech",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "語音評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-26",
+      "source": "rnd.evi",
+      "target": "rnd.cintel",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "合約評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-27",
+      "source": "rnd.evi",
+      "target": "rnd.fubot-quality",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "RAG評分介面，只用模擬輸出；沒有執行該模組引擎",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI",
+        "EV-RND-EVI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-28",
+      "source": "rnd.evi",
+      "target": "rnd.edt",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "以共用題庫與 gate 驗證（規劃）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI-BRIEF"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "D.RND-29",
+      "source": "rnd.evi",
+      "target": "rnd.eit",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "以共用題庫與 gate 驗證（規劃）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI-BRIEF"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "D.RND-30",
+      "source": "rnd.evi",
+      "target": "rnd.eao",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "以共用題庫與 gate 驗證（規劃）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EVI-BRIEF"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "D.RND-31",
+      "source": "rnd.tvh",
+      "target": "rnd.edai",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "信任函式庫的候選修補與回歸；原模組未改",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-TVH",
+        "EV-RND-TVH-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-32",
+      "source": "rnd.tvh",
+      "target": "rnd.ese",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "狀態引擎的候選修補與回歸；原模組未改",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-TVH",
+        "EV-RND-TVH-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-33",
+      "source": "rnd.tvh",
+      "target": "rnd.evi",
+      "type": "validates",
+      "flow_kind": "FILE",
+      "flow": "驗證平台的候選修補與回歸；原模組未改",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "NONE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-TVH",
+        "EV-RND-TVH-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-34",
+      "source": "rnd.edt",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "使用候選版的授權與數量規則、出口檢查與回歸題；候選未合併",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDT",
+        "EV-RND-EDT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-35",
+      "source": "rnd.edt",
+      "target": "rnd.edi",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "只用標示為模擬的比對輸出，沒有實跑圖面比對",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDT",
+        "EV-RND-EDT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.T-13",
+      "source": "sbx.fr-agent-integration",
+      "target": "target.pms-agent-api",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "只讀活動與推送狀態（限本機測試模式）",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.CLIENT-SERVER",
+      "evidence": [
+        "EV-SBX-AGENT-1223",
+        "EV-PMS-AGENT-READ-1221"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -7226,7 +7894,7 @@
     {
       "id": "EV-RND-EST-BRIEF",
       "kind": "REPORT_DOC",
-      "title": "Engineering State & Trust Engine Round 01 任務書（規劃，尚未開始）",
+      "title": "Engineering State & Trust Engine Round 01 任務書",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-22",
       "basis": "DIRECT",
@@ -7241,6 +7909,159 @@
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY",
       "note": "任務指示，不是對各模組成熟度的核准"
+    },
+    {
+      "id": "EV-RND-ESTE",
+      "kind": "REPO_COMMIT",
+      "title": "ESTE Round 01 結案（tag est-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-22",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "9c26c61"
+    },
+    {
+      "id": "EV-RND-ESTE-TEST",
+      "kind": "TEST_RESULT",
+      "title": "ESTE Round 01：80 項測試通過；凍結後正式挑戰 172 案一次，凍結版 3 個 gate 未過；修正結果另列 POST_BLIND（合成資料）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-22",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "9c26c61"
+    },
+    {
+      "id": "EV-RND-EVI",
+      "kind": "REPO_COMMIT",
+      "title": "EVI Round 01 結案（tag evi-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-22",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "f6b7b01"
+    },
+    {
+      "id": "EV-RND-EVI-TEST",
+      "kind": "TEST_RESULT",
+      "title": "EVI Round 01：76 項測試；凍結後正式挑戰 125 題一次，111 通過、12 答錯、2 執行失敗，16 個 gate 有 8 個未過；修正後同題重跑列為 POST_BLIND（合成資料）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-22",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "f6b7b01"
+    },
+    {
+      "id": "EV-RND-EVI-BRIEF",
+      "kind": "REPORT_DOC",
+      "title": "EagleAI Validation Intelligence Round 01 任務書 v1.1",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-22",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-RND-TVH",
+      "kind": "REPO_COMMIT",
+      "title": "Trust & Validation Hardening Sprint 01 結案（tag tvh-s01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "19df984"
+    },
+    {
+      "id": "EV-RND-TVH-TEST",
+      "kind": "TEST_RESULT",
+      "title": "Sprint 01：106 題回歸；凍結後正式新題有效 171 題只跑一次，候選版全部通過；16 個 gate 中 12 通過、3 部分通過、1 無法核對（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "19df984"
+    },
+    {
+      "id": "EV-RND-EDT",
+      "kind": "REPO_COMMIT",
+      "title": "Engineering Digital Twin Round 01 結案（tag edt-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "d098c4e"
+    },
+    {
+      "id": "EV-RND-EDT-TEST",
+      "kind": "TEST_RESULT",
+      "title": "EDT Round 01：凍結後正式題 500 題只跑一次，491 題通過、1 題漏擋、8 題執行失敗；16 個 gate 中 8 通過、6 部分通過、2 未通過（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "d098c4e"
+    },
+    {
+      "id": "EV-SBX-AGENT-1223",
+      "kind": "REPO_COMMIT",
+      "title": "FR Agent 現行程式：情境驗證、工具登記、模型迴圈、提案綁定與檢查、核准流程",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：frontend/src/agent-core（run.ts、context/verify.ts、tools/）、frontend/src/features/fr-agent",
+      "commit": "0b59295",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-SBX-AGENT-1223-TEST",
+      "kind": "TEST_RESULT",
+      "title": "本機重跑：agent-core 244/244；fr-agent server 可執行的 15 個測試檔 152/152（另 2 檔缺私有 UI 套件，沒有執行）",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：frontend/src/agent-core/tests、frontend/src/features/fr-agent/server",
+      "commit": "0b59295",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "note": "mock 模型與合成資料；瀏覽器 e2e 與真實模型沒有重跑"
+    },
+    {
+      "id": "EV-SBX-DEPLOY-1223",
+      "kind": "DEPLOYMENT",
+      "title": "DEV 站部署版本：GitOps 映像標籤與站上前端內容都對應 0b59295",
+      "ref": "gitlab platform/gitops：apps/sandbox-fullstack/dev",
+      "commit": "0b59295",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "note": "只有這一版才有的 10 個介面字串，站上前端檔案全部找得到"
+    },
+    {
+      "id": "EV-PMS-AGENT-1223",
+      "kind": "REPO_COMMIT",
+      "title": "PMS Agent 模組（核准、執行、活動、對話）與 Procore 模組（帳號連結、專案對應、推送 PDF、開觀察項）",
+      "ref": "gitlab eagle-ai/pms/fullstack/pms origin/prd：server/src/modules/agent、server/src/modules/procore",
+      "commit": "a7f5c4c9",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-PMS-AGENT-DEPLOY-1223",
+      "kind": "DEPLOYMENT",
+      "title": "PMS 三個環境的 GitOps 映像標籤都含 Agent 與 Procore 模組；DEV 路由實測存在（未登入回 401）",
+      "ref": "gitlab platform/gitops：apps/pms",
+      "commit": "a7f5c4c9",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "note": "QAS、PRD 只核對映像標籤，沒有呼叫"
+    },
+    {
+      "id": "EV-PMS-AGENT-READ-1221",
+      "kind": "TEST_RESULT",
+      "title": "PMS DEV 唯讀驗收：5 種讀取端點共 7 次呼叫全部成功，格式符合契約",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：docs/plans/fr-agent-real-backend-integration.md（WP5-A）",
+      "commit": "0b59295",
+      "date": "2026-12-21",
+      "basis": "REPORT",
+      "underlying_access": "SHAREABLE",
+      "note": "只讀；沒有測核准、執行或實際送出"
     }
   ],
   "gaps": [
@@ -7301,8 +8122,8 @@
     },
     {
       "id": "GAP-004",
-      "title": "沒有 Procore 存取",
-      "description": "PMS／Web／App 沒有 Procore 程式；sandbox-fullstack 有 procore-upload 展示（展示用，細節不公開）。正式身分、目的位置（D-PC-1）、opId 存放（D-PC-2）都未定；Mini 沒有憑證。",
+      "title": "Procore 實際送出尚未驗證",
+      "description": "PMS 已有帳號連結、專案對應、推送 PDF 與開觀察項的程式，並已部署；還沒有實際送到 Procore 的證據。待備妥測試帳號、測試案場與專案對應，並取得寫入授權。",
       "priority": "P0",
       "components": [
         "ext.procore",
@@ -7311,7 +8132,9 @@
       "evidence": [
         "EV-FR-DISC-INVENTORY",
         "EV-FR-DISC-CAPABILITY",
-        "EV-SANDBOX-PROCORE"
+        "EV-SANDBOX-PROCORE",
+        "EV-PMS-AGENT-1223",
+        "EV-PMS-AGENT-DEPLOY-1223"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -7457,7 +8280,7 @@
     {
       "id": "GAP-014",
       "title": "正式產品的 Agent 模型供應商與資料外送未決定",
-      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型（Anthropic）；正式產品處理真實報告的資料處理核准（D-MODEL-1）仍待決，PMS 模式拒絕真實模型。",
+      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型（Anthropic）；正式產品處理真實報告的資料處理核准（D-MODEL-1）仍待決，一般對話在 PMS 模式拒絕真實模型，只有指定的一份 DEV 測試草稿可明確授權使用。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime"
@@ -7466,7 +8289,8 @@
         "EV-HANDOVER",
         "EV-NATT-1214",
         "EV-ADR-0008",
-        "EV-SBX-FR-FREEZE"
+        "EV-SBX-FR-FREEZE",
+        "EV-SBX-AGENT-1223"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -7599,8 +8423,8 @@
     },
     {
       "id": "GAP-023",
-      "title": "Agent Core E2E 依賴 Revision Safety，介面待對齊",
-      "description": "Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。仍待：後端 B1–B3、Procore 執行位置、D-PC-1／2、Open Items 定義、前後端負責人確認介面。",
+      "title": "Agent Core 端到端依賴 Revision Safety 與產品端接入",
+      "description": "Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。PMS Agent API 與 Procore 模組已上線；仍待：後端 B1–B3、產品端接入、核准與執行的實測。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime",
@@ -7610,7 +8434,9 @@
       "evidence": [
         "EV-AGENT-CORE-SPEC",
         "EV-AGENT-CORE-SPEC-V01",
-        "EV-ADR-0008"
+        "EV-ADR-0008",
+        "EV-PMS-AGENT-1223",
+        "EV-PMS-AGENT-DEPLOY-1223"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -7635,14 +8461,15 @@
     {
       "id": "GAP-025",
       "title": "FR Agent LLM 品質驗收未完成",
-      "description": "語意保留（F5）與 Undo↔對話歷史同步為 OPEN；34 案 smoke subset 未跑。最後一次修正後只有 4 情境、9 次呼叫的定點抽測。假版本警告與多步續跑需要專項案例與明確 grader；工程測試通過不代表模型品質驗收。",
+      "description": "語意保留（F5）為 OPEN；復原與對話歷史的同步已實作並有測試；34 案 smoke subset 未跑。最後一次修正後只有 4 情境、9 次呼叫的定點抽測。假版本警告與多步續跑需要專項案例與明確 grader；工程測試通過不代表模型品質驗收。凍結後的版本（0b59295）沒有重跑真實模型。",
       "priority": "P1",
       "components": [
         "sbx.fr-agent-integration",
         "target.product-agent-runtime"
       ],
       "evidence": [
-        "EV-SBX-FR-FREEZE"
+        "EV-SBX-FR-FREEZE",
+        "EV-SBX-AGENT-1223-TEST"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -7650,7 +8477,7 @@
     {
       "id": "GAP-026",
       "title": "Agent Core 契約重新版本化與正式模組位置",
-      "description": "2026-12-16 Duck 決定：目前整合基準＝sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples；舊 spec repo（fr-agent-core-spec）保留歷史、停止平行維護。待辦：依相容性重新版本化，不再以同一個 v0.2.1 表示不同內容；正式產品的 canonical module 位置待 前後端負責人對齊；產品分支 f94800a 仍落後。",
+      "description": "2026-12-16 Duck 決定：目前整合基準＝sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples；舊 spec repo（fr-agent-core-spec）保留歷史、停止平行維護。待辦：依相容性重新版本化，不再以同一個 v0.2.1 表示不同內容；正式產品的 canonical module 位置待 前後端負責人對齊；產品分支 f94800a 仍落後。2026-12-23 查證：sandbox 已前進到 0b59295，基準是否更新待決定。",
       "priority": "P1",
       "components": [
         "sbx.fr-agent-integration",
@@ -7660,7 +8487,8 @@
       "evidence": [
         "EV-SBX-FR-FREEZE",
         "EV-AGENT-CORE-SPEC-V021",
-        "EV-DUCK-1216-KD-DECISIONS"
+        "EV-DUCK-1216-KD-DECISIONS",
+        "EV-SBX-AGENT-1223"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -7774,9 +8602,7 @@
       "definition": "授權判斷可以快取，但快取必須區分使用者、範圍、用途與政策版本；授權過期或撤銷後不得再放行。",
       "components": [
         "rnd.edai",
-        "rnd.eiil"
-      ],
-      "planned_in": [
+        "rnd.eiil",
         "rnd.evtl"
       ],
       "related": [
@@ -7793,9 +8619,7 @@
       "category": "CAPABILITY",
       "definition": "人工確認要綁定具體操作、內容雜湊、範圍與期限，並由可信身分（IdP）簽章；名字、Agent 自稱或本機帳號都不算。目前原型只以模擬身分驗證流程，尚未接可信 IdP；這裡的等級只代表模擬流程。",
       "components": [
-        "rnd.edai"
-      ],
-      "planned_in": [
+        "rnd.edai",
         "rnd.evtl"
       ],
       "related": [
@@ -7812,9 +8636,7 @@
       "definition": "只能追加的稽核紀錄，每筆串接前一筆的雜湊，可檢查是否被改；稽核寫不進去時一律拒絕。",
       "components": [
         "rnd.edai",
-        "rnd.eiil"
-      ],
-      "planned_in": [
+        "rnd.eiil",
         "rnd.evtl"
       ],
       "maturity": "PROTOTYPE",
@@ -7927,15 +8749,16 @@
       "zh": "多維工程狀態",
       "category": "CAPABILITY",
       "definition": "施工觀測、品質、圖面適用性、證據、工程量、估驗佐證、核准分開記錄，不壓成單一完成度。",
-      "planned_in": [
-        "rnd.ese"
-      ],
       "related": [
         "T.progress-candidate-state",
         "T.invalidation"
       ],
-      "maturity": "PLANNED",
-      "verification_level": "NOT_VERIFIED"
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED",
+      "components": [
+        "rnd.ese",
+        "rnd.edt"
+      ]
     },
     {
       "id": "T.invalidation",
@@ -7943,14 +8766,14 @@
       "zh": "證據依賴與失效傳遞",
       "category": "CAPABILITY",
       "definition": "來源（圖面、查驗、日報、合約、授權）變更時，沿依賴找出需要重驗或降級的結論；失效不等於刪除，重算不等於重新核准。",
-      "planned_in": [
-        "rnd.ese"
-      ],
       "related": [
         "T.bitemporal"
       ],
-      "maturity": "PLANNED",
-      "verification_level": "NOT_VERIFIED"
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED",
+      "components": [
+        "rnd.ese"
+      ]
     },
     {
       "id": "T.bitemporal",
@@ -7958,14 +8781,15 @@
       "zh": "雙時間查詢",
       "category": "CAPABILITY",
       "definition": "同時用有效時間（工程世界何時成立）與記錄時間（系統何時知道）查詢；更正以追加保存，不改歷史。",
-      "planned_in": [
-        "rnd.tkg"
-      ],
       "related": [
         "T.invalidation"
       ],
-      "maturity": "PLANNED",
-      "verification_level": "NOT_VERIFIED"
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED",
+      "components": [
+        "rnd.tkg",
+        "rnd.edt"
+      ]
     },
     {
       "id": "T.cic",
@@ -7975,9 +8799,7 @@
       "definition": "各模組交換結論的共用格式：觀測、AI 判讀、規則推導、人工確認、正式核准分開存放，並帶來源、範圍與時間。",
       "abbr": "CIC",
       "components": [
-        "rnd.eiil"
-      ],
-      "planned_in": [
+        "rnd.eiil",
         "rnd.evtl"
       ],
       "related": [
@@ -8042,10 +8864,10 @@
       "category": "METHOD",
       "definition": "跨模組適用的不變量測試案例（Round 01 整理出 23 案，其中 7 案 P0），每案記錄來源、可移植的測試描述，以及原 repo 與實驗室的狀態（清單在 EIIL Round 01 結案資料，本機）；只列案例，不修改原 repo。",
       "components": [
-        "rnd.eiil"
-      ],
-      "planned_in": [
-        "rnd.ese"
+        "rnd.eiil",
+        "rnd.ese",
+        "rnd.tvh",
+        "rnd.edt"
       ],
       "related": [
         "T.negative-control"
@@ -8291,6 +9113,348 @@
       "related": [
         "T.frozen-challenge"
       ]
+    },
+    {
+      "id": "T.golden-dataset-registry",
+      "term": "Golden Dataset Registry",
+      "zh": "標準資料集登錄",
+      "category": "CAPABILITY",
+      "definition": "把評估用、訓練用與開發用資料分開封存；同源樣本只能屬於一種用途。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.holdout",
+        "T.label-separation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.review-adjudication",
+      "term": "Human Review & Adjudication",
+      "zh": "盲審與裁決",
+      "category": "CAPABILITY",
+      "definition": "兩人獨立作答後才比對；裁決要寫理由，證據更新就重開。目前只有模擬人員。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.human-verification"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.blind-evaluation-runner",
+      "term": "Blind Evaluation Runner",
+      "zh": "盲測執行器",
+      "category": "CAPABILITY",
+      "definition": "先凍結程式再出題，執行程式讀不到答案，正式只跑一次。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.frozen-challenge",
+        "T.post-blind"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.two-track-sampling",
+      "term": "Active Sampling & Label Budget",
+      "zh": "雙軌選樣與標註預算",
+      "category": "CAPABILITY",
+      "definition": "隨機軌估計整體錯誤率，高風險軌專門找錯；兩者不可混用。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.coverage"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.product-readiness-gate",
+      "term": "Product Readiness Gate",
+      "zh": "產品就緒 gate",
+      "category": "CAPABILITY",
+      "definition": "逐項能力檢查證據；合成或 Agent 證據不能代替真人驗證與批准。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.capability-maturity",
+        "T.verification-level"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.validation-portal",
+      "term": "Validation Portal",
+      "zh": "驗證工作台",
+      "category": "CAPABILITY",
+      "definition": "本機操作頁面，提供盲審、裁決、比較與 gate；只用合成資料。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.review-adjudication"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.source-authority",
+      "term": "Source Authority",
+      "zh": "來源權威",
+      "category": "CAPABILITY",
+      "definition": "來源系統才是權威；圖、向量索引與摘要只用來找資料，使用前要回查來源版本與權限。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.provenance"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.scoped-state-validation",
+      "term": "Scoped State Validation",
+      "zh": "範圍化狀態驗證",
+      "category": "CAPABILITY",
+      "definition": "逐戶逐工項檢查狀態與證據，不以局部完成推論整體完成。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.multi-dim-state",
+        "T.invalidation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.delegated-authorization",
+      "term": "Delegated Authorization",
+      "zh": "委派授權",
+      "category": "CAPABILITY",
+      "definition": "人可以授權 Agent 做限定工作；審查、裁決與核准不能轉授。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.authorization-cache"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.agent-task-contract",
+      "term": "Agent Task Contract",
+      "zh": "Agent 任務契約",
+      "category": "CAPABILITY",
+      "definition": "任務寫明範圍、期限、證據與委派；結果一律是待覆核的候選。",
+      "components": [
+        "rnd.evi"
+      ],
+      "related": [
+        "T.idempotency"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.engineering-digital-twin",
+      "term": "Engineering Digital Twin",
+      "zh": "工程數位孿生",
+      "category": "CAPABILITY",
+      "definition": "由工程事件重建某時點的狀態視圖，可重播；視圖本身不是權威資料。",
+      "related": [
+        "T.bitemporal",
+        "T.scoped-state-validation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED",
+      "components": [
+        "rnd.edt"
+      ]
+    },
+    {
+      "id": "T.protocol-gateway",
+      "term": "MCP/A2A Integration Gateway",
+      "zh": "Agent 協議閘道",
+      "category": "CAPABILITY",
+      "definition": "候選：對外使用標準協議連接工具或其他 Agent。尚未實作，也沒有驗證相容性。",
+      "planned_in": [
+        "rnd.eao"
+      ],
+      "related": [
+        "T.agent-task-contract"
+      ],
+      "maturity": "PLANNED",
+      "verification_level": "NOT_VERIFIED"
+    },
+    {
+      "id": "T.temporal-validity",
+      "term": "Temporal Evidence Validity",
+      "zh": "證據時間有效性",
+      "category": "CAPABILITY",
+      "definition": "結論要看所依據的圖面或紀錄在那個時點是否有效；依據撤回又沒有合法替代時，改為待覆核。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.bitemporal",
+        "T.invalidation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.scoped-reinspection",
+      "term": "Scoped Reinspection",
+      "zh": "局部重查",
+      "category": "CAPABILITY",
+      "definition": "只重查確認受影響的範圍；影響不明時標示待確認，不當成沒有影響。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.scoped-state-validation",
+        "T.invalidation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.qualification-separation",
+      "term": "Qualification & Role Separation",
+      "zh": "資格與角色分離",
+      "category": "CAPABILITY",
+      "definition": "帳號、角色、專業資格與委派各自核對，不能互相代替。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.delegated-authorization"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.evaluation-integrity",
+      "term": "Evaluation Integrity",
+      "zh": "評分完整性",
+      "category": "CAPABILITY",
+      "definition": "答錯、漏答、拒答、讀不出與執行失敗分開計算，並用另一套評估器對照。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.abstention",
+        "T.execution-failure-rate"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.serving-boundary",
+      "term": "Consistent Serving Boundary",
+      "zh": "一致出口檢查",
+      "category": "CAPABILITY",
+      "definition": "頁面、API、匯出、快取與 Agent 交出結果前，都經過同一道權限與證據檢查。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.source-authority"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.execution-safety",
+      "term": "Research Execution Safety",
+      "zh": "研發執行保護",
+      "category": "CAPABILITY",
+      "definition": "研發批次有資源 gate、時間與輸出上限、程序清理與中斷續跑；記憶體上限目前靠監看。",
+      "components": [
+        "rnd.tvh"
+      ],
+      "related": [
+        "T.resource-gate",
+        "T.checkpoint-replay"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.drawing-applicability",
+      "term": "Many-to-many Drawing Applicability",
+      "zh": "圖面多對多適用",
+      "category": "CAPABILITY",
+      "definition": "一張圖可適用多處，一處可依據多張圖；每段關係有自己的版本、期間與確認狀態。",
+      "components": [
+        "rnd.edt"
+      ],
+      "related": [
+        "T.scoped-reinspection",
+        "T.invalidation"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.decision-ledger",
+      "term": "Decision Ledger",
+      "zh": "人工決定紀錄",
+      "category": "CAPABILITY",
+      "definition": "決定存成不可改的事件並綁定所依據的證據；證據改變時失效，舊紀錄保留。目前只有模擬簽核。",
+      "components": [
+        "rnd.edt"
+      ],
+      "related": [
+        "T.human-verification",
+        "T.audit-chain"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.delivery-ledger",
+      "term": "Delivery Ledger",
+      "zh": "通知送達紀錄",
+      "category": "CAPABILITY",
+      "definition": "送出意圖、每次嘗試與結果分開記錄；不知道是否送達時停止自動重送，交由人工對帳。",
+      "components": [
+        "rnd.edt"
+      ],
+      "related": [
+        "T.idempotency"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.verified-rebuild",
+      "term": "Verified Rebuild",
+      "zh": "核對後重建",
+      "category": "CAPABILITY",
+      "definition": "由事件重建狀態、決定與送達，核對一致才啟用；本輪這一項的 gate 未通過。",
+      "components": [
+        "rnd.edt"
+      ],
+      "related": [
+        "T.checkpoint-replay",
+        "T.audit-chain"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "NOT_VERIFIED"
     }
   ]
 }

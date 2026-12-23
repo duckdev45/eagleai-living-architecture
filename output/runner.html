@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>營建 Runner · EagleAI／Mac mini Living Architecture</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e2e8f0;font:14px/1.6 'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif}
+header{padding:22px 20px 12px;border-bottom:1px solid #1e293b}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:18px;margin:0 0 6px}h3{font-size:14px;margin:14px 0 4px;color:#cbd5e1}
+.meta{color:#94a3b8;font-size:12.5px}.meta b{color:#e2e8f0}
+nav{position:sticky;top:0;z-index:5;background:#0b1020ee;border-bottom:1px solid #1e293b;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#cbd5e1;text-decoration:none;border:1px solid #334155;border-radius:999px;padding:2px 11px;font-size:12.5px}
+nav a:hover{border-color:#22d3ee;color:#22d3ee}
+main{max-width:1500px;margin:0 auto;padding:6px 20px 60px}
+section{margin:26px 0;padding-top:6px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;margin:10px 0}
+.svgwrap{overflow-x:auto;border:1px solid #1e293b;border-radius:14px;background:#0b1020}
+.svgwrap svg{display:block;min-width:980px;max-width:none;height:auto}
+.chip{display:inline-block;border:1px solid #334155;border-radius:999px;padding:0 9px;font-size:12px;margin-right:6px}
+.chip.cur{border-color:#22d3ee;color:#22d3ee}.chip.tgt{border:1px dashed #e879f9;color:#e879f9}.chip.chg{border-color:#fbbf24;color:#fbbf24}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid #1e293b;padding:5px 8px;text-align:left;vertical-align:top}
+th{color:#94a3b8;font-weight:600;position:sticky;top:0;background:#0f172a}
+.tw{overflow-x:auto}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.k-bad{color:#fb7185}.k-warn{color:#fbbf24}.k-ok{color:#34d399}.muted{color:#94a3b8}
+details>summary{cursor:pointer;color:#cbd5e1;margin:6px 0}
+ul.tight{margin:4px 0 4px 18px;padding:0}
+@media(max-width:700px){main{padding:6px 10px}header{padding:14px 10px}nav{padding:6px 10px}table{font-size:12px}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:10px 0 4px}
+a.vc{display:block;text-decoration:none;color:inherit;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px 14px}
+a.vc:hover{border-color:#22d3ee}a.vc b{display:block;font-size:14px;color:#f1f5f9;margin-bottom:3px}
+a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nums{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 2px}.nums div{font-size:12.5px;color:#94a3b8}.nums b{display:block;font-size:26px;color:#f1f5f9;line-height:1.1}
+.crumb{font-size:12.5px;color:#94a3b8;margin:14px 0 4px}.crumb a{color:#22d3ee;text-decoration:none}
+.minileg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#94a3b8;margin:6px 0 10px;align-items:center}
+.hint{color:#64748b;font-size:12px;margin:4px 0}
+section,.stk,.gl{overflow-wrap:anywhere}@media(max-width:760px){.stk{padding:12px 10px}.ly{padding:10px 8px}.bx{grid-template-columns:1fr}}
+.quick{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0}.quick a{color:#22d3ee;text-decoration:none}
+h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
+.svgwrap svg{width:100%;height:auto}
+.stk{background:#111827;border:1px solid #1e293b;border-radius:24px;padding:20px 20px 12px;margin:14px 0}
+.stk>h2{text-align:center;margin:0 0 14px;font-size:20px;color:#f8fafc}
+.ly{border-radius:18px;padding:12px 14px 14px;border:2px solid var(--c);background:var(--b)}
+.ly>h3{margin:0 0 2px;text-align:center;font-size:16px;color:var(--c)}.ly>.cap{text-align:center;color:#94a3b8;font-size:12.5px;margin-bottom:8px}
+.bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
+.b{border:1.5px solid var(--c);border-radius:14px;padding:10px 12px;text-align:center;background:rgba(15,23,42,.55)}
+.b.nb{border-style:dashed;opacity:.85}.b a{color:inherit;text-decoration:none}
+.b b{display:block;font-size:14.5px;color:#f1f5f9}.b .s{display:block;font-size:12px;color:#94a3b8;margin-top:3px;line-height:1.45}
+.b .st{display:block;font-size:11px;margin-top:6px;color:var(--c)}
+.cn{width:2px;height:16px;background:#475569;margin:0 auto}
+.entry{--c:#94a3b8;--b:transparent}.domain{--c:#3b82f6;--b:rgba(59,130,246,.07)}.ext{--c:#38bdf8;--b:rgba(56,189,248,.05)}
+.agent{--c:#10b981;--b:rgba(16,185,129,.07)}.verify{--c:#f59e0b;--b:rgba(245,158,11,.07)}.mini{--c:#94a3b8;--b:transparent}.target{--c:#a78bfa;--b:transparent}
+.ly.target{border-style:dashed}.stkn{font-size:12px;color:#64748b;text-align:center;margin:6px 0 2px}
+
+.meter{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}.meter div{font-size:12.5px;color:#94a3b8}.meter b{display:block;font-size:24px;color:#f1f5f9;line-height:1.1}
+.row3{display:grid;grid-template-columns:1fr;gap:6px}.gl{border:1px solid #1e293b;border-radius:12px;padding:9px 12px;background:#0f172a}.gl b{color:#f1f5f9;font-size:14px}.gl .s{color:#94a3b8;font-size:12.5px;margin-top:2px;line-height:1.5}
+.gl .p{font-size:11px;border-radius:999px;padding:0 7px;margin-right:6px;border:1px solid #475569;color:#cbd5e1}.gl .p.blk{border-color:#f87171;color:#fca5a5}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.pan{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:20px 22px}
+.pan.dash{border-style:dashed;border-color:#475569;background:transparent}
+.pan .eyebrow{font-size:12px;letter-spacing:.08em;font-weight:700}.pan.mini .eyebrow{color:#60a5fa}.pan.cdc .eyebrow{color:#34d399}.pan.dash .eyebrow{color:#a78bfa}
+.pan h2{margin:4px 0 2px;font-size:22px;color:#f8fafc}.pan .sub{color:#94a3b8;font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #1e293b}
+.pan h3{font-size:12px;color:#64748b;margin:16px 0 4px;font-weight:600}
+.it{padding:9px 0;border-bottom:1px solid #162033}.it:last-child{border-bottom:0}
+.it .t{font-size:15px;color:#f1f5f9;display:flex;align-items:center;gap:2px;flex-wrap:wrap}.it .t a{color:#f1f5f9;text-decoration:none;border-bottom:1px dotted #475569}
+.it .s{font-size:12.5px;color:#94a3b8;margin:2px 0 0 16px;line-height:1.5}
+.tag{font-size:10.5px;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:0 7px;margin-left:8px}
+.it details{margin:4px 0 0 16px}.it details summary{font-size:12px;color:#64748b;cursor:pointer}.it details ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:#94a3b8}.it details li{margin:2px 0}
+
+
+.tabs{display:flex;gap:28px;border-bottom:1px solid #29384e}.tabs a{padding:12px 4px;font-size:18px;font-weight:600;color:#a8b7cd;text-decoration:none;border-bottom:3px solid transparent}
+.tabs a[aria-selected=true]{color:#5eead4;border-color:currentColor}
+.sx-c{margin:28px 0 44px}.sx-c>h2{font-size:25px;margin:0;color:#f8fafc}.sx-c>p{color:#a8b7cd;margin:4px 0 12px}
+.sx-n{color:#a8b7cd;font-size:13px;margin:12px 0;padding-left:20px}
+.sx{--live:#34d399;--lab:#60a5fa;--ext:#94a3b8;--unknown:#fbbf24;--plan:#a78bfa}
+.sx .t-live{--t:var(--live)}.sx .t-lab{--t:var(--lab)}.sx .t-ext{--t:var(--ext)}.sx .t-unknown{--t:var(--unknown)}.sx .t-plan{--t:var(--plan)}
+.sx-k{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#cbd5e1;margin:0 0 10px}
+.sx-k span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;border:1.5px solid var(--t)}
+.sx-k .t-plan:before{border-style:dashed}
+.sx-w{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}.sx-m{min-width:0}
+.sx-l{border:1px solid #2b3b54;border-radius:14px;padding:13px 16px;background:#101b2d}
+.sx-l h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:16px;color:#f1f5f9}
+.sx-l p{margin:2px 0 0;font-size:13px;color:#a8b7cd}
+.sx em{font-style:normal;font-size:11.5px;color:var(--t)}.sx-l h3 em{font-weight:500}
+.sx-b{font:600 11.5px/1 system-ui;color:#6ee7b7;background:#14392f;border-radius:999px;padding:5px 9px;margin-left:auto}
+.sx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
+.sx-i{border:1px solid #33445f;border-radius:10px;padding:8px 6px;text-align:center;background:#16233a;min-width:0}
+.sx-i.t-live,.sx-i.t-lab,.sx-i.t-unknown{border-color:var(--t)}.sx-i.t-plan{border:1px dashed var(--t);background:none}
+.sx-i b,.sx-i span,.sx-i em{display:block}.sx-i b{font-size:14px;color:#f1f5f9}.sx-i b a{color:inherit;border-bottom:1px dotted #64748b}
+.sx-i span{font-size:12px;line-height:1.45;color:#a8b7cd}.sx-i em{margin-top:3px}
+.sx-l ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:#d3deec}
+.sx-a{text-align:center;color:#7f93ae;line-height:24px}.sx-s{height:12px}
+.c-blue{background:#13294a;border-color:#31568c}.c-green{background:#0f3029;border-color:#2c7a64}
+.c-hero{background:#0e3a30;border:2px solid #34d399}.c-hero h3{font-size:20px}.c-loop{background:#0d1f22;border:1.5px solid #34d399}
+.c-dark{background:#0b1322}.c-human{background:#33291a;border-color:#a47a35}.c-human h3{color:#fcd9a0}
+.c-gap{background:none;border:1px dashed #6d5fa0}.c-gap h3{color:#c4b5fd}
+.sx aside .sx-l{margin-bottom:14px}.sx aside .sx-g{grid-template-columns:1fr}.sx-r{margin:0 0 8px;font-size:13px;font-weight:600;color:#a8b7cd}
+@media(max-width:900px){.sx-w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.sx-l{padding:11px}.sx-g{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-c>h2{font-size:21px}}
+</style></head><body><nav><a href="index.html">首頁</a><a href="all.html">全部架構圖</a><a href="rnd.html">R&amp;D 架構</a><a href="maturity.html">能力成熟度</a><a href="glossary.html">技術名詞</a><a href="legend.html">圖例</a><a href="gaps.html">Known Gaps</a><a href="components.html">元件與證據</a><a href="decisions.html">決策 ADR</a><a href="protocol.html">更新規則</a></nav><header><h1>營建 Runner</h1><div class="meta">Architecture <b>v0.17.0</b> · 更新 <b>2026-12-23</b> · Evidence cutoff <b>2026-12-23</b></div></header><main><div class="card"><h2>可獨立的 Construction Runner</h2><p>營建核心提供工種與規則，AIR 負責選擇工具、執行任務和留下回執。目標是讓產品可以換用其他執行環境，不必依賴 Hermes。</p><div class="quick"><a href="L3.air-run-lifecycle.html">執行流程圖 →</a></div><div class="meter"><div><b>13</b>個元件</div><div><b>7</b>已驗證</div><div><b>6</b>部分驗證</div><div><b>0</b>已部署到產品</div></div><p class="muted">驗證與部署分開計算。各元件的驗證範圍不同，數量無法換算成產品完成率。</p></div><div class="row3"><div class="gl"><b>執行器驗收</b><div class="s">決定性驗收 42/42；真實模型只驗證參數抽取與路由</div></div><div class="gl"><b>外部輸入檢查</b><div class="s">R01–R15 15/15、focused mutation 12/12</div></div></div><h2 class="sec">距離產品整合還缺什麼（8 項）</h2><p class="muted">依阻擋與優先度列出開放缺口，尚未核定執行計畫。</p><div class="row3"><div class="gl"><b><span class="p blk">P1・阻擋</span>GAP-014 正式產品的 Agent 模型供應商與資料外送未決定</b><div class="s">Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型（Anthropic）；正式產品處理真實報告的資料處理核准（D-MODEL-1）仍待決，一般對話在 PMS 模式拒絕真實模型，只有指定的一份 DEV 測試草稿可明確授權使用。</div></div><div class="gl"><b><span class="p blk">P1・阻擋</span>GAP-023 Agent Core 端到端依賴 Revision Safety 與產品端接入</b><div class="s">Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。PMS Agent API 與 Procore 模組已上線；仍待：後端 B1–B3、產品端接入、核准與執行的實測。</div></div><div class="gl"><b><span class="p">P1</span>GAP-013 CDC 沒有任何核准的真實規則</b><div class="s">所有真實規則都是 CANDIDATE；核准紀錄 0 筆；owner 未指派。</div></div><div class="gl"><b><span class="p">P1</span>GAP-016 AIR 真實模型路徑只驗證參數抽取</b><div class="s">合約條文抽取品質、寫入型工具、FR／Procore adapter 都沒有。</div></div><div class="gl"><b><span class="p">P1</span>GAP-025 FR Agent LLM 品質驗收未完成</b><div class="s">語意保留（F5）為 OPEN；復原與對話歷史的同步已實作並有測試；34 案 smoke subset 未跑。最後一次修正後只有 4 情境、9 次呼叫的定點抽測。假版本警告與多步續跑需要專項案例與明確 grader；工程測試通過不代表模型品質驗收。凍結後的版本（0b59295）沒有重跑真實模型。</div></div><div class="gl"><b><span class="p">P1</span>GAP-026 Agent Core 契約重新版本化與正式模組位置</b><div class="s">2026-12-16 Duck 決定：目前整合基準＝sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples；舊 spec repo（fr-agent-core-spec）保留歷史、停止平行維護。待辦：依相容性重新版本化，不再以同一個 v0.2.1 表示不同內容；正式產品的 canonical module 位置待 前後端負責人對齊；產品分支 f94800a 仍落後。2026-12-23 查證：sandbox 已前進到 0b59295，基準是否更新待決定。</div></div><div class="gl"><b><span class="p">P2</span>GAP-019 AIR package 尚未取得分享核准</b><div class="s">cross_company_share=CANDIDATE_PENDING_SHARE_APPROVAL；CDC 含合約條文與廠商名，整體不可跨公司共享。</div></div><div class="gl"><b><span class="p">P2</span>GAP-020 CDC runtime-input 介面還在 worktree</b><div class="s">cccf747 在獨立 worktree，未併入 CDC 主 checkout（636d8c3）。</div></div></div><h2 class="sec">元件分層與整合目標</h2><div class="stk"><div class="ly domain"><h3>Domain Core（規則、skill、eval）</h3><div class="bx"><div class="b"><b>Taxonomy／規則包／schemas</b><span class="s">全部 CANDIDATE；含受限內容</span><span class="st">候選 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>Domain Skills（4 個）</b><span class="s">classify／resolve／extract／inspect</span><span class="st">候選 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>CDC eval（26 案）</b><span class="s">18 dev＋8 held-out，期望值鎖定</span><span class="st">候選 · 已驗證 · 僅在 Lab</span></div><div class="b"><b>CDC reference runner</b><span class="s">cdc.py：classify／resolve／run／validate</span><span class="st">候選 · 已驗證 · 僅在 Lab</span></div></div></div><div class="cn"></div><div class="ly agent"><h3>Runner（任務執行器）</h3><div class="bx"><div class="b"><b>AIR runner（air.py）</b><span class="s">request→skill→tool→verify→receipt</span><span class="st">凍結 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>可信執行環境</b><span class="s">權限由 env profile 決定，request 不能放寬</span><span class="st">凍結 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>模型 adapter（Claude CLI）</b><span class="s">只送合成文字＋skill metadata</span><span class="st">凍結 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>Runtime Input 介面</b><span class="s">外部抽取結果→綁定 bundle→CDC</span><span class="st">凍結 · 已驗證 · 僅在 Lab</span></div><div class="b"><b>AIR 驗收 harness</b><span class="s">凍結 acceptance＋mutation probe</span><span class="st">凍結 · 已驗證 · 僅在 Lab</span></div></div></div><div class="cn"></div><div class="ly ext"><h3>打包與驗證可攜性</h3><div class="cap">是否真的不綁 Python／Hermes／某家公司的證明</div><div class="bx"><div class="b"><b>第二 runtime probe（JSC）</b><span class="s">證明契約不綁 Python</span><span class="st">候選 · 已驗證 · 僅在 Lab</span></div><div class="b"><b>CDC Runtime Input 介面</b><span class="s">worktree 分支，未併入 CDC 主 checkout</span><span class="st">候選 · 已驗證 · 僅在 Lab</span></div><div class="b"><b>fubot Facts consumer</b><span class="s">第二業務場景；只經 cdc CLI</span><span class="st">候選 · 部分驗證 · 僅在 Lab</span></div><div class="b"><b>可攜候選 package</b><span class="s">由 CDC 以 allowlist 匯出的 cdc-portable</span><span class="st">候選 · 已驗證 · 僅在 Lab</span></div></div></div><div class="cn"></div><div class="ly target"><h3>產品整合目標</h3><div class="bx"><div class="b nb"><b>產品 Agent Core</b><span class="s">Vercel AI SDK Core；在 pms-field-report-web 的 Next server</span><span class="st">已核准 · 部分驗證 · 尚未部署</span></div></div></div></div></main><script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
+var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
+function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}
+function on(id){edges.concat(bdgs).forEach(function(e){var h=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('hi',h);e.classList.toggle('lo',!h)});cur=id}
+svg.querySelectorAll('.node').forEach(function(n){n.addEventListener('mouseenter',function(){on(n.id)});n.addEventListener('mouseleave',off);
+n.addEventListener('click',function(ev){if(cur===n.id){off()}else{on(n.id)}})});
+svg.addEventListener('click',function(ev){if(!ev.target.closest('.node'))off()})})})();</script></body></html>

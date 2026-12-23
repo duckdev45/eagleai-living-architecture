@@ -1,0 +1,61 @@
+{
+  "from": "0.14.0",
+  "to": "0.15.0",
+  "added_components": [
+    "rnd.tvh"
+  ],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [],
+  "added_dependencies": [
+    "D.RND-31",
+    "D.RND-32",
+    "D.RND-33"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L1.rnd-architecture"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [
+    "T.evaluation-integrity",
+    "T.execution-safety",
+    "T.qualification-separation",
+    "T.scoped-reinspection",
+    "T.serving-boundary",
+    "T.temporal-validity"
+  ],
+  "glossary_removed": [],
+  "glossary_changed": [
+    "T.shared-regression"
+  ],
+  "glossary_level_changes": [
+    "T.shared-regression components: ['rnd.eiil', 'rnd.ese'] -> ['rnd.eiil', 'rnd.ese', 'rnd.tvh']",
+    "T.evaluation-integrity added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.execution-safety added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.qualification-separation added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.scoped-reinspection added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.serving-boundary added: PROTOTYPE / SYNTHETIC_VERIFIED",
+    "T.temporal-validity added: PROTOTYPE / SYNTHETIC_VERIFIED"
+  ],
+  "evidence_cutoff": [
+    "2026-12-22",
+    "2026-12-23"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L1.rnd-architecture"
+  ]
+}

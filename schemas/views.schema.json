@@ -61,6 +61,26 @@
         "members": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/member"}}
       }
     },
+    "band": {
+      "type": "object", "required": ["id", "title", "style"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "caption": {"type": "string"},
+        "badge": {"type": "string", "maxLength": 12},
+        "style": {"enum": ["plain", "blue", "dark", "green", "loop", "hero", "human", "gap"]},
+        "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "points": {"type": "array", "items": {"type": "string"}},
+        "items": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["label"], "additionalProperties": false,
+          "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 28},
+            "note": {"type": "string", "maxLength": 60},
+            "href": {"type": "string", "pattern": "^([A-Za-z0-9.-]+[.]html)?(#[A-Za-z0-9.-]+)?$"},
+            "components": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+          }}}
+      }
+    },
     "transition": {
       "type": "object", "required": ["from", "to", "label"], "additionalProperties": false,
       "properties": {
@@ -81,7 +101,13 @@
         "title": {"type": "string"},
         "summary": {"type": "string"},
         "state": {"enum": ["CURRENT", "TARGET", "CHANGE"]},
-        "type": {"enum": ["graph", "flow", "change", "compare"]},
+        "type": {"enum": ["graph", "flow", "change", "compare", "stack"]},
+        "subject": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "bands": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/band"}},
+        "rails": {"type": "array", "items": {"$ref": "#/$defs/band"}},
+        "rails_title": {"type": "string"},
+        "tab": {"type": "string", "minLength": 1, "maxLength": 16},
+        "arrows": {"type": "boolean"},
         "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
         "edges": {
           "type": "object", "additionalProperties": false,

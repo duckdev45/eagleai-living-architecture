@@ -10,6 +10,7 @@ import re
 from . import jsonschema_lite as js
 from . import public as P
 from .model import Arch, NON_CURRENT_LIFE, MATURITY, VERIFICATION_LEVEL, load_json, ROOT
+from . import stack
 from .render import NW, text_width
 
 LEAK_PATTERNS = [
@@ -403,6 +404,25 @@ def validate_all(root=ROOT, scan=True):
                     ref = (v.get("compare") or {}).get(k)
                     if ref not in A.views:
                         errs.append("%s: compare.%s %s not a view" % (vid, k, ref))
+            continue
+        if v.get("tab") and v["type"] != "stack":
+            errs.append("%s: only a stack view can be on the front page" % vid)
+        if v["type"] == "stack":
+            if not v.get("bands"):
+                errs.append("%s: stack view needs bands" % vid)
+            for cid in stack.component_ids(v):
+                if cid not in A.comps:
+                    errs.append("%s: unknown component %s" % (vid, cid))
+                    continue
+                shown_comps.add(cid)
+                if v["state"] == "CURRENT" and A.comps[cid]["lifecycle_status"] in NON_CURRENT_LIFE:
+                    errs.append("%s: CURRENT view contains %s component %s" % (vid, A.comps[cid]["lifecycle_status"], cid))
+            for b in v.get("bands", []) + v.get("rails", []):
+                for i in b.get("items", []):
+                    if "components" not in i and not v.get("subject"):
+                        errs.append("%s: %r names no components (use [] when nothing is built)" % (vid, i["label"]))
+                    if v["state"] == "CURRENT" and b["style"] != "gap" and i.get("components") == []:
+                        errs.append("%s: %r is not built; a CURRENT view may show it only in a gap band" % (vid, i["label"]))
             continue
         seen_keys = set()
         for g in v.get("groups", []):

@@ -4,8 +4,9 @@ import html
 import json
 import os
 
-from . import guide
+from . import landing
 from . import public as P
+from . import stack
 from .model import CLASS_LABEL, LEVEL_ORDER, STATUS_FIELDS, MATURITY, VERIFICATION_LEVEL, MATURITY_ZH, VERIFICATION_LEVEL_ZH
 from .render import COLORS, DASHED_CLASSES, render_svg, esc
 
@@ -88,7 +89,7 @@ def _comp_cards(A, res):
             % (len(rows), "".join(rows)))
 
 
-NAV = [("index.html", "總覽"), ("rnd.html", "R&D 架構"), ("maturity.html", "能力成熟度"), ("glossary.html", "技術名詞"),
+NAV = [("index.html", "首頁"), ("all.html", "全部架構圖"), ("rnd.html", "R&D 架構"), ("maturity.html", "能力成熟度"), ("glossary.html", "技術名詞"),
        ("legend.html", "圖例"), ("gaps.html", "Known Gaps"), ("components.html", "元件與證據"), ("decisions.html", "決策 ADR"),
        ("protocol.html", "更新規則")]
 LEVEL_TITLE = {"L0": "L0 整體架構", "L1": "L1 子系統", "L2": "L2 功能流程", "L3": "L3 詳細執行流程",
@@ -102,6 +103,8 @@ a.vc span{display:block;color:#94a3b8;font-size:12.5px;line-height:1.5;display:-
 .crumb{font-size:12.5px;color:#94a3b8;margin:14px 0 4px}.crumb a{color:#22d3ee;text-decoration:none}
 .minileg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#94a3b8;margin:6px 0 10px;align-items:center}
 .hint{color:#64748b;font-size:12px;margin:4px 0}
+section,.stk,.gl{overflow-wrap:anywhere}@media(max-width:760px){.stk{padding:12px 10px}.ly{padding:10px 8px}.bx{grid-template-columns:1fr}}
+.quick{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0}.quick a{color:#22d3ee;text-decoration:none}
 h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .svgwrap svg{width:100%;height:auto}
 .stk{background:#111827;border:1px solid #1e293b;border-radius:24px;padding:20px 20px 12px;margin:14px 0}
@@ -239,8 +242,7 @@ def _runner_tab(A, rn):
              '<div class="ly target"><h3>產品整合目標</h3><div class="bx">%s</div></div></div>' % tgt)
     intro = ('<div class="card"><h2>%s</h2><p>營建核心提供工種與規則，AIR 負責選擇工具、執行任務和留下回執。'
              '目標是讓產品可以換用其他執行環境，不必依賴 Hermes。</p>'
-             '<div class="quick"><a href="#classify">試跑工種分類 →</a><a href="#contract">試跑合約檢查 →</a>'
-             '<a href="#inspect">試跑現場查驗 →</a><a href="L3.air-run-lifecycle.html">執行流程圖 →</a></div>'
+             '<div class="quick"><a href="L3.air-run-lifecycle.html">執行流程圖 →</a></div>'
              '%s<p class="muted">驗證與部署分開計算。各元件的驗證範圍不同，數量無法換算成產品完成率。</p></div>'
              % (esc(rn["title"]), meter))
     proof = ''.join('<div class="gl"><b>%s</b><div class="s">%s</div></div>' %
@@ -251,25 +253,6 @@ def _runner_tab(A, rn):
             '<p class="muted">依阻擋與優先度列出開放缺口，尚未核定執行計畫。</p><div class="row3">%s</div>' %
             (len(gaps), "".join(_gl(g) for g in gaps)) +
             '<h2 class="sec">元件分層與整合目標</h2>' + stack)
-
-
-def _wip_tab(A):
-    live = [c for c in A.comps.values() if c["lifecycle_status"] in ("EXPERIMENTAL", "CANDIDATE") and c["kind"] != "subsystem"]
-    groups = {}
-    for c in live:
-        groups.setdefault(c.get("parent") or c["id"], []).append(c)
-    secs = []
-    for par in sorted(groups):
-        pc = A.comps[par]
-        items = "".join('<div class="gl"><b>%s</b> <span class="muted">%s · %s · %s</span><div class="s">%s</div></div>' % (
-            esc(c["name"]), esc(LIFE_ZH.get(c["lifecycle_status"], "")), esc(VER_ZH.get(c["verification_status"], c["verification_status"])),
-            esc(DEP_ZH.get(c["deployment_status"], "")), esc(c["known_limitations"][0] if c["known_limitations"] else c["summary"])) for c in sorted(groups[par], key=lambda c: c["id"]))
-        secs.append('<h3 style="font-size:14px;color:#cbd5e1;margin:18px 0 6px">%s</h3><div class="row3">%s</div>' % (esc(pc["name"]), items))
-    blk = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN" and g["blocker"]]
-    p0 = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN" and not g["blocker"] and g["priority"] == "P0"]
-    return ('<div class="card"><b>進行中的工作與待解問題</b><p class="muted" style="margin:6px 0 0">先列出阻擋進度或最優先處理的問題，再按系統列出實驗中與候選的元件。</p></div>'
-            '<h2 class="sec">阻擋進度或優先級為 P0</h2><div class="row3">%s</div><h2 class="sec">實驗中／候選（%d 項）</h2>%s') % (
-        "".join(_gl(g) for g in blk + p0), len(live), "".join(secs))
 
 
 def _home(A):
@@ -299,7 +282,7 @@ def _page(meta, title, body, active=None, extra_head=""):
     nav = "".join('<a href="%s"%s>%s</a>' % (h, ' style="border-color:#22d3ee;color:#22d3ee"' if h == active else "", esc(t)) for h, t in NAV)
     head = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s%s</style></head><body>'
-            % (esc(title + " · " + meta["title"]), CSS, PAGE_CSS + (guide.STYLE if active == "index.html" else "")))
+            % (esc(title + " · " + meta["title"]), CSS, PAGE_CSS + stack.STYLE + (landing.STYLE if active == "index.html" else "")))
     if active != "index.html":
         body = ('<nav>%s</nav><header><h1>%s</h1><div class="meta">Architecture <b>v%s</b> · 更新 <b>%s</b> · Evidence cutoff <b>%s</b></div></header>'
                 '<main>%s</main>' % (nav, esc(title), esc(meta["architecture_version"]),
@@ -332,6 +315,11 @@ def build_report(A, state_delta, change_res, adrs, root):
             manifest_views[vid] = hashlib.sha256(body.encode("utf-8")).hexdigest()
             diagram = body
             extra = ""
+        elif v["type"] == "stack":
+            res = A.resolve_view(vid)
+            diagram = stack.html(A, v)
+            manifest_views[vid] = hashlib.sha256(diagram.encode("utf-8")).hexdigest()
+            extra = _comp_cards(A, res)
         else:
             override = change_res if v["type"] == "change" else None
             res = override or A.resolve_view(vid)
@@ -345,9 +333,9 @@ def build_report(A, state_delta, change_res, adrs, root):
             diagram = hint + '<div class="svgwrap">%s</div>' % inline
             extra = _edge_table(res) + (_comp_cards(A, res) if v["type"] != "change" else _change_table(state_delta))
         notes = ("<ul class=tight>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in v.get("notes", []))) if v.get("notes") else ""
-        crumb = '<div class="crumb"><a href="index.html">總覽</a> / %s</div>' % esc(LEVEL_TITLE[v["level"]])
+        crumb = '<div class="crumb"><a href="index.html">首頁</a> / %s</div>' % esc(LEVEL_TITLE[v["level"]])
         head = '<span class="chip %s">%s</span><span class="chip">%s</span><span class="muted">%s</span>' % (chipc, esc(v["state"]), esc(v["level"]), esc(v["summary"]))
-        body_html = crumb + '<div class="card">%s</div>' % head + _minileg() + diagram + ('<div class="card">%s</div>' % notes if notes else "") + extra
+        body_html = crumb + '<div class="card">%s</div>' % head + ("" if v["type"] == "stack" else _minileg()) + diagram + ('<div class="card">%s</div>' % notes if notes else "") + extra
         pages["%s.html" % vid] = _page(meta, v["title"], body_html)
     # ---- landing --------------------------------------------------------------------
     open_gaps = [g for g in A.arch["gaps"] if g.get("status", "OPEN") == "OPEN"]
@@ -368,6 +356,7 @@ def build_report(A, state_delta, change_res, adrs, root):
             ("rnd.html", "R&D Architecture", "研發模組、共用底層能力與相互關係；成熟度與驗證等級分開標示"),
             ("maturity.html", "Capability Maturity", "每個研發模組與共用能力的成熟度、驗證等級與判定規則"),
             ("glossary.html", "Technology Glossary", "研發模組、共用能力、方法與狀態名詞的中英對照索引"),
+            ("runner.html", "營建 Runner", "可獨立搬到產品環境的營建核心與執行器：已有的與還缺的"),
             ("gaps.html", "Known Gaps", "已登記的缺口與狀態為 UNKNOWN 的元件"),
             ("components.html", "元件與證據", "全部元件的四種狀態、路徑、commit，以及證據出處"),
             ("decisions.html", "決策 ADR", "架構決策與核准狀態"),
@@ -380,15 +369,9 @@ def build_report(A, state_delta, change_res, adrs, root):
                '<details class="card"><summary style="cursor:pointer">展開：Mac mini 各系統細項、營建核心與延伸清單</summary>%s</details>' % _home(A) +
                '<details class="card"><summary style="cursor:pointer">所有詳細架構圖（L0／L1／L2／L3，有線條與編號）</summary>%s%s%s</details>' % (
                    _minileg(), '<div class="hint">點（或滑過）方塊：只亮出與它相連的線。</div><div class="svgwrap">%s</div>' % l0svg, "".join(cards) + more))
-    def label(mapping, field):
-        return lambda c: esc(mapping.get(c[field], c[field]))
-
-    usage = guide.guide(A, label({**DEP_ZH, "LAB_ONLY": "僅供試跑"}, "deployment_status"),
-                        label({**VER_ZH, "UNVERIFIED": "缺少測試紀錄"}, "verification_status"),
-                        label(LIFE_ZH, "lifecycle_status"))
-    home = guide.landing(A, NAV, [("guide", "使用指南", usage), ("runner", "營建 Runner", _runner_tab(A, hm["runner"])),
-                                 ("wip", "待解問題", _wip_tab(A)), ("now", "架構總覽", tab_now)])
-    pages["index.html"] = _page(meta, "Agent Harness 進度與使用指南", home, "index.html")
+    pages["index.html"] = _page(meta, "Lab 與實際應用", landing.landing(meta, NAV, stack.front(A)), "index.html")
+    pages["all.html"] = _page(meta, "全部架構圖", tab_now, "all.html")
+    pages["runner.html"] = _page(meta, "營建 Runner", _runner_tab(A, hm["runner"]))
     # ---- reference pages --------------------------------------------------------------
     pages["legend.html"] = _page(meta, "圖例", _legend_html(), "legend.html")
     pages["gaps.html"] = _page(meta, "Known Gaps", _gaps_html(A), "gaps.html")
@@ -628,7 +611,7 @@ def _rnd_html(A, link_page):
         if members:
             secs.append('<h2 class="sec">%s（%d）</h2>%s' % (esc(CAT_ZH[cat]), len(members), "".join(_rnd_card(A, x) for x in members)))
     intro = ('<div class="card"><p style="margin:0 0 6px">這一頁整理 2026-12-17 起的研發模組、整合實驗室與規劃中的共用底層能力，'
-             '以及它們之間的關係。既有正式環境架構不在這裡改動，請看<a href="index.html" style="color:#22d3ee">總覽</a>。</p>'
+             '以及它們之間的關係。既有正式環境架構不在這裡改動，請看<a href="all.html" style="color:#22d3ee">全部架構圖</a>。</p>'
              '<p class="muted" style="margin:0">每個項目分開標示兩件事：<b>成熟度</b>（做到哪裡）與<b>驗證等級</b>（用什麼證明）。'
              '研發原型都只在本機、只用合成或離線資料執行；「凍結」表示該輪結果不再修改，不代表上線。'
              '定義見 <a href="maturity.html" style="color:#22d3ee">能力成熟度</a>，名詞見 <a href="glossary.html" style="color:#22d3ee">技術名詞</a>。</p>%s</div>') % nums

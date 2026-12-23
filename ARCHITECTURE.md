@@ -92,6 +92,7 @@
 | L3 | 只在必要處：複驗決策、AIR 執行生命週期、報告修訂發行與失敗處理（含人工核准與失敗路徑） |
 | CT | Current vs Target（只存在於目標的元件與依賴） |
 | R&D | `rnd.html`（R&D Architecture：研發模組、整合實驗室、共用底層能力與上下游，含關聯圖 `L1.rnd-architecture`）、`maturity.html`（Capability Maturity：成熟度 × 驗證等級與判定規則）、`glossary.html`（Technology Glossary：中英名詞索引） |
+| 首頁 | 兩個可切換的分頁：EDT、Agent Core。內容是有 `tab` 的 `type: "stack"` 視圖（`archlib/stack.py`）。`views.json` 只寫方塊對應哪些元件，狀態文字與顏色由 `architecture.json` 推導；`components: []`＝沒有實作，一律畫虛線；現況（CURRENT）視圖只能放在 `style: "gap"` 的區塊 |
 | CHANGE | 最近一次版本差異（沒有前一版時顯示 Baseline） |
 
 同一個元件在所有視圖用同一個 ID。節點下方三顆圓點＝實作／驗證／部署；右下角小字＝生命週期。完整圖例在 `output/index.html#legend` 與每張 SVG 的底部。

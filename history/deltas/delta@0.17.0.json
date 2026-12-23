@@ -1,0 +1,354 @@
+{
+  "from": "0.16.0",
+  "to": "0.17.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "ext.procore",
+      "fields": {
+        "responsibility": [
+          "Phase 0「Push to Procore」的目標。",
+          "接收經核准的報告 PDF 與觀察項。"
+        ],
+        "implementation_status": [
+          "NOT_STARTED",
+          "NOT_APPLICABLE"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "NOT_APPLICABLE"
+        ],
+        "deployment_status": [
+          "NOT_DEPLOYED",
+          "NOT_APPLICABLE"
+        ],
+        "lifecycle_status": [
+          "PROPOSED",
+          "ACTIVE"
+        ]
+      }
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": {
+        "responsibility": [
+          "FR Agent POC 的凍結實作；其 Agent Core schema、wire contract、integration examples 是目前的整合基準（GAP-026）",
+          "FR Agent 目前的實作與整合試驗場；Agent Core 契約的整合基準仍是 f73b8bf（GAP-026）"
+        ],
+        "execution_environment": [
+          "UNKNOWN",
+          "AWS"
+        ],
+        "deployment_status": [
+          "UNKNOWN",
+          "DEPLOYED"
+        ],
+        "lifecycle_status": [
+          "FROZEN",
+          "EXPERIMENTAL"
+        ]
+      }
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "fields": {
+        "repository": [
+          "UNKNOWN",
+          "gitlab eagle-ai/pms/fullstack/pms"
+        ],
+        "source_path": [
+          "UNKNOWN",
+          "server/src/modules/procore"
+        ],
+        "implementation_status": [
+          "NOT_STARTED",
+          "IMPLEMENTED"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "UNKNOWN"
+        ],
+        "deployment_status": [
+          "NOT_DEPLOYED",
+          "DEPLOYED"
+        ],
+        "lifecycle_status": [
+          "PROPOSED",
+          "ACTIVE"
+        ]
+      }
+    },
+    {
+      "id": "target.pms-agent-api",
+      "fields": {
+        "repository": [
+          "UNKNOWN",
+          "gitlab eagle-ai/pms/fullstack/pms"
+        ],
+        "source_path": [
+          "UNKNOWN",
+          "server/src/modules/agent"
+        ],
+        "implementation_status": [
+          "NOT_STARTED",
+          "IMPLEMENTED"
+        ],
+        "verification_status": [
+          "UNVERIFIED",
+          "PARTIAL"
+        ],
+        "deployment_status": [
+          "NOT_DEPLOYED",
+          "DEPLOYED"
+        ],
+        "lifecycle_status": [
+          "PROPOSED",
+          "ACTIVE"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "ext.procore",
+      "field": "implementation_status",
+      "from": "NOT_STARTED",
+      "to": "NOT_APPLICABLE"
+    },
+    {
+      "id": "ext.procore",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "NOT_APPLICABLE"
+    },
+    {
+      "id": "ext.procore",
+      "field": "deployment_status",
+      "from": "NOT_DEPLOYED",
+      "to": "NOT_APPLICABLE"
+    },
+    {
+      "id": "ext.procore",
+      "field": "lifecycle_status",
+      "from": "PROPOSED",
+      "to": "ACTIVE"
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "field": "deployment_status",
+      "from": "UNKNOWN",
+      "to": "DEPLOYED"
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "field": "lifecycle_status",
+      "from": "FROZEN",
+      "to": "EXPERIMENTAL"
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "field": "implementation_status",
+      "from": "NOT_STARTED",
+      "to": "IMPLEMENTED"
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "UNKNOWN"
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "field": "deployment_status",
+      "from": "NOT_DEPLOYED",
+      "to": "DEPLOYED"
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "field": "lifecycle_status",
+      "from": "PROPOSED",
+      "to": "ACTIVE"
+    },
+    {
+      "id": "target.pms-agent-api",
+      "field": "implementation_status",
+      "from": "NOT_STARTED",
+      "to": "IMPLEMENTED"
+    },
+    {
+      "id": "target.pms-agent-api",
+      "field": "verification_status",
+      "from": "UNVERIFIED",
+      "to": "PARTIAL"
+    },
+    {
+      "id": "target.pms-agent-api",
+      "field": "deployment_status",
+      "from": "NOT_DEPLOYED",
+      "to": "DEPLOYED"
+    },
+    {
+      "id": "target.pms-agent-api",
+      "field": "lifecycle_status",
+      "from": "PROPOSED",
+      "to": "ACTIVE"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "ext.procore",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "sbx.fr-agent-integration",
+      "fields": [
+        "branch",
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.fr-procore-adapter",
+      "fields": [
+        "branch",
+        "commit",
+        "description",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.pms-agent-api",
+      "fields": [
+        "branch",
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "last_verified_basis",
+        "status_basis",
+        "summary"
+      ]
+    },
+    {
+      "id": "target.product-agent-runtime",
+      "fields": [
+        "known_limitations"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.T-13"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [
+    {
+      "id": "D.FR-46",
+      "fields": {
+        "flow": [
+          "合成資料的對話與工具結果（Demo 核准範圍；PMS 模式拒絕真實模型）",
+          "合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿"
+        ]
+      }
+    },
+    {
+      "id": "D.T-02",
+      "fields": {
+        "flow": [
+          "推送報告／觀察項並留下可對帳紀錄",
+          "推送報告 PDF／開觀察項（程式已上線，尚無實際送出證據）"
+        ],
+        "status": [
+          "PROPOSED",
+          "CURRENT"
+        ]
+      }
+    },
+    {
+      "id": "D.T-03",
+      "fields": {
+        "status": [
+          "PROPOSED",
+          "CURRENT"
+        ]
+      }
+    },
+    {
+      "id": "D.T-12",
+      "fields": {
+        "flow": [
+          "核准後執行 Export Plan（Idempotency-Key、opId、對帳）",
+          "核准後執行（冪等鍵、固定步驟編號、對帳）"
+        ],
+        "status": [
+          "PROPOSED",
+          "CURRENT"
+        ]
+      }
+    }
+  ],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L0.applications",
+    "L0.engineering-twin",
+    "L0.lab-now",
+    "L0.target",
+    "L1.rnd-architecture",
+    "L2.agent-core-runtime",
+    "L2.fr-push-procore"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "structural": true,
+  "affected_views": [
+    "L0.applications",
+    "L0.current",
+    "L0.engineering-twin",
+    "L0.lab-now",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.field-report",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L1.products-infra",
+    "L1.qa-mr",
+    "L1.rnd-architecture",
+    "L2.agent-core-runtime",
+    "L2.contract-review",
+    "L2.fr-edit-journey",
+    "L2.fr-push-procore",
+    "L2.qa-ticket-lifecycle",
+    "L2.rag-retrieval",
+    "L3.fr-revision-publish"
+  ]
+}
