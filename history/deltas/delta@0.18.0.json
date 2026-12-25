@@ -1,0 +1,58 @@
+{
+  "from": "0.17.0",
+  "to": "0.18.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "agent.hermes",
+      "fields": {
+        "name": [
+          "Hermes Agent v0.23.6",
+          "Hermes Agent v1.1.1"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [],
+  "refreshed_components": [
+    {
+      "id": "agent.hermes",
+      "fields": [
+        "commit",
+        "evidence",
+        "last_verified"
+      ]
+    }
+  ],
+  "added_dependencies": [],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "changed_adrs": [],
+  "glossary_added": [],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "evidence_cutoff": [
+    "2026-12-23",
+    "2026-12-25"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.current",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.qa-mr"
+  ]
+}

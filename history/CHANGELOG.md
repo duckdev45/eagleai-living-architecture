@@ -2,6 +2,27 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.18.0 — 2026-12-25
+
+Hermes Agent 升級 v1.1.1
+
+```
+ARCHITECTURE DELTA  v0.17.0 -> v0.18.0
+Evidence cutoff: 2026-12-23 -> 2026-12-25
+Changed components (1):
+  - agent.hermes: name Hermes Agent v0.23.6 -> Hermes Agent v1.1.1
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (4):
+  - L0.current
+  - L0.target
+  - L1.agent-runtime
+  - L1.qa-mr
+```
+
 ## v0.17.0 — 2026-12-23
 
 首頁改為兩個分頁：EDT（Lab 目前在做什麼、工程數位孿生分層）與 Agent Core（runtime 流程、實際應用）；Agent Core、PMS Agent API、Procore 模組狀態更新到 12/23

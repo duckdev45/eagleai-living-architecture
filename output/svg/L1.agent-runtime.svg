@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1428" height="1764"/>
 <text class="h1" x="24" y="40">L1 · Agent Harness／Runtime</text>
 <text class="h2" x="24" y="60">誰呼叫 agent、Hermes 宿主、Claude Code／Codex 執行器、獨立的 AIR runner 與模型供應商。</text>
-<text class="h3" x="24" y="94">Architecture v0.17.0 · Last updated 2026-12-23 · Evidence cutoff 2026-12-23</text>
+<text class="h3" x="24" y="94">Architecture v0.18.0 · Last updated 2026-12-25 · Evidence cutoff 2026-12-25</text>
 <rect x="1303.3" y="22" width="100.7" height="22" rx="11" fill="none" stroke="#22d3ee" stroke-width="1.4"/><text class="chip" x="1353.7" y="37" text-anchor="middle" fill="#22d3ee">CURRENT STATE</text>
 <rect x="1261.2" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1278.3" y="37" text-anchor="middle" fill="#94a3b8">L1</text>
 <rect class="grp" x="24" y="112" width="1380" height="150" rx="14"/>
@@ -70,8 +70,8 @@ implementation=IMPLEMENTED  verification=PARTIAL  deployment=DEPLOYED  lifecycle
 瀏覽器複驗 agent
 implementation=IMPLEMENTED  verification=PARTIAL  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="1152" y="152" width="212" height="88" rx="12" fill="#0f172a"/><rect x="1152" y="152" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="1164" y="174">瀏覽器複驗 agent</text><text class="sm" x="1164" y="191">照複驗方法操作 dev 站、留證據</text><circle cx="1169.0" cy="227.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="1169.0" cy="227.0" r="4.6" fill="#fbbf24"/><text class="pl" x="1176.5" y="230.0">I</text><circle cx="1204.0" cy="227.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M1204.0 222.4 A4.6 4.6 0 0 1 1204.0 231.6 Z" fill="#fbbf24"/><text class="pl" x="1211.5" y="230.0">V</text><circle cx="1239.0" cy="227.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="1239.0" cy="227.0" r="4.6" fill="#fbbf24"/><text class="pl" x="1246.5" y="230.0">D</text><text class="tag" x="1353" y="230" text-anchor="end">ACTIVE</text></g></g>
 <g class="node" id="L1-agent-runtime-n-agent-hermes"><title>agent.hermes
-Hermes Agent v0.23.6
-implementation=IMPLEMENTED  verification=NOT_APPLICABLE  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="64" y="404" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="404" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="76" y="426">Hermes Agent v0.23.6</text><text class="sm" x="76" y="443">宿主：排程、webhook、Slack、skills</text><text class="sm" x="76" y="456">、記憶</text><circle cx="81.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="81.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="88.5" y="482.0">I</text><circle cx="116.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M116.0 479.0 h5" stroke="#fbbf24" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="123.5" y="482.0">V</text><circle cx="151.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="151.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="158.5" y="482.0">D</text><text class="tag" x="265" y="482" text-anchor="end">ACTIVE</text></g></g>
+Hermes Agent v1.1.1
+implementation=IMPLEMENTED  verification=NOT_APPLICABLE  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="64" y="404" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="404" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="76" y="426">Hermes Agent v1.1.1</text><text class="sm" x="76" y="443">宿主：排程、webhook、Slack、skills</text><text class="sm" x="76" y="456">、記憶</text><circle cx="81.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="81.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="88.5" y="482.0">I</text><circle cx="116.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M116.0 479.0 h5" stroke="#fbbf24" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="123.5" y="482.0">V</text><circle cx="151.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="151.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="158.5" y="482.0">D</text><text class="tag" x="265" y="482" text-anchor="end">ACTIVE</text></g></g>
 <g class="node" id="L1-agent-runtime-n-mini-hermes-gateway"><title>mini.hermes-gateway
 Slack Gateway
 implementation=IMPLEMENTED  verification=UNVERIFIED  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="336" y="404" width="212" height="88" rx="12" fill="#0f172a"/><rect x="336" y="404" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="348" y="426">Slack Gateway</text><text class="sm" x="348" y="443">一個 process 服務 default＋work</text><circle cx="353.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="353.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="360.5" y="482.0">I</text><circle cx="388.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><text class="pl" x="395.5" y="482.0">V</text><circle cx="423.0" cy="479.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="423.0" cy="479.0" r="4.6" fill="#fbbf24"/><text class="pl" x="430.5" y="482.0">D</text><text class="tag" x="537" y="482" text-anchor="end">ACTIVE</text></g></g>
@@ -172,9 +172,9 @@ implementation=NOT_APPLICABLE  verification=NOT_APPLICABLE  deployment=NOT_APPLI
 <text class="el" x="24.0" y="1583">5  1GO 提案 agent → Claude Code CLI 2.1.346 ｜claude -p：提案</text>
 <text class="el" x="24.0" y="1598">6  判官與盲判（Codex） → Codex CLI 0.174.0 ｜codex exec：判官／盲判</text>
 <text class="el" x="24.0" y="1613">7  瀏覽器複驗 agent → 判官與盲判（Codex） ｜複驗證據交判官／盲判</text>
-<text class="el" x="24.0" y="1628">8  瀏覽器複驗 agent → Hermes Agent v0.23.6 ｜hermes chat：瀏覽器複驗（B3 例外，3 個呼叫點）</text>
+<text class="el" x="24.0" y="1628">8  瀏覽器複驗 agent → Hermes Agent v1.1.1 ｜hermes chat：瀏覽器複驗（B3 例外，3 個呼叫點）</text>
 <text class="el" x="24.0" y="1643">9  Hermes 排程 → MR 審查 agent ｜mr-poll 每 2 分鐘輪詢</text>
-<text class="el" x="24.0" y="1658">10  Skills 與記憶 → Hermes Agent v0.23.6 ｜載入 skills 與記憶</text>
+<text class="el" x="24.0" y="1658">10  Skills 與記憶 → Hermes Agent v1.1.1 ｜載入 skills 與記憶</text>
 <text class="el" x="24.0" y="1673">11  Claude Code CLI 2.1.346 ↔ Anthropic（Claude） ｜prompt 進、回應出</text>
 <text class="el" x="24.0" y="1688">12  Codex CLI 0.174.0 ↔ OpenAI（Codex） ｜prompt 進、回應出</text>
 <text class="el" x="714.0" y="1523">13  AIR runner（air.py） → 模型 adapter（Claude CLI） ｜模型步驟（抽取）</text>
@@ -188,7 +188,7 @@ implementation=NOT_APPLICABLE  verification=NOT_APPLICABLE  deployment=NOT_APPLI
 <text class="el" x="714.0" y="1643">21  CDC reference runner → 可攜候選 package ｜以 allowlist 匯出（byte-identical 12 檔）</text>
 <text class="el" x="714.0" y="1658">22  Slack ↔ 1GO 提案 agent ｜提案選擇題卡片與 List 同步</text>
 <text class="el" x="714.0" y="1673">23  Slack ↔ Slack Gateway ｜Slack 訊息與按鈕事件進，回覆出</text>
-<text class="h3" x="24" y="1714">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · construction-domain-core@cccf747 · eagle-qa@06f3280 · herdr-lab@33c8692 · hermes-agent@a6d60ed · host-config.git@61ee13c · qa-tickets@06f3280 · qa-tickets@772c188</text>
+<text class="h3" x="24" y="1714">Repo commits：agent-runner-lab@071a1f2 · construction-domain-core@636d8c3 · construction-domain-core@cccf747 · eagle-qa@06f3280 · herdr-lab@33c8692 · hermes-agent@4f19896 · host-config.git@61ee13c · qa-tickets@06f3280 · qa-tickets@772c188</text>
 <text class="h3" x="24" y="1728">· qa-tickets@7cbfe8e</text>
 <text class="h3" x="24" y="1746">由 architecture.json + views.json 自動生成，請勿手改。證據與限制見 ARCHITECTURE.md。</text>
 </svg>

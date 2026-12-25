@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.17.0",
+    "architecture_version": "0.18.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-23",
-    "evidence_cutoff": "2026-12-23",
+    "last_updated": "2026-12-25",
+    "evidence_cutoff": "2026-12-25",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -780,7 +780,7 @@
     },
     {
       "id": "agent.hermes",
-      "name": "Hermes Agent v0.23.6",
+      "name": "Hermes Agent v1.1.1",
       "summary": "宿主：排程、webhook、Slack、skills、記憶",
       "description": "排程 22 個啟用（default 15、work 7），其中 21 個是 no_agent 腳本；需要 agent 的只有 Weekly team digest。",
       "layer": "agent-runtime",
@@ -789,19 +789,20 @@
       "responsibility": "L3 宿主：什麼時候跑、從哪進來、往哪送；也跑瀏覽器複驗與 1GO 對話 agent。",
       "repository": "hermes-agent (installed)",
       "source_path": "LOCAL_ONLY",
-      "commit": "a6d60eda2aa6",
+      "commit": "4f19896848cf",
       "execution_environment": "MINI_LAUNCHD",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "NOT_APPLICABLE",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-25",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-VERSIONS",
         "EV-LAUNCHD",
         "EV-CRON",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-HERMES-1225"
       ],
       "known_limitations": [
         "第三方軟體，不評驗證狀態",
@@ -8062,6 +8063,15 @@
       "basis": "REPORT",
       "underlying_access": "SHAREABLE",
       "note": "只讀；沒有測核准、執行或實際送出"
+    },
+    {
+      "id": "EV-HERMES-1225",
+      "kind": "DEPLOYMENT",
+      "title": "Hermes 升級後版本與 gateway 執行中版本：v1.1.1（4f19896848cf）",
+      "ref": "hermes --version; hermes gateway status",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
     }
   ],
   "gaps": [

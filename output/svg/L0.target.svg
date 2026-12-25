@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="1972" height="2056"/>
 <text class="h1" x="24" y="40">L0 · Overall System Architecture（目標）</text>
 <text class="h2" x="24" y="60">現況加上已提出的目標元件（虛線）。目前沒有任何 APPROVED 的目標；全部是 PROPOSED。</text>
-<text class="h3" x="24" y="94">Architecture v0.17.0 · Last updated 2026-12-23 · Evidence cutoff 2026-12-23</text>
+<text class="h3" x="24" y="94">Architecture v0.18.0 · Last updated 2026-12-25 · Evidence cutoff 2026-12-25</text>
 <rect x="1853.4" y="22" width="94.6" height="22" rx="11" fill="none" stroke="#e879f9" stroke-width="1.4" stroke-dasharray="5 3"/><text class="chip" x="1900.7" y="37" text-anchor="middle" fill="#e879f9">TARGET STATE</text>
 <rect x="1811.3" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="1828.4" y="37" text-anchor="middle" fill="#94a3b8">L0</text>
 <rect class="grp" x="24" y="112" width="1924" height="150" rx="14"/>
