@@ -95,7 +95,7 @@ h2.sec{margin:30px 0 4px;font-size:16px;color:#cbd5e1}
 .sx aside .sx-l{margin-bottom:14px}.sx aside .sx-g{grid-template-columns:1fr}.sx-r{margin:0 0 8px;font-size:13px;font-weight:600;color:#a8b7cd}
 @media(max-width:900px){.sx-w{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.sx-l{padding:11px}.sx-g{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-c>h2{font-size:21px}}
-</style></head><body><nav><a href="index.html">首頁</a><a href="all.html">全部架構圖</a><a href="rnd.html">R&amp;D 架構</a><a href="maturity.html">能力成熟度</a><a href="glossary.html">技術名詞</a><a href="legend.html">圖例</a><a href="gaps.html">Known Gaps</a><a href="components.html">元件與證據</a><a href="decisions.html">決策 ADR</a><a href="protocol.html">更新規則</a></nav><header><h1>Change View · 本次修改前後差異</h1><div class="meta">Architecture <b>v0.18.0</b> · 更新 <b>2026-12-25</b> · Evidence cutoff <b>2026-12-25</b></div></header><main><div class="crumb"><a href="index.html">首頁</a> / 版本變更</div><div class="card"><span class="chip chg">CHANGE</span><span class="chip">CHANGE</span><span class="muted"></span></div><div class="minileg"><span><span class="dot" style="border:1.5px solid #34d399;background:rgba(6,78,59,0.45)"></span>運作＋已驗證</span><span><span class="dot" style="border:1.5px solid #fbbf24;background:rgba(120,53,15,0.40)"></span>運作／驗證不完整</span><span><span class="dot" style="border:1.5px solid #22d3ee;background:rgba(8,51,68,0.50)"></span>Lab 內驗證</span><span><span class="dot" style="border:1.5px solid #a78bfa;background:rgba(76,29,149,0.38)"></span>未驗證</span><span><span class="dot" style="border:1.5px solid #94a3b8;background:rgba(100,116,139,.4)"></span>UNKNOWN</span><span><span class="dot" style="border:1.5px dashed #e879f9;background:rgba(112,26,117,0.18)"></span>目標（虛線）</span><span>實線＝現行 · 虛線＝尚未實作 · <a href="legend.html" style="color:#22d3ee">完整圖例</a></span></div><div class='hint'>點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 208" width="980" height="208" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="Change View — 本次修改前後差異" data-hl="hover">
+</style></head><body><nav><a href="index.html">首頁</a><a href="all.html">全部架構圖</a><a href="rnd.html">R&amp;D 架構</a><a href="maturity.html">能力成熟度</a><a href="glossary.html">技術名詞</a><a href="legend.html">圖例</a><a href="gaps.html">Known Gaps</a><a href="components.html">元件與證據</a><a href="decisions.html">決策 ADR</a><a href="protocol.html">更新規則</a></nav><header><h1>Change View · 本次修改前後差異</h1><div class="meta">Architecture <b>v0.19.0</b> · 更新 <b>2026-12-26</b> · Evidence cutoff <b>2026-12-26</b></div></header><main><div class="crumb"><a href="index.html">首頁</a> / 版本變更</div><div class="card"><span class="chip chg">CHANGE</span><span class="chip">CHANGE</span><span class="muted"></span></div><div class="minileg"><span><span class="dot" style="border:1.5px solid #34d399;background:rgba(6,78,59,0.45)"></span>運作＋已驗證</span><span><span class="dot" style="border:1.5px solid #fbbf24;background:rgba(120,53,15,0.40)"></span>運作／驗證不完整</span><span><span class="dot" style="border:1.5px solid #22d3ee;background:rgba(8,51,68,0.50)"></span>Lab 內驗證</span><span><span class="dot" style="border:1.5px solid #a78bfa;background:rgba(76,29,149,0.38)"></span>未驗證</span><span><span class="dot" style="border:1.5px solid #94a3b8;background:rgba(100,116,139,.4)"></span>UNKNOWN</span><span><span class="dot" style="border:1.5px dashed #e879f9;background:rgba(112,26,117,0.18)"></span>目標（虛線）</span><span>實線＝現行 · 虛線＝尚未實作 · <a href="legend.html" style="color:#22d3ee">完整圖例</a></span></div><div class='hint'>點（或滑過）方塊：只亮出與它相連的線。有「展開」的子系統方塊可點進下一層。手機可左右滑動。</div><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1428 560" width="1428" height="560" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei','Helvetica Neue',Arial,sans-serif" role="img" aria-label="Change View — 本次修改前後差異" data-hl="hover">
 <style>
 .bg{fill:#0b1020}.grp{fill:rgba(30,41,59,0.30);stroke:#334155;stroke-width:1}
 .gt{fill:#cbd5e1;font-size:12px;font-weight:600}.gtbg{fill:#0b1020}
@@ -116,26 +116,213 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <marker id="CHG-latest-ah-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/></marker>
 <marker id="CHG-latest-ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker>
 </defs>
-<rect class="bg" width="980" height="208"/>
-<rect class="grp" x="24" y="24" width="932" height="150" rx="14"/>
-<g class="node" id="CHG-latest-n-agent-hermes"><title>agent.hermes
-Hermes Agent v1.1.1
-implementation=IMPLEMENTED  verification=NOT_APPLICABLE  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="64" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="64" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="76" y="86">Hermes Agent v1.1.1</text><text class="sm" x="76" y="103">name: Hermes Agent</text><text class="sm" x="76" y="116">v0.23.6→Hermes Agent v1.1.1</text><circle cx="81.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="81.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="88.5" y="142.0">I</text><circle cx="116.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M116.0 139.0 h5" stroke="#fbbf24" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="123.5" y="142.0">V</text><circle cx="151.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="151.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="158.5" y="142.0">D</text><text class="tag" x="265" y="142" text-anchor="end">ACTIVE</text></g><circle cx="272" cy="68" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="272" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
-<rect class="gtbg" x="36" y="32" width="92.8" height="20" rx="8"/><text class="gt" x="44" y="46">異動 Changed</text>
-</svg></div><pre class='mono' style='white-space:pre-wrap'>ARCHITECTURE DELTA  v0.17.0 -&gt; v0.18.0
-Evidence cutoff: 2026-12-23 -&gt; 2026-12-25
-Changed components (1):
-  - agent.hermes: name Hermes Agent v0.23.6 -&gt; Hermes Agent v1.1.1
+<rect class="bg" width="1428" height="560"/>
+<rect class="grp" x="24" y="24" width="1380" height="150" rx="14"/>
+<rect class="grp" x="24" y="200" width="1380" height="150" rx="14"/>
+<rect class="grp" x="24" y="376" width="1380" height="150" rx="14"/>
+<g class="node" id="CHG-latest-n-data-drawing-pdf"><title>data.drawing-pdf
+施工圖轉檔
+implementation=IMPLEMENTED  verification=UNVERIFIED  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="64" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="64" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="76" y="86">施工圖轉檔</text><text class="sm" x="76" y="103">每晚把新的施工圖轉成 PDF，登入</text><text class="sm" x="76" y="116">fubot後可看</text><circle cx="81.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="81.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="88.5" y="142.0">I</text><circle cx="116.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><text class="pl" x="123.5" y="142.0">V</text><circle cx="151.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="151.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="158.5" y="142.0">D</text><text class="tag" x="265" y="142" text-anchor="end">ACTIVE</text></g><circle cx="272" cy="68" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="272" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-fubao-feedback"><title>fubao.feedback
+fubot教學回寫
+implementation=IMPLEMENTED  verification=UNVERIFIED  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="336" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="336" y="64" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="348" y="86">fubot教學回寫</text><text class="sm" x="348" y="103">同仁寫的補充與更正，直接上線、可撤</text><text class="sm" x="348" y="116">回</text><circle cx="353.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="353.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="360.5" y="142.0">I</text><circle cx="388.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><text class="pl" x="395.5" y="142.0">V</text><circle cx="423.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="423.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="430.5" y="142.0">D</text><text class="tag" x="537" y="142" text-anchor="end">ACTIVE</text></g><circle cx="544" cy="68" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="544" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-fubao-night-batch"><title>fubao.night-batch
+fubot夜間批次
+implementation=IMPLEMENTED  verification=UNVERIFIED  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="608" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="608" y="64" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="620" y="86">fubot夜間批次</text><text class="sm" x="620" y="103">夜間用本機模型自動出題、深找答案、</text><text class="sm" x="620" y="116">處理日報附圖</text><circle cx="625.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="625.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="632.5" y="142.0">I</text><circle cx="660.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><text class="pl" x="667.5" y="142.0">V</text><circle cx="695.0" cy="139.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="695.0" cy="139.0" r="4.6" fill="#fbbf24"/><text class="pl" x="702.5" y="142.0">D</text><text class="tag" x="809" y="142" text-anchor="end">ACTIVE</text></g><circle cx="816" cy="68" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="816" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-aesi"><title>rnd.aesi
+代理執行與語意完整性 AESI
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="880" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="880" y="64" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="892" y="86">代理執行與語意完整性 AESI</text><text class="sm" x="892" y="103">檢查助手的改寫有沒有改變原文事實，</text><text class="sm" x="892" y="116">並規範從提案到保存、還原的每一步（…</text><circle cx="897.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="897.0" cy="139.0" r="4.6" fill="#22d3ee"/><text class="pl" x="904.5" y="142.0">I</text><circle cx="932.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M932.0 134.4 A4.6 4.6 0 0 1 932.0 143.6 Z" fill="#22d3ee"/><text class="pl" x="939.5" y="142.0">V</text><circle cx="967.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M967.0 134.4 A4.6 4.6 0 0 1 967.0 143.6 Z" fill="#22d3ee"/><text class="pl" x="974.5" y="142.0">D</text><text class="tag" x="1081" y="142" text-anchor="end">FROZEN</text></g><circle cx="1088" cy="68" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="1088" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-cpi"><title>rnd.cpi
+施工進度智慧 CPI
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="1152" y="64" width="212" height="88" rx="12" fill="#0f172a"/><rect x="1152" y="64" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="1164" y="86">施工進度智慧 CPI</text><text class="sm" x="1164" y="103">計算每個工項做到哪裡、哪些有依據、</text><text class="sm" x="1164" y="116">哪些不知道，並比較計畫與實際（Roun…</text><circle cx="1169.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="1169.0" cy="139.0" r="4.6" fill="#22d3ee"/><text class="pl" x="1176.5" y="142.0">I</text><circle cx="1204.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M1204.0 134.4 A4.6 4.6 0 0 1 1204.0 143.6 Z" fill="#22d3ee"/><text class="pl" x="1211.5" y="142.0">V</text><circle cx="1239.0" cy="139.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M1239.0 134.4 A4.6 4.6 0 0 1 1239.0 143.6 Z" fill="#22d3ee"/><text class="pl" x="1246.5" y="142.0">D</text><text class="tag" x="1353" y="142" text-anchor="end">FROZEN</text></g><circle cx="1360" cy="68" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="1360" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-edtir"><title>rnd.edtir
+完整性與復原 EDTIR
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="64" y="240" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="240" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="76" y="262">完整性與復原 EDTIR</text><text class="sm" x="76" y="279">工程數位孿生的子模組：帳本有缺口時</text><text class="sm" x="76" y="292">不說可信，證據足夠時才安全重建（…</text><circle cx="81.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="81.0" cy="315.0" r="4.6" fill="#22d3ee"/><text class="pl" x="88.5" y="318.0">I</text><circle cx="116.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M116.0 310.4 A4.6 4.6 0 0 1 116.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="123.5" y="318.0">V</text><circle cx="151.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M151.0 310.4 A4.6 4.6 0 0 1 151.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="158.5" y="318.0">D</text><text class="tag" x="265" y="318" text-anchor="end">FROZEN</text></g><circle cx="272" cy="244" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="272" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-eint"><title>rnd.eint
+工程智慧 EINT
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="336" y="240" width="212" height="88" rx="12" fill="#0f172a"/><rect x="336" y="240" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="348" y="262">工程智慧 EINT</text><text class="sm" x="348" y="279">說明工程為什麼卡住、變更影響誰、有</text><text class="sm" x="348" y="292">哪些可行方案的原型（Round 01 凍結…</text><circle cx="353.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="353.0" cy="315.0" r="4.6" fill="#22d3ee"/><text class="pl" x="360.5" y="318.0">I</text><circle cx="388.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M388.0 310.4 A4.6 4.6 0 0 1 388.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="395.5" y="318.0">V</text><circle cx="423.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M423.0 310.4 A4.6 4.6 0 0 1 423.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="430.5" y="318.0">D</text><text class="tag" x="537" y="318" text-anchor="end">FROZEN</text></g><circle cx="544" cy="244" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="544" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-ewil"><title>rnd.ewil
+工作流整合 EWIL
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="608" y="240" width="212" height="88" rx="12" fill="#0f172a"/><rect x="608" y="240" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="620" y="262">工作流整合 EWIL</text><text class="sm" x="620" y="279">把圖面改版與報告修改做成人能操作、</text><text class="sm" x="620" y="292">覆核的本機原型（Round 01 凍結，部…</text><circle cx="625.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="625.0" cy="315.0" r="4.6" fill="#22d3ee"/><text class="pl" x="632.5" y="318.0">I</text><circle cx="660.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M660.0 310.4 A4.6 4.6 0 0 1 660.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="667.5" y="318.0">V</text><circle cx="695.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M695.0 310.4 A4.6 4.6 0 0 1 695.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="702.5" y="318.0">D</text><text class="tag" x="809" y="318" text-anchor="end">FROZEN</text></g><circle cx="816" cy="244" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="816" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-local-ai-efficiency"><title>rnd.local-ai-efficiency
+本機資源 LAIRI
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="880" y="240" width="212" height="88" rx="12" fill="#0f172a"/><rect x="880" y="240" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="892" y="262">本機資源 LAIRI</text><text class="sm" x="892" y="279">看懂主機資源怎麼被用、重播每晚排程</text><text class="sm" x="892" y="292">，並只給准入建議（Round 01 凍結，…</text><circle cx="897.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="897.0" cy="315.0" r="4.6" fill="#22d3ee"/><text class="pl" x="904.5" y="318.0">I</text><circle cx="932.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M932.0 310.4 A4.6 4.6 0 0 1 932.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="939.5" y="318.0">V</text><circle cx="967.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M967.0 310.4 A4.6 4.6 0 0 1 967.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="974.5" y="318.0">D</text><text class="tag" x="1081" y="318" text-anchor="end">FROZEN</text></g><circle cx="1088" cy="244" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="1088" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-rnd-revi"><title>rnd.revi
+研究執行驗證 REVI
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=LAB_ONLY  lifecycle=FROZEN</title><g><rect x="1152" y="240" width="212" height="88" rx="12" fill="#0f172a"/><rect x="1152" y="240" width="212" height="88" rx="12" fill="rgba(8,51,68,0.50)" stroke="#22d3ee" stroke-width="1.6"/><text class="nm" x="1164" y="262">研究執行驗證 REVI</text><text class="sm" x="1164" y="279">研究程式的單一入口、執行收據與跨模</text><text class="sm" x="1164" y="292">組回歸包（Sprint 01 凍結，部分驗…</text><circle cx="1169.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><circle cx="1169.0" cy="315.0" r="4.6" fill="#22d3ee"/><text class="pl" x="1176.5" y="318.0">I</text><circle cx="1204.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M1204.0 310.4 A4.6 4.6 0 0 1 1204.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="1211.5" y="318.0">V</text><circle cx="1239.0" cy="315.0" r="4.6" fill="none" stroke="#22d3ee" stroke-width="1.2"/><path d="M1239.0 310.4 A4.6 4.6 0 0 1 1239.0 319.6 Z" fill="#22d3ee"/><text class="pl" x="1246.5" y="318.0">D</text><text class="tag" x="1353" y="318" text-anchor="end">FROZEN</text></g><circle cx="1360" cy="244" r="10" fill="#0b1020" stroke="#34d399" stroke-width="1.6"/><text x="1360" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#34d399">+</text></g>
+<g class="node" id="CHG-latest-n-agent-claude-code"><title>agent.claude-code
+Claude Code CLI 2.1.347
+implementation=IMPLEMENTED  verification=NOT_APPLICABLE  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="64" y="416" width="212" height="88" rx="12" fill="#0f172a"/><rect x="64" y="416" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="76" y="438">Claude Code CLI 2.1.347</text><text class="sm" x="76" y="455">name: Claude Code CLI</text><text class="sm" x="76" y="468">2.1.346→Claude Code CLI 2.1.347</text><circle cx="81.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="81.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="88.5" y="494.0">I</text><circle cx="116.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M116.0 491.0 h5" stroke="#fbbf24" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="123.5" y="494.0">V</text><circle cx="151.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="151.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="158.5" y="494.0">D</text><text class="tag" x="265" y="494" text-anchor="end">ACTIVE</text></g><circle cx="272" cy="420" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="272" y="425" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
+<g class="node" id="CHG-latest-n-agent-codex-cli"><title>agent.codex-cli
+Codex CLI 0.177.4
+implementation=IMPLEMENTED  verification=NOT_APPLICABLE  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="336" y="416" width="212" height="88" rx="12" fill="#0f172a"/><rect x="336" y="416" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="348" y="438">Codex CLI 0.177.4</text><text class="sm" x="348" y="455">name: Codex CLI 0.174.0→Codex</text><text class="sm" x="348" y="468">CLI 0.177.4</text><circle cx="353.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="353.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="360.5" y="494.0">I</text><circle cx="388.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M388.0 491.0 h5" stroke="#fbbf24" stroke-width="1.2" transform="translate(-2.5,0)"/><text class="pl" x="395.5" y="494.0">V</text><circle cx="423.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="423.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="430.5" y="494.0">D</text><text class="tag" x="537" y="494" text-anchor="end">ACTIVE</text></g><circle cx="544" cy="420" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="544" y="425" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
+<g class="node" id="CHG-latest-n-fubao-open-webui"><title>fubao.open-webui
+Open WebUI 0.13.4
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="608" y="416" width="212" height="88" rx="12" fill="#0f172a"/><rect x="608" y="416" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="620" y="438">Open WebUI 0.13.4</text><text class="sm" x="620" y="455">name: Open WebUI 0.13.0→Open</text><text class="sm" x="620" y="468">WebUI 0.13.4</text><circle cx="625.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="625.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="632.5" y="494.0">I</text><circle cx="660.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M660.0 486.4 A4.6 4.6 0 0 1 660.0 495.6 Z" fill="#fbbf24"/><text class="pl" x="667.5" y="494.0">V</text><circle cx="695.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="695.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="702.5" y="494.0">D</text><text class="tag" x="809" y="494" text-anchor="end">ACTIVE</text></g><circle cx="816" cy="420" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="816" y="425" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
+<g class="node" id="CHG-latest-n-mini-ops-reports"><title>mini.ops-reports
+報告與維運（kpi／bin）
+implementation=IMPLEMENTED  verification=UNVERIFIED  deployment=DEPLOYED  lifecycle=ACTIVE</title><g><rect x="880" y="416" width="212" height="88" rx="12" fill="#0f172a"/><rect x="880" y="416" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="892" y="438">報告與維運（kpi／bin）</text><text class="sm" x="892" y="455">resp: EagleAI 週報、</text><text class="sm" x="892" y="468">ops_health_check、盤點報告產生器…</text><circle cx="897.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="897.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="904.5" y="494.0">I</text><circle cx="932.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><text class="pl" x="939.5" y="494.0">V</text><circle cx="967.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="967.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="974.5" y="494.0">D</text><text class="tag" x="1081" y="494" text-anchor="end">ACTIVE</text></g><circle cx="1088" cy="420" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="1088" y="425" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
+<g class="node" id="CHG-latest-n-sbx-fr-agent-integration"><title>sbx.fr-agent-integration
+FR Agent Sandbox
+implementation=IMPLEMENTED  verification=PARTIAL  deployment=DEPLOYED  lifecycle=EXPERIMENTAL</title><g><rect x="1152" y="416" width="212" height="88" rx="12" fill="#0f172a"/><rect x="1152" y="416" width="212" height="88" rx="12" fill="rgba(120,53,15,0.40)" stroke="#fbbf24" stroke-width="1.6"/><text class="nm" x="1164" y="438">FR Agent Sandbox</text><text class="sm" x="1164" y="455">resp: FR Agent 目前的實作與整合試</text><text class="sm" x="1164" y="468">驗場；Agent Core 契約的整合基準仍…</text><circle cx="1169.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="1169.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="1176.5" y="494.0">I</text><circle cx="1204.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M1204.0 486.4 A4.6 4.6 0 0 1 1204.0 495.6 Z" fill="#fbbf24"/><text class="pl" x="1211.5" y="494.0">V</text><circle cx="1239.0" cy="491.0" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><circle cx="1239.0" cy="491.0" r="4.6" fill="#fbbf24"/><text class="pl" x="1246.5" y="494.0">D</text><text class="tag" x="1353" y="494" text-anchor="end">EXP</text></g><circle cx="1360" cy="420" r="10" fill="#0b1020" stroke="#fbbf24" stroke-width="1.6"/><text x="1360" y="425" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">~</text></g>
+<rect class="gtbg" x="36" y="32" width="79.6" height="20" rx="8"/><text class="gt" x="44" y="46">新增 Added</text>
+<rect class="gtbg" x="36" y="208" width="115.6" height="20" rx="8"/><text class="gt" x="44" y="222">新增 Added（續）</text>
+<rect class="gtbg" x="36" y="384" width="92.8" height="20" rx="8"/><text class="gt" x="44" y="398">異動 Changed</text>
+</svg></div><pre class='mono' style='white-space:pre-wrap'>ARCHITECTURE DELTA  v0.18.0 -&gt; v0.19.0
+Evidence cutoff: 2026-12-25 -&gt; 2026-12-26
+Added components (10):
+  - data.drawing-pdf
+  - fubao.feedback
+  - fubao.night-batch
+  - rnd.aesi
+  - rnd.cpi
+  - rnd.edtir
+  - rnd.eint
+  - rnd.ewil
+  - rnd.local-ai-efficiency
+  - rnd.revi
+Changed components (5):
+  - agent.claude-code: name Claude Code CLI 2.1.346 -&gt; Claude Code CLI 2.1.347
+  - agent.codex-cli: name Codex CLI 0.174.0 -&gt; Codex CLI 0.177.4
+  - fubao.open-webui: name Open WebUI 0.13.0 -&gt; Open WebUI 0.13.4
+  - mini.ops-reports: status/responsibility only
+  - sbx.fr-agent-integration: source_path frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent -&gt; frontend/src/agent-core、frontend/src/features/fr-agent、frontend/src/app/api/fr-agent
+Added dependencies (28):
+  - D.DATA-05
+  - D.FB-14
+  - D.FB-15
+  - D.FB-16
+  - D.FB-17
+  - D.FB-18
+  - D.FB-19
+  - D.FR-47
+  - D.HOST-19
+  - D.HOST-20
+  - D.HOST-21
+  - D.HOST-22
+  - D.HOST-23
+  - D.RND-36
+  - D.RND-37
+  - D.RND-38
+  - D.RND-39
+  - D.RND-40
+  - D.RND-41
+  - D.RND-42
+  - D.RND-43
+  - D.RND-44
+  - D.RND-45
+  - D.RND-46
+  - D.RND-47
+  - D.RND-48
+  - D.RND-49
+  - D.RND-50
+Changed dependencies (3):
+  - D.FB-07: source fubao.open-webui -&gt; fubao.router; flow 重排序 -&gt; 把候選段落重新排序；失敗就用原排序
+  - D.FR-46: flow 合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿 -&gt; 啟用真實模型時，送出對話與工具結果，或草稿建議與審查所需的文字；PMS DEV 資料要另外開啟
+  - D.T-13: type reads -&gt; calls; flow 只讀活動與推送狀態（限本機測試模式） -&gt; 讀活動與推送狀態；開啟後可建立核准、送出決定、執行、對帳與保存對話; direction TARGET_TO_SOURCE -&gt; BIDIRECTIONAL; access READ -&gt; READ_WRITE
+Glossary terms added (16):
+  - T.agent-execution-contract
+  - T.conditional-forecast
+  - T.decision-intelligence
+  - T.draft-edit-proposal
+  - T.drawing-to-inspection
+  - T.engineering-copilot
+  - T.engineering-reasoning
+  - T.event-journal
+  - T.evidence-aware-progress
+  - T.impact-analysis
+  - T.projection-activation
+  - T.recovery-console
+  - T.resource-admission
+  - T.semantic-edit-guard
+  - T.verified-checkpoint
+  - T.what-if-simulation
+Glossary capability changes (37):
+  - T.agent-task-contract components: [&#x27;rnd.evi&#x27;] -&gt; [&#x27;rnd.evi&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;, &#x27;rnd.aesi&#x27;]
+  - T.audit-chain components: [&#x27;rnd.edai&#x27;, &#x27;rnd.eiil&#x27;, &#x27;rnd.evtl&#x27;] -&gt; [&#x27;rnd.edai&#x27;, &#x27;rnd.eiil&#x27;, &#x27;rnd.evtl&#x27;, &#x27;rnd.edtir&#x27;]
+  - T.bitemporal components: [&#x27;rnd.tkg&#x27;, &#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.tkg&#x27;, &#x27;rnd.edt&#x27;, &#x27;rnd.edtir&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.checkpoint-replay components: [&#x27;rnd.opsres&#x27;, &#x27;rnd.eiil&#x27;] -&gt; [&#x27;rnd.opsres&#x27;, &#x27;rnd.eiil&#x27;, &#x27;rnd.edtir&#x27;, &#x27;rnd.local-ai-efficiency&#x27;]
+  - T.decision-ledger components: [&#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.edt&#x27;, &#x27;rnd.edtir&#x27;]
+  - T.delivery-ledger components: [&#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.edt&#x27;, &#x27;rnd.edtir&#x27;]
+  - T.drawing-applicability components: [&#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.edt&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.execution-safety components: [&#x27;rnd.tvh&#x27;] -&gt; [&#x27;rnd.tvh&#x27;, &#x27;rnd.revi&#x27;]
+  - T.human-confirmed-simulated components: [&#x27;rnd.eiil&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.idempotency components: [&#x27;rnd.opsres&#x27;] -&gt; [&#x27;rnd.opsres&#x27;, &#x27;rnd.edtir&#x27;]
+  - T.integration-evidence-level components: [&#x27;rnd.eiil&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.matched-baseline components: [&#x27;rnd.eiil&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;, &#x27;rnd.aesi&#x27;, &#x27;rnd.local-ai-efficiency&#x27;, &#x27;rnd.cpi&#x27;]
+  - T.multi-dim-state components: [&#x27;rnd.ese&#x27;, &#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.ese&#x27;, &#x27;rnd.edt&#x27;, &#x27;rnd.eint&#x27;]
+  - T.post-blind components: [&#x27;rnd.eiil&#x27;, &#x27;rnd.cintel&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.cintel&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;, &#x27;rnd.aesi&#x27;, &#x27;rnd.local-ai-efficiency&#x27;, &#x27;rnd.cpi&#x27;, &#x27;rnd.revi&#x27;]
+  - T.provenance components: [&#x27;rnd.fubot-quality&#x27;, &#x27;rnd.eiil&#x27;] -&gt; [&#x27;rnd.fubot-quality&#x27;, &#x27;rnd.eiil&#x27;, &#x27;rnd.ewil&#x27;, &#x27;rnd.aesi&#x27;, &#x27;rnd.cpi&#x27;]
+  - T.resource-gate components: [&#x27;rnd.eiil&#x27;, &#x27;rnd.opsres&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.opsres&#x27;, &#x27;rnd.local-ai-efficiency&#x27;]
+  - T.scoped-reinspection components: [&#x27;rnd.tvh&#x27;] -&gt; [&#x27;rnd.tvh&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.shared-regression components: [&#x27;rnd.eiil&#x27;, &#x27;rnd.ese&#x27;, &#x27;rnd.tvh&#x27;, &#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.eiil&#x27;, &#x27;rnd.ese&#x27;, &#x27;rnd.tvh&#x27;, &#x27;rnd.edt&#x27;, &#x27;rnd.edtir&#x27;, &#x27;rnd.eint&#x27;, &#x27;rnd.revi&#x27;]
+  - T.source-authority components: [&#x27;rnd.evi&#x27;] -&gt; [&#x27;rnd.evi&#x27;, &#x27;rnd.ewil&#x27;]
+  - T.two-track-sampling components: [&#x27;rnd.evi&#x27;] -&gt; [&#x27;rnd.evi&#x27;, &#x27;rnd.eint&#x27;]
+  - T.verified-rebuild components: [&#x27;rnd.edt&#x27;] -&gt; [&#x27;rnd.edt&#x27;, &#x27;rnd.edtir&#x27;]
+  - T.agent-execution-contract added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.conditional-forecast added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.decision-intelligence added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.draft-edit-proposal added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.drawing-to-inspection added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.engineering-copilot added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.engineering-reasoning added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.event-journal added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.evidence-aware-progress added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.impact-analysis added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.projection-activation added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.recovery-console added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.resource-admission added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.semantic-edit-guard added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.verified-checkpoint added: PROTOTYPE / NOT_VERIFIED
+  - T.what-if-simulation added: PROTOTYPE / SYNTHETIC_VERIFIED
+Glossary terms changed (21):
+  - T.agent-task-contract
+  - T.audit-chain
+  - T.bitemporal
+  - T.checkpoint-replay
+  - T.decision-ledger
+  - T.delivery-ledger
+  - T.drawing-applicability
+  - T.execution-safety
+  - T.human-confirmed-simulated
+  - T.idempotency
+  - T.integration-evidence-level
+  - T.matched-baseline
+  - T.multi-dim-state
+  - T.post-blind
+  - T.provenance
+  - T.resource-gate
+  - T.scoped-reinspection
+  - T.shared-regression
+  - T.source-authority
+  - T.two-track-sampling
+  - T.verified-rebuild
 Unresolved blockers (4):
   - GAP-003
   - GAP-004
   - GAP-014
   - GAP-023
-Affected views (4):
+Affected views (20):
+  - L0.applications
   - L0.current
+  - L0.engineering-twin
+  - L0.lab-now
   - L0.target
   - L1.agent-runtime
-  - L1.qa-mr</pre></main><script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
+  - L1.cdc
+  - L1.field-report
+  - L1.fubao-rag
+  - L1.mini
+  - L1.products-infra
+  - L1.qa-mr
+  - L1.rnd-architecture
+  - L2.agent-core-runtime
+  - L2.contract-review
+  - L2.fr-edit-journey
+  - L2.fr-push-procore
+  - L2.qa-ticket-lifecycle
+  - L2.rag-retrieval
+  - L3.fr-revision-publish</pre></main><script>(function(){document.querySelectorAll('svg[data-hl]').forEach(function(svg){
 var edges=[].slice.call(svg.querySelectorAll('.edge')),bdgs=[].slice.call(svg.querySelectorAll('.bdg')),cur=null;
 function off(){edges.concat(bdgs).forEach(function(e){e.classList.remove('hi','lo')});cur=null}
 function on(id){edges.concat(bdgs).forEach(function(e){var h=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('hi',h);e.classList.toggle('lo',!h)});cur=id}

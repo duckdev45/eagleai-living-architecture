@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.18.0",
+    "architecture_version": "0.19.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-25",
-    "evidence_cutoff": "2026-12-25",
+    "last_updated": "2026-12-26",
+    "evidence_cutoff": "2026-12-26",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -152,7 +152,7 @@
       "id": "ext.anthropic",
       "name": "Anthropic（Claude）",
       "summary": "模型供應商：claude CLI、福寶分流、AIR adapter",
-      "description": "經 Claude Code CLI（MR 審查／修正／提案、AIR adapter）與福寶分流（只限共用規範題）呼叫。",
+      "description": "經 Claude Code CLI（MR 審查／修正／提案、AIR adapter）與福寶分流（條件不公開）呼叫。現場報告示範版可依設定使用真實模型，正式資料外送仍待核准。",
       "layer": "external",
       "kind": "external",
       "responsibility": "提供 Claude 模型。",
@@ -169,7 +169,8 @@
       "evidence": [
         "EV-VERSIONS",
         "EV-FUBAO-README",
-        "EV-AIR-REPORT"
+        "EV-AIR-REPORT",
+        "EV-SBX-AGENT-1226"
       ],
       "known_limitations": [],
       "owner": null
@@ -676,7 +677,7 @@
       "id": "prod.eagle-vision",
       "name": "Eagle Vision",
       "summary": "照片工種分類服務與訓練鏈",
-      "description": "README 記載 repo 為 public，公司資料已排除於 git；Mini 上的每日編排排程目前暫停。",
+      "description": "README 記載 repo 為 public，公司資料已排除於 git；Mini 上的每日編排排程目前暫停。Mini 上另有給人標註照片的介面在跑。",
       "layer": "product",
       "kind": "service",
       "responsibility": "PMS 施作項目照片的工種分類建議；PMS NestJS 呼叫其 FastAPI。",
@@ -689,15 +690,16 @@
       "verification_status": "UNKNOWN",
       "deployment_status": "UNKNOWN",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-EV",
-        "EV-EV-README"
+        "EV-EV-README",
+        "EV-CRON-1226"
       ],
       "known_limitations": [
-        "服務是否在任何環境運行：UNKNOWN",
-        "測試本輪未跑"
+        "測試本輪未跑",
+        "正式的分類服務有沒有在任何環境運行：UNKNOWN（Mini 上在跑的只是標註介面）"
       ],
       "owner": null
     },
@@ -842,7 +844,7 @@
       "id": "mini.hermes-scheduler",
       "name": "Hermes 排程",
       "summary": "22 個啟用排程；21 個純腳本",
-      "description": "default 16 個（含 1 個暫停的 mr-poll-sandbox）＋ work 7 個。",
+      "description": "default 15 個、work 7 個啟用。只有每週一的團隊摘要由排程器直接啟動模型；其餘都是腳本，部分腳本會自己呼叫本機模型。",
       "layer": "mini-rnd",
       "kind": "service",
       "parent": "agent.hermes",
@@ -855,12 +857,13 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-CRON",
         "EV-HOSTCONFIG",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-CRON-1226"
       ],
       "known_limitations": [
         "排程定義 cron/jobs.json 沒有版本控制",
@@ -926,7 +929,7 @@
     },
     {
       "id": "agent.claude-code",
-      "name": "Claude Code CLI 2.1.346",
+      "name": "Claude Code CLI 2.1.347",
       "summary": "L2 模型執行器：claude -p",
       "description": "啟動前清掉 HERMES_* 環境變數。",
       "layer": "agent-runtime",
@@ -941,11 +944,12 @@
       "verification_status": "NOT_APPLICABLE",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-VERSIONS",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-VERSIONS-1226"
       ],
       "known_limitations": [
         "第三方軟體，不評驗證狀態"
@@ -954,7 +958,7 @@
     },
     {
       "id": "agent.codex-cli",
-      "name": "Codex CLI 0.174.0",
+      "name": "Codex CLI 0.177.4",
       "summary": "L2 模型執行器：判官、盲判、審查",
       "description": "兩個登入帳號用來分散額度（細節不列）。",
       "layer": "agent-runtime",
@@ -969,11 +973,12 @@
       "verification_status": "NOT_APPLICABLE",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-VERSIONS",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-VERSIONS-1226"
       ],
       "known_limitations": [
         "第三方軟體，不評驗證狀態",
@@ -1467,23 +1472,25 @@
       "repository": "qa-tickets＋eagle-qa（本機 git，無 remote）",
       "source_path": "LOCAL_ONLY",
       "branch": "main",
-      "commit": "772c188",
+      "commit": "9b52784",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "ROLLUP",
       "verification_status": "ROLLUP",
       "deployment_status": "ROLLUP",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-GIT-EAGLE-QA",
         "EV-ARCH-MD",
         "EV-GIT-QA-TICKETS-1216",
-        "EV-GIT-QA-TICKETS-1217"
+        "EV-GIT-QA-TICKETS-1217",
+        "EV-GIT-QA-TICKETS-1226",
+        "EV-GIT-DRIFT-1226"
       ],
       "known_limitations": [
-        "qa-tickets 工作目錄有 10 個未提交檔（roadmap／design）"
+        "qa-tickets 有新的未提交檔案（GAP-031）"
       ],
       "owner": "Duck"
     },
@@ -1712,7 +1719,7 @@
       "id": "qa.morning-batch",
       "name": "早上批次（06:05）",
       "summary": "補掃、重驗、卡住的題",
-      "description": "排程 qa-regression-batch、qa-tag-sweep。",
+      "description": "排程 qa-regression-batch、qa-tag-sweep。沒有部署事件的 LINE 版另外掃 commit；每週一隨機抽兩題自動結案的工單給負責人看。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.qa-mr",
@@ -1726,14 +1733,15 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "單元測試；排程實際存在",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-TEST-QA-TICKETS",
         "EV-CRON",
         "EV-GIT-EAGLE-QA-1217",
-        "EV-DEPLOY-QA-1217"
+        "EV-DEPLOY-QA-1217",
+        "EV-CRON-1226"
       ],
       "known_limitations": [
         "12/13 06:05 已跑到新版且 judge_retry 為空（報告）；沒有故障注入實測",
@@ -1752,14 +1760,14 @@
       "responsibility": "MR 審查、合併按鈕、重複事件去重。",
       "repository": "qa-tickets",
       "source_path": "LOCAL_ONLY",
-      "commit": "772c188",
+      "commit": "9b52784",
       "execution_environment": "MINI_HERMES_CRON",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "H01/H02/H05/H12 PASS；mock 測試",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
@@ -1769,12 +1777,14 @@
         "EV-GIT-QA-TICKETS-1217",
         "EV-TEST-QA-TICKETS-1217",
         "EV-MR-PROD-1216",
-        "EV-OWNER-DECISION-1216"
+        "EV-OWNER-DECISION-1216",
+        "EV-GIT-QA-TICKETS-1226"
       ],
       "known_limitations": [
         "GitLab API 失敗只寫進 log，沒有通知（H04）",
         "審查品質沒量過",
-        "「審查結果不完整就送人工」12/16 上線：上線後的正式審查都是有效結果、照常合併；不完整的情況還沒有正式事件"
+        "「審查結果不完整就送人工」12/16 上線：上線後的正式審查都是有效結果、照常合併；不完整的情況還沒有正式事件",
+        "12/25 版改為遮掉疑似敏感內容後照常審查；有沒有遇到真實案例未確認"
       ],
       "owner": "Duck"
     },
@@ -1841,7 +1851,7 @@
       "id": "qa.health-check",
       "name": "QA 健康檢查（health_qa）",
       "summary": "唯讀；正常不出聲",
-      "description": "每天 09:00 由 work 的 ops_health_check 第 6 段呼叫；異常才通知。",
+      "description": "每天 09:00 由 work 的 ops_health_check 第 6 段呼叫；異常才通知。另有看門狗每 30 分鐘確認 dev 站沒有被 QA 留在維護模式。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.qa-mr",
@@ -1854,11 +1864,12 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-13",
-      "last_verified_basis": "REPORT",
+      "last_verified": "2026-12-26",
+      "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-QA-TICKETS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-CRON-1226"
       ],
       "known_limitations": [
         "12/13 第一次排程執行輸出為空；沒有故障注入驗證",
@@ -1956,7 +1967,7 @@
     },
     {
       "id": "fubao.open-webui",
-      "name": "Open WebUI 0.13.0",
+      "name": "Open WebUI 0.13.4",
       "summary": "福寶入口；LaunchAgent tw.fumao.fubao",
       "description": "註冊關閉；管理者可看聊天（稽核政策 B）。",
       "layer": "mini-rnd",
@@ -1972,24 +1983,26 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "每晚回歸 18 題、權限測試 11/12（README 記載）",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
         "EV-LAUNCHD",
-        "EV-FUBAO-EVALS"
+        "EV-FUBAO-EVALS",
+        "EV-VERSIONS-1226"
       ],
       "known_limitations": [
         "升級後要重跑權限測試（accounts/perm_test.sh）",
-        "群組目前沒有成員（README）"
+        "群組目前沒有成員（README）",
+        "升到 0.13.4 之後有沒有重跑權限測試：未確認"
       ],
       "owner": "Duck"
     },
     {
       "id": "fubao.router",
       "name": "分流＋檢索（router pipe）",
-      "summary": "權限過濾→合併取前 5 段→選模型",
-      "description": "模型 id fubao；紀錄 logs/route.log 不含內容。",
+      "summary": "依權限查知識庫，或直接查本機業務索引",
+      "description": "模型 id fubao；紀錄不含內容。兩條路並行：知識庫合併取前 5 段再重排序；發包、簽核、圖面、出工、標準書與 NAS 文件這類問題，由程式直接查每晚更新的本機索引。限閱資料只給有權限的群組。",
       "layer": "mini-rnd",
       "kind": "function",
       "parent": "sys.fubao",
@@ -2003,12 +2016,13 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "端到端測試（拋棄式實例）記載於 README",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
         "EV-LAUNCHD",
-        "EV-FUBAO-EVALS"
+        "EV-FUBAO-EVALS",
+        "EV-FUBAO-CODE-1226"
       ],
       "known_limitations": [
         "外送前的敏感資訊偵測漏判率尚未量測（細節只記在本機）"
@@ -2018,7 +2032,7 @@
     {
       "id": "fubao.knowledge-bases",
       "name": "知識庫",
-      "summary": "共用規範／案場進度／組織／舊日報／合約",
+      "summary": "共用規範／案場進度／組織／舊日報／合約／同仁補充／售服",
       "description": "發包報價知識庫為規劃中。",
       "layer": "mini-rnd",
       "kind": "datastore",
@@ -2033,12 +2047,13 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "各知識庫 hit@5 為 README 記載值",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
         "EV-LAUNCHD",
-        "EV-FUBAO-EVALS"
+        "EV-FUBAO-EVALS",
+        "EV-FUBAO-CODE-1226"
       ],
       "known_limitations": [
         "含受限資料：內容不進本文件"
@@ -2048,8 +2063,8 @@
     {
       "id": "fubao.kb-sync",
       "name": "每晚知識庫同步（05:30）",
-      "summary": "只傳有變動的檔",
-      "description": "排程「福寶知識庫每晚同步」（default，no_agent）。",
+      "summary": "只傳有變動的檔；白天補兩次案場進度",
+      "description": "排程「福寶知識庫每晚同步」（default，no_agent）。12/24 起記錄每個階段，並把同步完成、驗證完成、驗證未完、逾時、失敗、沒有今天結果分開判斷。12/26 同步與驗證都完成。案場進度另在 09:30、13:30 各補一次。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.fubao",
@@ -2062,14 +2077,19 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-DEPLOY-MINISTAB-1224",
+        "EV-TEST-MINISTAB-1224",
+        "EV-CRON-1226",
+        "EV-NIGHTLY-1226"
       ],
       "known_limitations": [
-        "與 ERP 04:30 之間只靠時間差，沒有依賴檢查"
+        "與 ERP 04:30 之間只靠時間差，沒有依賴檢查",
+        "逾時、失敗這兩種狀態部署後還沒有真實事件"
       ],
       "owner": "Duck"
     },
@@ -2091,23 +2111,25 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "README 記載結果；本輪未重跑",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
         "EV-FUBAO-EVALS",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-NIGHTLY-1226"
       ],
       "known_limitations": [
-        "題數少；標準答案取自當天文件"
+        "題數少；標準答案取自當天文件",
+        "12/26 當晚五項驗證都跑完，題庫與整段對話兩項沒有全部通過"
       ],
       "owner": "Duck"
     },
     {
       "id": "fubao.rerank",
       "name": "Rerank 服務",
-      "summary": "LaunchAgent tw.fumao.fubao-rerank",
-      "description": "與檢索流程的呼叫關係只在 舊版架構文件提到，未讀程式。",
+      "summary": "把檢索到的段落重新排序",
+      "description": "由福寶的檢索程式呼叫；服務停掉或逾時就退回原本的排序。",
       "layer": "mini-rnd",
       "kind": "service",
       "parent": "sys.fubao",
@@ -2120,14 +2142,15 @@
       "verification_status": "UNKNOWN",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-LAUNCHD",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-FUBAO-CODE-1226"
       ],
       "known_limitations": [
-        "呼叫路徑與效果：未驗證 → 驗證 UNKNOWN"
+        "紀錄裡每天都有成功呼叫，但分不出是同仁提問還是每晚測試；對回答品質的效果本輪沒有重測 → 驗證 UNKNOWN"
       ],
       "owner": "Duck"
     },
@@ -2285,11 +2308,13 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-LAUNCHD",
-        "EV-FUBAO-README"
+        "EV-FUBAO-README",
+        "EV-CRON-1226",
+        "EV-FUBAO-CODE-1226"
       ],
       "known_limitations": [],
       "owner": "Duck"
@@ -2298,7 +2323,7 @@
       "id": "mini.chandra-ocr",
       "name": "Chandra OCR",
       "summary": "表格類掃描檔 OCR 重掃，把關後換進 NAS 索引",
-      "description": "LaunchAgent ai.eagle.chandra-ocr → idle_loop.sh → chandra_batch.py --idle（Chandra OCR 2，MLX）。沒人用 GPU 才跑（讓路 Ollama 大模型／福寶）。每天 05:00 nightly_ingest.py 把關（表格驗算≥95%、ERP 對帳）後換進 NAS 索引資料庫，擋下寫 ALERT 並私訊 Duck。換入時同一次由 erp_fix.py 對驗算不過的列以 ERP 合約明細加註「以 ERP 合約為準」。",
+      "description": "LaunchAgent ai.eagle.chandra-ocr → idle_loop.sh → chandra_batch.py --idle（Chandra OCR 2，MLX）。沒人用 GPU 才跑（讓路 Ollama 大模型／福寶）。每天 05:00 nightly_ingest.py 把關（表格驗算≥95%、ERP 對帳）後換進 NAS 索引資料庫，擋下寫 ALERT 並私訊 Duck。換入時同一次由 erp_fix.py 對驗算不過的列以 ERP 合約明細加註「以 ERP 合約為準」。12/24 起 05:20–06:30 讓給每晚同步：做完並存檔手上那一頁才停，之後從下一頁接著做。",
       "layer": "mini-rnd",
       "kind": "service",
       "parent": "sys.mini-host",
@@ -2316,12 +2341,16 @@
       "evidence": [
         "EV-LAUNCHD",
         "EV-CHANDRA-DAILY",
-        "EV-CHANDRA-ERPFIX"
+        "EV-CHANDRA-ERPFIX",
+        "EV-DEPLOY-MINISTAB-1224",
+        "EV-TEST-MINISTAB-1224"
       ],
       "known_limitations": [
         "手寫數字仍會讀錯（驗算只抓得到乘不起來的列）",
         "比議價表裡未得標廠商的報價沒有 ERP 合約可對",
-        "ERP 加註接進每日換入後，尚未遇到真的新檔驗證（只在索引副本上模擬）"
+        "ERP 加註接進每日換入後，尚未遇到真的新檔驗證（只在索引副本上模擬）",
+        "單頁處理時間沒有保證上限",
+        "同步時段避讓已部署；還沒確認遇到真的同時執行的夜晚"
       ],
       "owner": "Duck",
       "status_basis": "首輪 8,027 份已換入；每日報告有驗算率與 ERP 對帳；ERP 加註抽查 20 張原圖。未涵蓋：福寶問答對新文字的效果。"
@@ -2397,23 +2426,26 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "NOT_APPLICABLE",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-HOSTCONFIG"
+        "EV-HOSTCONFIG",
+        "EV-GIT-DRIFT-1226"
       ],
-      "known_limitations": [],
+      "known_limitations": [
+        "宿主檔案有未提交的變更（GAP-031）"
+      ],
       "owner": "Duck"
     },
     {
       "id": "mini.ops-reports",
       "name": "報告與維運（kpi／bin）",
-      "summary": "週報、健檢、automation-map",
-      "description": "kpi 與 bin 有本機 git；健檢腳本含邏輯留在宿主（B1）。",
+      "summary": "週報、福寶日報、儀表板、每日健檢",
+      "description": "kpi 與 bin 有本機 git；健檢腳本含邏輯留在宿主（B1）。12/24 起健檢與日報共用同一份每晚同步狀態，只把當天的結果當成今天。另外每天發福寶品質日報、更新 Slack 上的福寶儀表板，並記錄主機記憶體；每週檢查記憶與技能檔大小、清理舊備份。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.mini-host",
-      "responsibility": "EagleAI 週報、ops_health_check、盤點報告產生器。",
+      "responsibility": "EagleAI 週報、福寶品質日報與儀表板、每日健檢、盤點報告產生器。",
       "repository": "bin 宿主腳本（local git）",
       "source_path": "LOCAL_ONLY",
       "commit": "54171b6",
@@ -2422,14 +2454,19 @@
       "verification_status": "UNVERIFIED",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-GIT-BIN",
-        "EV-CRON"
+        "EV-CRON",
+        "EV-DEPLOY-MINISTAB-1224",
+        "EV-TEST-MINISTAB-1224",
+        "EV-CRON-1226",
+        "EV-NIGHTLY-1226"
       ],
       "known_limitations": [
-        "5 支宿主腳本含邏輯（B1，GAP-010）"
+        "5 支宿主腳本含邏輯（B1，GAP-010）",
+        "12/26 健檢沒有異常輸出；異常通知部署後還沒有真實事件"
       ],
       "owner": "Duck"
     },
@@ -2795,11 +2832,12 @@
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-PMS-AGENT-1223",
-        "EV-PMS-AGENT-DEPLOY-1223"
+        "EV-PMS-AGENT-DEPLOY-1223",
+        "EV-SBX-AGENT-1226"
       ],
       "known_limitations": [
         "驗證 UNKNOWN：沒有實際送到 Procore 的證據；repo 有單元測試，本輪沒有執行",
-        "產品端尚無操作入口的證據"
+        "示範版已有人工核准入口；正式產品還沒有"
       ],
       "owner": null,
       "branch": "origin/prd"
@@ -2835,7 +2873,7 @@
     {
       "id": "target.product-agent-runtime",
       "name": "產品 Agent Core",
-      "summary": "Vercel AI SDK Core；在 pms-field-report-web 的 Next server",
+      "summary": "正式產品預定用 Vercel AI SDK Core，位置是 pms-field-report-web",
       "description": "PM 已確認 runtime 與位置（ADR-0006）。agent-core 為純 TS，不 import React／Next；model 由 route 注入；Next route 只做 adapter。原則見 ADR-0008，介面見 ADR-0007（提案）。",
       "layer": "agent-runtime",
       "kind": "service",
@@ -2864,7 +2902,9 @@
         "EV-AC-SLICE1-HARNESS",
         "EV-AC-SLICE1-PRODUCT-VERIFY",
         "EV-SBX-FR-FREEZE",
-        "EV-ADR-0009"
+        "EV-ADR-0009",
+        "EV-FRWEB-DEV-1226",
+        "EV-SBX-AGENT-1226"
       ],
       "known_limitations": [
         "Slice 1 只在本機分支（f94800a）、未推送／MR、未部署；產品內 install／typecheck／lint／test（443/443）／build 已 exit 0，但仍只有 mock 驗證",
@@ -2873,7 +2913,8 @@
         "核准 Provider 未指定；資料外送授權（D-MODEL-1）未決：route 接真實模型前不得送真實報告",
         "Phase 1 才考慮抽成 eagle-agent-service",
         "產品分支的 approvals／executions／procore 只有介面；PMS Agent API 已上線，產品端尚未接",
-        "sandbox 版（0b59295）已遠超本分支，未同步（GAP-026）"
+        "示範版已到 269e87e；產品 repo 的 dev 還沒有這份程式（GAP-026）",
+        "後續方向：做成同一個工作區內的共用套件；搬到新的現場報告專案只有草案"
       ],
       "owner": "Duck",
       "approved_by": "ADR-0006",
@@ -3071,12 +3112,13 @@
       "evidence": [
         "EV-PMS-AGENT-1223",
         "EV-PMS-AGENT-DEPLOY-1223",
-        "EV-PMS-AGENT-READ-1221"
+        "EV-PMS-AGENT-READ-1221",
+        "EV-SBX-AGENT-1226"
       ],
       "known_limitations": [
-        "產品端（FR Web、App）尚未使用；sandbox 只在本機測試模式讀取",
-        "核准、執行、對帳與對話寫入沒有實測",
-        "repo 有單元測試，本輪沒有執行"
+        "repo 有單元測試，本輪沒有執行",
+        "正式產品（FR Web、App）尚未接入；示範版已有核准、執行、對帳與對話保存的串接程式",
+        "核准、執行、對帳與對話寫入沒有看到實測紀錄"
       ],
       "owner": null,
       "branch": "origin/prd",
@@ -3114,22 +3156,22 @@
     {
       "id": "sbx.fr-agent-integration",
       "name": "FR Agent Sandbox",
-      "summary": "sandbox FR Agent：查詢、提案編輯、Procore 核准（模擬後端）",
-      "description": "每次請求先以使用者身分重新驗證情境，再決定本輪可用工具；模型選工具、讀資料、回答；提案的編號與基準版本由 runtime 綁定並先檢查；草稿修改由人接受或捨棄，Procore 動作一張卡一個核准。後端預設是模擬；PMS DEV 模式只限本機，一般對話拒絕真實模型。12/16 凍結後又加入多處編輯、復原同步、單筆觀察項核准與對話保存（模擬）。責任分工見 ADR-0009。",
+      "summary": "現場報告示範版：對話查詢、修改提案、草稿審查、人工核准",
+      "description": "程式分三層：通用核心、現場報告領域、產品端。對話 Agent 依權限使用工具；草稿 Eagle AI 直接產生建議，需要審查時交給唯讀的審查引擎分批檢查。可用模擬資料，也可用本人帳號登入 PMS DEV。責任分工見 ADR-0009。",
       "layer": "product",
       "kind": "function",
-      "responsibility": "FR Agent 目前的實作與整合試驗場；Agent Core 契約的整合基準仍是 f73b8bf（GAP-026）",
+      "responsibility": "FR Agent 目前的實作與整合試驗場；現行實作是 269e87e，Agent Core 契約的整合基準仍是 f73b8bf（GAP-026）",
       "repository": "gitlab eagle-ai/sandbox/sandbox-fullstack",
-      "source_path": "frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent",
+      "source_path": "frontend/src/agent-core、frontend/src/features/fr-agent、frontend/src/app/api/fr-agent",
       "branch": "origin/dev",
-      "commit": "0b59295",
+      "commit": "269e87e",
       "execution_environment": "AWS",
       "implementation_status": "IMPLEMENTED",
       "verification_status": "PARTIAL",
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "EXPERIMENTAL",
-      "status_basis": "DEV 站執行 0b59295。本機重跑 agent-core 244/244、可執行的 server 測試 152/152，都是 mock 模型與合成資料；瀏覽器 e2e 與真實模型在這一版沒有重跑。最後一次真實模型定點驗收是凍結版 3/4（4 情境）。",
-      "last_verified": "2026-12-23",
+      "status_basis": "DEV 站部署 269e87e。本機重跑 agent-core 434/434，連同可載入的相關測試共 889 項通過、1 項略過，另 16 個測試檔沒有執行；都是模擬模型與合成資料。這一版沒有重跑真實模型，正式產品整合尚未驗收。",
+      "last_verified": "2026-12-26",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-SBX-FR-SLICE2-TESTS",
@@ -3142,20 +3184,27 @@
         "EV-DUCK-1216-KD-DECISIONS",
         "EV-SBX-AGENT-1223",
         "EV-SBX-AGENT-1223-TEST",
-        "EV-SBX-DEPLOY-1223"
+        "EV-SBX-DEPLOY-1223",
+        "EV-SBX-AGENT-1226",
+        "EV-SBX-AGENT-1226-TEST",
+        "EV-SBX-DEPLOY-1226",
+        "EV-SBX-MIGRATION-1225",
+        "EV-SBX-QUALITY-1224"
       ],
       "known_limitations": [
-        "只部署在 DEV 示範站，不是正式產品；站上目前用模擬或真實模型未確認",
-        "核准、執行與對話保存預設走模擬後端；PMS 正式 API 只在本機測試模式讀過，沒有寫入",
-        "沒有獨立的任務規劃、證據充分性檢查與覆蓋率",
-        "照片只讀得到基本資訊，讀不到影像、圖紙與 PDF 內容",
         "語意保留（F5）OPEN：真實模型改寫偶有語意擴張，確定性提示只警示、不攔截",
         "假版本警告在 runtime 綁定後只有小樣本改善，持續追蹤",
         "34 案 smoke subset 未跑（需預算授權）；舊 Stage 2 分數因 prompt 身分改變作廢",
         "跨報告 hand-off 之後的多步只處理定位的那一項",
         "SEC-1b OPEN（P0）：Demo 對外分享前必須完成，不阻擋內部 Integration Agreement（細節不公開）",
-        "一般對話在 PMS 模式拒絕真實模型；只有指定的一份 DEV 測試草稿可明確授權使用。正式資料外送仍待核准",
-        "正式產品的模組位置待前後端負責人對齊；產品 repo 沒有這份程式（GAP-026）"
+        "正式產品的模組位置待前後端負責人對齊；產品 repo 沒有這份程式（GAP-026）",
+        "只部署在 DEV 示範站，不是正式產品；站上使用的模型、開放的寫入與審查功能未確認",
+        "已有寫回 PMS DEV 與送 Procore 測試環境的程式，要另外開啟；本輪沒有看到實際送達的紀錄",
+        "一般對話沒有獨立的任務規劃；覆蓋率只有審查引擎有",
+        "照片只讀得到基本資訊；審查不看照片、圖紙、PDF、表頭、出席與天氣",
+        "真實模型用在 PMS DEV 資料要另外開啟；正式資料外送仍待核准",
+        "目前只有現場報告一個領域，核心仍有報告專用的程式，還不是完全通用",
+        "12/24 彩排後提示詞與契約又有變更，沒有看到重跑真實模型的紀錄"
       ],
       "owner": "Duck"
     },
@@ -4285,6 +4334,636 @@
           "EV-RND-TVH-TEST"
         ]
       }
+    },
+    {
+      "id": "rnd.edtir",
+      "name": "完整性與復原 EDTIR",
+      "summary": "工程數位孿生的子模組：帳本有缺口時不說可信，證據足夠時才安全重建（Sprint 01 凍結，部分驗證）",
+      "description": "工程數位孿生（EDT）的能力之一。檢查事件歷史是否缺失、矛盾或回到過去，分開說明過去、現在與不知道，並在核對一致後重建狀態、決定與通知。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供事件帳本、檢核點、安全重建與復原操作原型；不簽發真實信任、不代人決定。",
+      "repository": "eagle-digital-twin-integrity-recovery-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "6bcb7e9",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-EDTIR",
+        "EV-RND-EDTIR-TEST"
+      ],
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 320 題只跑一次，全部通過；但凍結之後作者自己又找到檢核點相關的缺陷，正式題沒有涵蓋，修補只是候選。18 個 gate 中 16 通過、2 部分通過（檢核點與新鮮度、操作台）。引擎、題目與評估器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證：檢核點與新鮮度、操作台兩個 gate 只算部分通過",
+        "凍結版仍有事後找到的缺陷；修補是候選，未合併、未審查，細節不公開",
+        "正式題有盲區：全部通過不代表沒有缺陷",
+        "簽發者、金鑰與人員都是合成的，沒有真正隔離",
+        "引擎、題目與評估器出自同一作者，尚未獨立審查",
+        "沒有測斷電、壞磁碟或多台主機；容量數字不是服務承諾",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Digital Twin Integrity & Recovery",
+        "abbr": "EDTIR",
+        "name_zh": "工程數位孿生完整性與安全復原",
+        "scope": "事件帳本、可信檢核點、安全重播與啟用、決定與送達的重建、舊資料遷移檢查、復原操作台原型。",
+        "out_of_scope": "不接真實資料、不部署、不做真實備份還原、不送通知、不保管真實金鑰。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 320 題只跑一次，全部通過；但凍結之後作者自己又找到檢核點相關的缺陷，正式題沒有涵蓋，修補只是候選。18 個 gate 中 16 通過、2 部分通過（檢核點與新鮮度、操作台）。引擎、題目與評估器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-23",
+        "rounds": [
+          {
+            "round": "Sprint 01 凍結",
+            "status": "挑戰前凍結",
+            "tag": "edt-ir-s01-freeze",
+            "commit": "b31e284",
+            "date": "2026-12-23"
+          },
+          {
+            "round": "Sprint 01",
+            "status": "已結案（部分驗證）",
+            "tag": "edt-ir-s01-final",
+            "commit": "6bcb7e9",
+            "date": "2026-12-23"
+          }
+        ],
+        "terms": [
+          "T.event-journal",
+          "T.verified-checkpoint",
+          "T.projection-activation",
+          "T.recovery-console",
+          "T.verified-rebuild",
+          "T.decision-ledger",
+          "T.delivery-ledger",
+          "T.checkpoint-replay",
+          "T.audit-chain",
+          "T.idempotency",
+          "T.bitemporal",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.shared-regression"
+        ],
+        "verified_by": [
+          "EV-RND-EDTIR-TEST"
+        ]
+      }
+    },
+    {
+      "id": "rnd.eint",
+      "name": "工程智慧 EINT",
+      "summary": "說明工程為什麼卡住、變更影響誰、有哪些可行方案的原型（Round 01 凍結，部分驗證）",
+      "description": "在明示證據與假設下，解讀工程事件的依賴、分析圖面改版影響、計算進度與排程、列出風險、試算情境並比較方案。結論都是候選，由有資格的人決定。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供唯讀的工程推理、影響、情境與方案比較原型；不擁有來源資料、不寫回產品、不代人決定。",
+      "repository": "eagle-engineering-intelligence-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "6ecf4d5",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-23",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-EINT",
+        "EV-RND-EINT-TEST"
+      ],
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 420 題只跑一次，全部通過；但凍結之後作者自己又找到會誤判的缺陷，正式題沒有涵蓋，修補只是候選。18 個 gate 中 9 通過、9 部分通過。引擎、題目與參考答案是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證：18 個 gate 中 9 個只算部分通過",
+        "凍結版仍有事後找到的缺陷；修補是候選，未合併、未審查，細節不公開",
+        "正式題有盲區：全部通過不代表沒有缺陷",
+        "規則、日曆、權重與人員都是合成的，公司規則尚未確認",
+        "工期與機率只反映輸入的假設，不是現場預測",
+        "產品切片只有接合層，沒有接任何正式產品；MCP／A2A 只有設計",
+        "引擎、題目與參考答案出自同一作者，尚未獨立審查",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Engineering Intelligence",
+        "abbr": "EINT",
+        "name_zh": "工程智慧",
+        "scope": "工程推理、變更影響、進度與排程、風險清單、情境模擬、方案比較、任務契約、本機檢視原型。",
+        "out_of_scope": "不接真實資料、不部署、不呼叫模型、不自動派工或核准、不判斷安全或付款。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 420 題只跑一次，全部通過；但凍結之後作者自己又找到會誤判的缺陷，正式題沒有涵蓋，修補只是候選。18 個 gate 中 9 通過、9 部分通過。引擎、題目與參考答案是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-23",
+        "rounds": [
+          {
+            "round": "Round 01 凍結",
+            "status": "挑戰前凍結",
+            "tag": "engineering-intel-r01-freeze",
+            "commit": "622a6f7",
+            "date": "2026-12-23"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（部分驗證）",
+            "tag": "engineering-intel-r01-final",
+            "commit": "6ecf4d5",
+            "date": "2026-12-23"
+          }
+        ],
+        "terms": [
+          "T.engineering-reasoning",
+          "T.impact-analysis",
+          "T.what-if-simulation",
+          "T.decision-intelligence",
+          "T.engineering-copilot",
+          "T.agent-task-contract",
+          "T.two-track-sampling",
+          "T.multi-dim-state",
+          "T.bitemporal",
+          "T.drawing-applicability",
+          "T.scoped-reinspection",
+          "T.matched-baseline",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.shared-regression",
+          "T.post-blind"
+        ],
+        "verified_by": [
+          "EV-RND-EINT-TEST"
+        ]
+      }
+    },
+    {
+      "id": "rnd.ewil",
+      "name": "工作流整合 EWIL",
+      "summary": "把圖面改版與報告修改做成人能操作、覆核的本機原型（Round 01 凍結，部分驗證）",
+      "description": "兩條主流程：圖面改版後列出該重驗的工項，經人確認建立模擬待辦；助手讀報告、提出修改，本人確認後改合成草稿並留下版本與歷史。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供工作流參考實作、介面契約提案與合成示範；不擁有來源資料、不寫入正式產品、不代人核准。",
+      "repository": "eagle-engineering-workflow-integration-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "b12e183",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-24",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-EWIL",
+        "EV-RND-EWIL-TEST"
+      ],
+      "status_basis": "合成資料的可操作原型，結案等級為部分驗證。凍結後正式題 209 題只跑一次，202 題通過；合法情境 92/95。報告改寫的防護有缺陷，沒有達到門檻，修補只是候選。16 個 gate 中 11 通過、4 部分通過、1 未通過。規則、題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證：16 個 gate 中 11 通過、4 部分通過、1 未通過",
+        "正式題沒有達到零重大錯誤的門檻；修補是候選，未採用、未審查",
+        "助手是固定規則，不是語言模型；模型品質沒有評估",
+        "圖面異動、語音、照片與檢索都是模擬輸入",
+        "介面契約只是提案，沒有和正式產品核對",
+        "規則是研究假設，公司規則尚未確認",
+        "身分與見證者都是模擬的",
+        "引擎、題目與參考答案出自同一作者，尚未獨立審查",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Engineering Workflow Integration Lab",
+        "abbr": "EWIL",
+        "name_zh": "工程工作流整合",
+        "scope": "改版到重驗候選、報告審查與草稿修改、證據權威判斷、人工覆核流程、介面契約提案、本機工作台。",
+        "out_of_scope": "不接真實資料、不部署、不呼叫模型、不送出通知、不核准工程或付款。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的可操作原型，結案等級為部分驗證。凍結後正式題 209 題只跑一次，202 題通過；合法情境 92/95。報告改寫的防護有缺陷，沒有達到門檻，修補只是候選。16 個 gate 中 11 通過、4 部分通過、1 未通過。規則、題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-23",
+        "rounds": [
+          {
+            "round": "Round 01 凍結",
+            "status": "挑戰前凍結",
+            "tag": "ewil-r01-freeze",
+            "commit": "3957980",
+            "date": "2026-12-24"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（部分驗證）",
+            "tag": "ewil-r01-final",
+            "commit": "b12e183",
+            "date": "2026-12-24"
+          }
+        ],
+        "terms": [
+          "T.drawing-to-inspection",
+          "T.draft-edit-proposal",
+          "T.source-authority",
+          "T.scoped-reinspection",
+          "T.drawing-applicability",
+          "T.bitemporal",
+          "T.provenance",
+          "T.agent-task-contract",
+          "T.human-confirmed-simulated",
+          "T.integration-evidence-level",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.matched-baseline",
+          "T.post-blind"
+        ],
+        "verified_by": [
+          "EV-RND-EWIL-TEST"
+        ]
+      }
+    },
+    {
+      "id": "rnd.local-ai-efficiency",
+      "name": "本機資源 LAIRI",
+      "summary": "看懂主機資源怎麼被用、重播每晚排程，並只給准入建議（Round 01 凍結，部分驗證）",
+      "description": "把既有紀錄投影成數字，重建每晚時間線；用離線重播比較排程做法；准入規則在量測過期、需求不明或放不下時一律不建議開始。",
+      "layer": "mini-rnd",
+      "source_path": "LOCAL_ONLY",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "kind": "repo",
+      "responsibility": "提供資源觀察、離線重播與准入建議；不控制任何正式工作。",
+      "repository": "eagle-local-ai-resource-intelligence-rnd（本機，無 remote）",
+      "commit": "2f69c1c",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-25",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-OWNER-DECISION-1224",
+        "EV-RND-LAIRI",
+        "EV-RND-LAIRI-TEST"
+      ],
+      "known_limitations": [
+        "結案等級為部分驗證；凍結版有已知重大漏洞，不得採用",
+        "候選修補未採用、未經獨立審查",
+        "策略比較是合成與重播，不是正式環境的改善",
+        "模型記憶體成長的原因高度支持但未證實",
+        "文件辨識與同步變慢是關聯，機制未知",
+        "對沒有參與的程式沒有約束力",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Local AI Resource Intelligence",
+        "name_zh": "本機 AI 資源智慧",
+        "scope": "主機資源的唯讀觀察、歷史排程重播、模型記憶體估算、只給建議的准入規則與保留帳本。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "唯讀觀察、歷史重播與合成負載的研究原型，結案等級為部分驗證。凍結後正式合成題 120 個世界只跑一次，沒有錯誤放行；之後的反例仍找到重大漏洞，凍結版不得採用，修補只是候選。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。調度引擎沒有接上正式環境；結案後只另外部署唯讀監測與一項暖機修正。",
+        "started": "2026-12-24",
+        "out_of_scope": "不啟動或停止工作、不改模型與設定、不給授權、不接正式排程。",
+        "terms": [
+          "T.resource-gate",
+          "T.checkpoint-replay",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.matched-baseline",
+          "T.post-blind",
+          "T.resource-admission"
+        ],
+        "abbr": "LAIRI",
+        "rounds": [
+          {
+            "round": "Round 01 凍結",
+            "status": "正式題前凍結",
+            "tag": "lairi-r01-freeze",
+            "commit": "f01177c",
+            "date": "2026-12-24"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（部分驗證）",
+            "tag": "lairi-r01-final",
+            "commit": "2f69c1c",
+            "date": "2026-12-25"
+          }
+        ],
+        "verified_by": [
+          "EV-RND-LAIRI-TEST"
+        ]
+      },
+      "status_basis": "唯讀觀察、歷史重播與合成負載的研究原型，結案等級為部分驗證。凍結後正式合成題 120 個世界只跑一次，沒有錯誤放行；之後的反例仍找到重大漏洞，凍結版不得採用，修補只是候選。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。調度引擎沒有接上正式環境；結案後只另外部署唯讀監測與一項暖機修正。"
+    },
+    {
+      "id": "rnd.aesi",
+      "name": "代理執行與語意完整性 AESI",
+      "summary": "檢查助手的改寫有沒有改變原文事實，並規範從提案到保存、還原的每一步（Sprint 01 凍結，部分驗證）",
+      "description": "語意守衛逐詞比對修改前後，看不懂就不放行；執行契約把確認綁在本人看過的內容與版本上，保存前重查，保存後讀回。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供語意守衛、代理執行契約與整合測試的參考實作；不判斷工程真相、不核准工程、不寫入正式產品。",
+      "repository": "eagle-agent-execution-semantic-integrity-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "37c9f5d",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-24",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-AESI",
+        "EV-RND-AESI-TEST"
+      ],
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 392 題只跑一次：372 題通過，合法改寫 115/134 存成。凍結後的針對性探測仍找到重大漏洞，凍結版不得採用；修補只是候選。19 個 gate 中 15 通過、3 部分通過、1 未通過。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證；凍結版有已知重大漏洞，不得採用",
+        "候選修補未採用、未經獨立審查",
+        "只比對文字，不知道現場真相",
+        "沒有呼叫語言模型；模型品質沒有評估",
+        "沒有和正式產品核對介面",
+        "身分與授權是模擬的",
+        "較長的合理改寫會被擋下",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Agent Execution and Semantic Integrity",
+        "abbr": "AESI",
+        "name_zh": "代理執行與語意完整性",
+        "scope": "草稿改寫的語意比對、指令判讀、提案與確認、保存與讀回、還原、來源標示、整合測試。",
+        "out_of_scope": "不接真實資料、不部署、不呼叫模型、不判斷工程真相、不核准。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 392 題只跑一次：372 題通過，合法改寫 115/134 存成。凍結後的針對性探測仍找到重大漏洞，凍結版不得採用；修補只是候選。19 個 gate 中 15 通過、3 部分通過、1 未通過。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-24",
+        "rounds": [
+          {
+            "round": "Sprint 01 凍結",
+            "status": "正式題前凍結",
+            "tag": "aesi-s01-freeze",
+            "commit": "5dde026",
+            "date": "2026-12-24"
+          },
+          {
+            "round": "Sprint 01",
+            "status": "已結案（部分驗證）",
+            "tag": "aesi-s01-final",
+            "commit": "37c9f5d",
+            "date": "2026-12-24"
+          }
+        ],
+        "terms": [
+          "T.draft-edit-proposal",
+          "T.provenance",
+          "T.agent-task-contract",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.matched-baseline",
+          "T.post-blind",
+          "T.semantic-edit-guard",
+          "T.agent-execution-contract"
+        ],
+        "verified_by": [
+          "EV-RND-AESI-TEST"
+        ]
+      }
+    },
+    {
+      "id": "rnd.cpi",
+      "name": "施工進度智慧 CPI",
+      "summary": "計算每個工項做到哪裡、哪些有依據、哪些不知道，並比較計畫與實際（Round 01 凍結，部分驗證）",
+      "description": "每個百分比都附分子、分母、日期、計畫版本與依據；回報、已驗收、需重驗、不知道分開；完工日只給合成情境的範圍。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供進度計算、計畫與實際比較、待看清單與合成完工預測的參考實作；不核准、不改排程、不寫入正式產品。",
+      "repository": "eagle-construction-progress-intelligence-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "ef92306",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-25",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-RND-CPI",
+        "EV-RND-CPI-TEST"
+      ],
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 658 題只跑一次，全部通過；之後的反例仍找到重大漏洞，凍結版不得採用，修補只是候選。19 個 gate 中 10 通過、5 部分通過、4 未通過。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證；凍結版有已知重大漏洞，不得採用",
+        "候選修補未採用、未經獨立審查",
+        "圖面、照片、語音、合約都是合成輸入，上游引擎沒有一起執行",
+        "完工預測沒有真實資料校準，沒看過的情境明顯較不準",
+        "沒有和正式產品核對介面",
+        "身分與授權是模擬的",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "MODULE",
+        "name_en": "Construction Progress Intelligence",
+        "abbr": "CPI",
+        "name_zh": "施工進度智慧",
+        "scope": "進度量測與分母、計畫版本、證據狀態、改版後重驗候選、計畫與實際、合成完工預測、只讀工作台。",
+        "out_of_scope": "不接真實資料、不部署、不呼叫模型、不核准、不改排程、不承諾工期。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 658 題只跑一次，全部通過；之後的反例仍找到重大漏洞，凍結版不得採用，修補只是候選。19 個 gate 中 10 通過、5 部分通過、4 未通過。題目與程式是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-24",
+        "rounds": [
+          {
+            "round": "Round 01 凍結",
+            "status": "正式題前凍結",
+            "tag": "cpi-r01-freeze",
+            "commit": "3da591b",
+            "date": "2026-12-25"
+          },
+          {
+            "round": "Round 01",
+            "status": "已結案（部分驗證）",
+            "tag": "cpi-r01-final",
+            "commit": "ef92306",
+            "date": "2026-12-25"
+          }
+        ],
+        "terms": [
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.matched-baseline",
+          "T.post-blind",
+          "T.provenance",
+          "T.evidence-aware-progress",
+          "T.conditional-forecast"
+        ],
+        "verified_by": [
+          "EV-RND-CPI-TEST"
+        ]
+      }
+    },
+    {
+      "layer": "mini-rnd",
+      "kind": "job",
+      "repository": "n/a (not versioned)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_HERMES_CRON",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-26",
+      "last_verified_basis": "DIRECT",
+      "owner": "Duck",
+      "id": "fubao.night-batch",
+      "name": "福寶夜間批次",
+      "parent": "sys.fubao",
+      "summary": "夜間用本機模型自動出題、深找答案、處理日報附圖",
+      "description": "只在離峰時段跑，時段結束就存檔，下次接著做。每晚例行三件：自動出題考福寶、替答不出的題目深找、日報附圖看圖。報修、合約條款、會議決議與照片整理是一次性工作。",
+      "responsibility": "把白天來不及做的本機模型工作排到夜間。",
+      "evidence": [
+        "EV-CRON-1226",
+        "EV-FUBAO-CODE-1226"
+      ],
+      "known_limitations": [
+        "產出品質沒有獨立量測",
+        "深找的結果只是候選，要有人看過才會變成補充"
+      ]
+    },
+    {
+      "layer": "mini-rnd",
+      "kind": "job",
+      "repository": "n/a (not versioned)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_HERMES_CRON",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-26",
+      "last_verified_basis": "DIRECT",
+      "owner": "Duck",
+      "id": "fubao.feedback",
+      "name": "福寶教學回寫",
+      "parent": "sys.fubao",
+      "summary": "同仁寫的補充與更正，直接上線、可撤回",
+      "description": "同仁可以在對話裡或回答的意見欄寫補充；意見欄每 10 分鐘匯入一次。只收指定群組與管理者的內容，涉及限閱資料的寫進限閱知識庫。",
+      "responsibility": "收同仁的補充與更正，寫進知識庫；不改原始資料。",
+      "evidence": [
+        "EV-CRON-1226",
+        "EV-FUBAO-CODE-1226"
+      ],
+      "known_limitations": [
+        "上線前沒有人審核，靠事後撤回"
+      ]
+    },
+    {
+      "layer": "mini-rnd",
+      "kind": "job",
+      "repository": "n/a (not versioned)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_HERMES_CRON",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-26",
+      "last_verified_basis": "DIRECT",
+      "owner": "Duck",
+      "id": "data.drawing-pdf",
+      "name": "施工圖轉檔",
+      "parent": "sys.data-pipelines",
+      "summary": "每晚把新的施工圖轉成 PDF，登入福寶後可看",
+      "description": "只轉新增或改過的圖檔，並把一張大圖依圖名切開。同仁在福寶問圖時給內網連結，要先登入。",
+      "responsibility": "唯讀取 NAS 施工圖，產生可查閱的 PDF。",
+      "evidence": [
+        "EV-CRON-1226",
+        "EV-DRAWPDF-1226",
+        "EV-FUBAO-CODE-1226"
+      ],
+      "known_limitations": [
+        "轉檔是否與原圖完全一致沒有逐張核對"
+      ]
+    },
+    {
+      "id": "rnd.revi",
+      "name": "研究執行驗證 REVI",
+      "summary": "研究程式的單一入口、執行收據與跨模組回歸包（Sprint 01 凍結，部分驗證）",
+      "description": "研究程式從同一個入口啟動、監看、停止並留下收據；另把各輪找到的根因做成共用回歸題。入口目前關閉。",
+      "layer": "mini-rnd",
+      "kind": "repo",
+      "responsibility": "提供研究執行與回歸驗證的原型；不管理任何正式工作。",
+      "repository": "eagle-research-execution-verification-integrity-rnd（本機，無 remote）",
+      "source_path": "LOCAL_ONLY",
+      "commit": "6a62e45",
+      "execution_environment": "MINI_CLI",
+      "owner": "Duck",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "FROZEN",
+      "last_verified": "2026-12-25",
+      "last_verified_basis": "REPORT",
+      "evidence": [
+        "EV-RND-REVI",
+        "EV-RND-REVI-TEST"
+      ],
+      "status_basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 308 題只跑一次，全部通過；事後 43 個負面情境錯 41 個，相關 gate 未通過，凍結版與候選都不得採用。題目、參考程式與評分器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+      "known_limitations": [
+        "結案等級為部分驗證；有重大項目未修（細節不公開），不得採用",
+        "正式題全部通過不代表安全：換一種問法後大多答錯",
+        "不是沙箱",
+        "題目、參考程式與評分器出自同一作者，尚未獨立審查",
+        "研究原型，不可用於正式環境"
+      ],
+      "catalog": {
+        "category": "SHARED_CAPABILITY",
+        "name_en": "Research Execution & Verification Integrity",
+        "abbr": "REVI",
+        "name_zh": "研究執行與驗證完整性",
+        "scope": "研究程式的單一入口、執行收據、跨模組回歸包、測試方法的鑑別力。",
+        "out_of_scope": "不是沙箱、不管理正式排程或服務、不取代獨立審查。",
+        "maturity": "PROTOTYPE",
+        "verification_level": "SYNTHETIC_VERIFIED",
+        "basis": "合成資料的研究原型，結案等級為部分驗證。凍結後正式題 308 題只跑一次，全部通過；事後 43 個負面情境錯 41 個，相關 gate 未通過，凍結版與候選都不得採用。題目、參考程式與評分器是同一作者，尚未獨立審查；HUMAN_VERIFIED＝0。",
+        "started": "2026-12-25",
+        "rounds": [
+          {
+            "round": "Sprint 01 凍結",
+            "status": "挑戰前凍結",
+            "tag": "revi-s01-freeze",
+            "commit": "12b01ae",
+            "date": "2026-12-25"
+          },
+          {
+            "round": "Sprint 01",
+            "status": "已結案（部分驗證）",
+            "tag": "revi-s01-final",
+            "commit": "6a62e45",
+            "date": "2026-12-25"
+          }
+        ],
+        "terms": [
+          "T.shared-regression",
+          "T.frozen-challenge",
+          "T.mutation-testing",
+          "T.execution-safety",
+          "T.post-blind"
+        ],
+        "verified_by": [
+          "EV-RND-REVI-TEST"
+        ]
+      }
     }
   ],
   "dependencies": [
@@ -5304,19 +5983,19 @@
     },
     {
       "id": "D.FB-07",
-      "source": "fubao.open-webui",
+      "source": "fubao.router",
       "target": "fubao.rerank",
       "type": "calls",
       "flow_kind": "DATA",
-      "flow": "重排序",
+      "flow": "把候選段落重新排序；失敗就用原排序",
       "direction": "SOURCE_TO_TARGET",
       "access": "EXECUTE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-ARCH-MD"
+        "EV-FUBAO-CODE-1226"
       ],
       "status": "CURRENT",
-      "note": "呼叫路徑只見於 舊版架構文件，未讀程式"
+      "note": "12/26 讀程式確認由檢索程式呼叫"
     },
     {
       "id": "D.FB-08",
@@ -6120,14 +6799,14 @@
       "target": "ext.anthropic",
       "type": "calls",
       "flow_kind": "DATA",
-      "flow": "合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿",
+      "flow": "啟用真實模型時，送出對話與工具結果，或草稿建議與審查所需的文字；PMS DEV 資料要另外開啟",
       "direction": "BIDIRECTIONAL",
       "access": "READ_WRITE",
       "trust_boundary": "TB.PRODUCT-EXTERNAL",
       "evidence": [
         "EV-SBX-FR-FREEZE",
         "EV-SBX-FR-DEV-DEPLOY",
-        "EV-SBX-AGENT-1223"
+        "EV-SBX-AGENT-1226"
       ],
       "status": "CURRENT"
     },
@@ -6733,17 +7412,454 @@
       "id": "D.T-13",
       "source": "sbx.fr-agent-integration",
       "target": "target.pms-agent-api",
-      "type": "reads",
+      "type": "calls",
       "flow_kind": "DATA",
-      "flow": "只讀活動與推送狀態（限本機測試模式）",
-      "direction": "TARGET_TO_SOURCE",
-      "access": "READ",
+      "flow": "讀活動與推送狀態；開啟後可建立核准、送出決定、執行、對帳與保存對話",
+      "direction": "BIDIRECTIONAL",
+      "access": "READ_WRITE",
       "trust_boundary": "TB.CLIENT-SERVER",
       "evidence": [
-        "EV-SBX-AGENT-1223",
-        "EV-PMS-AGENT-READ-1221"
+        "EV-PMS-AGENT-READ-1221",
+        "EV-SBX-AGENT-1226"
+      ],
+      "status": "CURRENT",
+      "note": "寫入路徑有程式，本輪沒有看到實測紀錄"
+    },
+    {
+      "id": "D.RND-36",
+      "source": "rnd.edtir",
+      "target": "rnd.edt",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "以凍結版重現缺陷並產生修補候選；沒有改動 EDT，候選未合併",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDTIR",
+        "EV-RND-EDTIR-TEST"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-37",
+      "source": "rnd.edtir",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "使用信任修補的候選版與回歸題；候選未合併",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDTIR",
+        "EV-RND-EDTIR-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-38",
+      "source": "rnd.edtir",
+      "target": "rnd.ese",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "用舊合成資料庫檢查遷移；資料不完整就拒絕啟用",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDTIR",
+        "EV-RND-EDTIR-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-39",
+      "source": "rnd.edtir",
+      "target": "rnd.opsres",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "回歸執行還原驗證情境；沒有做真實備份還原",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EDTIR",
+        "EV-RND-EDTIR-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-40",
+      "source": "rnd.eint",
+      "target": "rnd.edtir",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "執行固定版，檢查可信狀態傳入本模組時會不會誤判；沒有改動 EDT-IR",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EINT",
+        "EV-RND-EINT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-41",
+      "source": "rnd.eint",
+      "target": "rnd.edt",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "沿用圖面適用與工程狀態的需求；回歸執行修補候選，候選未合併",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EINT",
+        "EV-RND-EINT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-42",
+      "source": "rnd.eint",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "使用信任修補候選與回歸題；候選未合併",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EINT",
+        "EV-RND-EINT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-43",
+      "source": "rnd.eint",
+      "target": "rnd.evi",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "回歸執行評分器與來源獨立性的檢查",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EINT",
+        "EV-RND-EINT-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-44",
+      "source": "rnd.ewil",
+      "target": "rnd.eint",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "重跑凍結版的事後探測，作為權威判斷的回歸；沒有接進流程，也沒有修改 EINT",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EWIL",
+        "EV-RND-EWIL-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-45",
+      "source": "rnd.ewil",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "沿用資源檢查、沙箱與程序控管工具",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-EWIL",
+        "EV-RND-EWIL-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-46",
+      "source": "rnd.aesi",
+      "target": "rnd.ewil",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "在匯出的副本重跑凍結版，作為對照與回歸；沒有修改 EWIL",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-AESI",
+        "EV-RND-AESI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-47",
+      "source": "rnd.aesi",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "沿用資源檢查、沙箱與程序控管工具",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-AESI",
+        "EV-RND-AESI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-48",
+      "source": "rnd.local-ai-efficiency",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "沿用資源檢查、沙箱與程序控管工具",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-LAIRI"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-49",
+      "source": "rnd.cpi",
+      "target": "rnd.eint",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "釘版副本直接計算要徑、人力與日曆；其他部分只重播比對",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-CPI",
+        "EV-RND-CPI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.RND-50",
+      "source": "rnd.cpi",
+      "target": "rnd.tvh",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "沿用資源檢查、沙箱與程序控管工具",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-RND-CPI",
+        "EV-RND-CPI-TEST"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-14",
+      "source": "fubao.router",
+      "target": "data.nas-pilot",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "直接查發包、簽核、NAS 文件等本機索引",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-15",
+      "source": "fubao.night-batch",
+      "target": "mini.ollama",
+      "type": "calls",
+      "flow_kind": "DATA",
+      "flow": "夜間出題、深找與看圖",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-16",
+      "source": "fubao.night-batch",
+      "target": "fubao.knowledge-bases",
+      "type": "writes",
+      "flow_kind": "DATA",
+      "flow": "看完日報附圖後更新案場進度",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-17",
+      "source": "fubao.feedback",
+      "target": "fubao.open-webui",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "讀回答下方的意見欄",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-18",
+      "source": "fubao.feedback",
+      "target": "fubao.knowledge-bases",
+      "type": "writes",
+      "flow_kind": "DATA",
+      "flow": "寫入同仁補充，可撤回",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FB-19",
+      "source": "fubao.lan-proxy",
+      "target": "data.drawing-pdf",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "登入後查看施工圖 PDF",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CODE-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-05",
+      "source": "data.drawing-pdf",
+      "target": "infra.nas218",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "經唯讀掛載取施工圖",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-DRAWPDF-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.HOST-19",
+      "source": "mini.hermes-scheduler",
+      "target": "fubao.night-batch",
+      "type": "triggers",
+      "flow_kind": "COMMAND",
+      "flow": "每 20 分鐘看是否在離峰時段",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-CRON-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.HOST-20",
+      "source": "mini.hermes-scheduler",
+      "target": "fubao.feedback",
+      "type": "triggers",
+      "flow_kind": "COMMAND",
+      "flow": "每 10 分鐘匯入意見欄",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-CRON-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.HOST-21",
+      "source": "mini.hermes-scheduler",
+      "target": "data.drawing-pdf",
+      "type": "triggers",
+      "flow_kind": "COMMAND",
+      "flow": "21:30 轉新的施工圖",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-CRON-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.HOST-22",
+      "source": "mini.ops-reports",
+      "target": "fubao.regression",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "日報讀當天的回歸結果",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-NIGHTLY-1226",
+        "EV-CRON-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.HOST-23",
+      "source": "mini.ops-reports",
+      "target": "ext.slack",
+      "type": "notifies",
+      "flow_kind": "DATA",
+      "flow": "週報、日報、儀表板與異常通知",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "WRITE",
+      "trust_boundary": "TB.MINI-SAAS",
+      "evidence": [
+        "EV-CRON-1226"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.FR-47",
+      "source": "sbx.fr-agent-integration",
+      "target": "prod.pms-fr-api",
+      "type": "calls",
+      "flow_kind": "DATA",
+      "direction": "BIDIRECTIONAL",
+      "access": "READ_WRITE",
+      "flow": "以本人權限讀 PMS DEV 的專案、報告與草稿；開啟後可儲存、修訂、發行、寄 PDF",
+      "trust_boundary": "TB.CLIENT-SERVER",
+      "evidence": [
+        "EV-SBX-AGENT-1226"
+      ],
+      "status": "CURRENT",
+      "note": "只限 PMS DEV；寫入都由人按下"
     }
   ],
   "evidence": [
@@ -8072,6 +9188,308 @@
       "date": "2026-12-25",
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-RND-EDTIR",
+      "kind": "REPO_COMMIT",
+      "title": "EDT Integrity & Recovery Sprint 01 結案（tag edt-ir-s01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6bcb7e9"
+    },
+    {
+      "id": "EV-RND-EDTIR-TEST",
+      "kind": "TEST_RESULT",
+      "title": "EDT-IR Sprint 01：凍結後正式題 320 題只跑一次，全部通過；之後作者自己另找到缺陷，18 個 gate 中 16 通過、2 部分通過（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6bcb7e9"
+    },
+    {
+      "id": "EV-RND-EINT",
+      "kind": "REPO_COMMIT",
+      "title": "Engineering Intelligence Round 01 結案（tag engineering-intel-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6ecf4d5"
+    },
+    {
+      "id": "EV-RND-EINT-TEST",
+      "kind": "TEST_RESULT",
+      "title": "EINT Round 01：凍結後正式題 420 題只跑一次，全部通過；之後作者自己另找到會誤判的缺陷，18 個 gate 中 9 通過、9 部分通過（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-23",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6ecf4d5"
+    },
+    {
+      "id": "EV-RND-EWIL",
+      "kind": "REPO_COMMIT",
+      "title": "Engineering Workflow Integration Round 01 結案（tag ewil-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "b12e183"
+    },
+    {
+      "id": "EV-RND-EWIL-TEST",
+      "kind": "TEST_RESULT",
+      "title": "EWIL Round 01：凍結後正式題 209 題只跑一次，202 題通過，沒有達到零重大錯誤的門檻；16 個 gate 中 11 通過、4 部分通過、1 未通過（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "b12e183"
+    },
+    {
+      "id": "EV-DEPLOY-MINISTAB-1224",
+      "kind": "DEPLOYMENT",
+      "title": "12/24 部署紀錄：OCR 避讓、每晚同步狀態、健檢與日報（雜湊核對、回滾演練；正式夜間驗證未完成）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-TEST-MINISTAB-1224",
+      "kind": "TEST_RESULT",
+      "title": "12/24 部署前回歸測試 26 題通過；刻意改壞 26 處全部被抓到（假環境，不是正式夜間執行）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-OWNER-DECISION-1224",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/24 的決定（核准部署；延長轉移規則觀察期，不自動強制；登錄本機 AI 資源效率研究項目）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-RND-AESI",
+      "kind": "REPO_COMMIT",
+      "title": "Agent Execution & Semantic Integrity Sprint 01 結案（tag aesi-s01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "37c9f5d"
+    },
+    {
+      "id": "EV-RND-AESI-TEST",
+      "kind": "TEST_RESULT",
+      "title": "AESI Sprint 01：正式題 392 題只跑一次，372 題通過；凍結後探測找到重大漏洞；19 個 gate 中 15 通過、3 部分通過、1 未通過（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-24",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "37c9f5d"
+    },
+    {
+      "id": "EV-RND-LAIRI",
+      "kind": "REPO_COMMIT",
+      "title": "Local AI Resource Intelligence Round 01 結案（tag lairi-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "2f69c1c"
+    },
+    {
+      "id": "EV-RND-LAIRI-TEST",
+      "kind": "TEST_RESULT",
+      "title": "LAIRI Round 01：正式合成題 120 個世界只跑一次，沒有錯誤放行；凍結後反例找到重大漏洞（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "2f69c1c"
+    },
+    {
+      "id": "EV-RND-CPI",
+      "kind": "REPO_COMMIT",
+      "title": "Construction Progress Intelligence Round 01 結案（tag cpi-r01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "ef92306"
+    },
+    {
+      "id": "EV-RND-CPI-TEST",
+      "kind": "TEST_RESULT",
+      "title": "CPI Round 01：正式合成題 658 題只跑一次，全部通過；凍結後反例找到重大漏洞（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "ef92306"
+    },
+    {
+      "id": "EV-VERSIONS-1226",
+      "kind": "DEPLOYMENT",
+      "title": "版本：Claude Code 2.1.347、Codex CLI 0.177.4、Open WebUI 0.13.4（執行中的服務回報）",
+      "ref": "claude --version; codex --version; Open WebUI 版本端點",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE"
+    },
+    {
+      "id": "EV-CRON-1226",
+      "kind": "DEPLOYMENT",
+      "title": "12/26 排程與常駐服務盤點：22 個啟用排程，啟用中的最近一次執行都成功",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-FUBAO-CODE-1226",
+      "kind": "FILE",
+      "title": "福寶檢索、教學回寫、夜間批次與圖面入口的程式（12/26 逐支讀取確認資料流）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-DRAWPDF-1226",
+      "kind": "FILE",
+      "title": "施工圖轉檔的每晚腳本（12/26 讀取確認資料流）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-NIGHTLY-1226",
+      "kind": "TEST_RESULT",
+      "title": "12/26 每晚同步與驗證：同步完成，五項驗證都有當天結果，其中兩項沒有全部通過",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-GIT-QA-TICKETS-1226",
+      "kind": "REPO_COMMIT",
+      "title": "qa-tickets main HEAD（12/25 版）",
+      "ref": "qa-tickets（本機 git）",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "9b52784"
+    },
+    {
+      "id": "EV-GIT-DRIFT-1226",
+      "kind": "FILE",
+      "title": "12/26 版本庫狀態：qa-tickets 與 host-config 有未提交的變更",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-RND-REVI",
+      "kind": "REPO_COMMIT",
+      "title": "Research Execution & Verification Integrity Sprint 01 結案（tag revi-s01-final）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6a62e45"
+    },
+    {
+      "id": "EV-RND-REVI-TEST",
+      "kind": "TEST_RESULT",
+      "title": "REVI Sprint 01：正式題 308 題只跑一次，全部通過；事後 43 個負面情境錯 41 個（合成資料，同一作者出題）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY",
+      "commit": "6a62e45"
+    },
+    {
+      "id": "EV-RND-CLOSEOUT-1225",
+      "kind": "REPORT_DOC",
+      "title": "工程智慧研發階段總結：20 個領域、30 輪、31 項能力，等待人工驗證",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-25",
+      "basis": "REPORT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-SBX-AGENT-1226",
+      "kind": "REPO_COMMIT",
+      "title": "Agent Core 現行程式：三層分工、領域介面、工具分級、核准綁定、審查引擎、草稿與修訂寫入",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：frontend/src/agent-core、frontend/src/features/fr-agent",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "commit": "269e87e"
+    },
+    {
+      "id": "EV-SBX-AGENT-1226-TEST",
+      "kind": "TEST_RESULT",
+      "title": "本機重跑：agent-core 434/434；連同可載入的 fr-agent 測試共 889 項通過、1 項略過（另 16 個測試檔缺私有 UI 套件，沒有執行）",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：frontend/src/agent-core、frontend/src/features/fr-agent",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "commit": "269e87e",
+      "note": "模擬模型與合成資料；瀏覽器流程與真實模型沒有重跑"
+    },
+    {
+      "id": "EV-SBX-DEPLOY-1226",
+      "kind": "DEPLOYMENT",
+      "title": "DEV 站部署版本：GitOps 映像標籤是 269e87e7，站上前端也有只在這一版才有的程式；登入頁可用 PMS DEV 帳號或測試資料",
+      "ref": "gitlab platform/gitops：apps/sandbox-fullstack/dev",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "commit": "269e87e",
+      "note": "沒有登入 PMS DEV；站上使用的模型與開放的功能沒有查到"
+    },
+    {
+      "id": "EV-SBX-MIGRATION-1225",
+      "kind": "TEST_RESULT",
+      "title": "搬遷前重構報告：單元測試 1112 項通過、6 項既有失敗、1 項略過；瀏覽器流程 2 支原本就固定失敗，3 支曾偶發失敗",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：docs/fr-agent-integration/AGENT-CORE-PRE-MIGRATION-REPORT.md",
+      "date": "2026-12-26",
+      "basis": "REPORT",
+      "underlying_access": "SHAREABLE",
+      "commit": "460ef06"
+    },
+    {
+      "id": "EV-SBX-QUALITY-1224",
+      "kind": "TEST_RESULT",
+      "title": "審查與改寫品質（合成資料、小樣本、開發端自行判定）：審查品質門檻部分通過；真實模型彩排 6 項過 5 項",
+      "ref": "gitlab eagle-ai/sandbox/sandbox-fullstack origin/dev：docs/fr-agent-integration/AGENT-CORE-FINAL-HANDOVER.md",
+      "date": "2026-12-26",
+      "basis": "REPORT",
+      "underlying_access": "SHAREABLE",
+      "commit": "6b31076"
+    },
+    {
+      "id": "EV-FRWEB-DEV-1226",
+      "kind": "REPO_COMMIT",
+      "title": "產品 repo 的 dev 分支沒有 Agent Core 程式",
+      "ref": "gitlab eagle-ai/pms/field-report/pms-field-report-web origin/dev",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "SHAREABLE",
+      "commit": "0adf817"
     }
   ],
   "gaps": [
@@ -8290,7 +9708,7 @@
     {
       "id": "GAP-014",
       "title": "正式產品的 Agent 模型供應商與資料外送未決定",
-      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。Sandbox Demo 核准以合成資料與 mock backend 展示真實模型（Anthropic）；正式產品處理真實報告的資料處理核准（D-MODEL-1）仍待決，一般對話在 PMS 模式拒絕真實模型，只有指定的一份 DEV 測試草稿可明確授權使用。",
+      "description": "Runtime 已確認（ADR-0006）；模型以依賴注入、從單一核准 Provider 開始（ADR-0008）。示範版已有受設定控制的真實模型路徑，也可用在 PMS DEV 資料。正式產品的模型供應商、可外送的資料與處理授權（D-MODEL-1）仍待決定。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime"
@@ -8300,7 +9718,8 @@
         "EV-NATT-1214",
         "EV-ADR-0008",
         "EV-SBX-FR-FREEZE",
-        "EV-SBX-AGENT-1223"
+        "EV-SBX-AGENT-1223",
+        "EV-SBX-AGENT-1226"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -8434,7 +9853,7 @@
     {
       "id": "GAP-023",
       "title": "Agent Core 端到端依賴 Revision Safety 與產品端接入",
-      "description": "Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。PMS Agent API 與 Procore 模組已上線；仍待：後端 B1–B3、產品端接入、核准與執行的實測。",
+      "description": "Duck 決定（ADR-0008）：短期 Edit 與 Export 平行，Revision Safety（B1–B3）與資料完整性驗收後才加入人工 Issue Revision。PMS Agent API 與 Procore 模組已上線；仍待：後端 B1–B3、產品端接入、核准與執行的實測。示範版已有人工修訂與發行流程，正式產品仍待端到端驗收。",
       "priority": "P1",
       "components": [
         "target.product-agent-runtime",
@@ -8446,7 +9865,8 @@
         "EV-AGENT-CORE-SPEC-V01",
         "EV-ADR-0008",
         "EV-PMS-AGENT-1223",
-        "EV-PMS-AGENT-DEPLOY-1223"
+        "EV-PMS-AGENT-DEPLOY-1223",
+        "EV-SBX-AGENT-1226"
       ],
       "blocker": true,
       "status": "OPEN"
@@ -8471,7 +9891,7 @@
     {
       "id": "GAP-025",
       "title": "FR Agent LLM 品質驗收未完成",
-      "description": "語意保留（F5）為 OPEN；復原與對話歷史的同步已實作並有測試；34 案 smoke subset 未跑。最後一次修正後只有 4 情境、9 次呼叫的定點抽測。假版本警告與多步續跑需要專項案例與明確 grader；工程測試通過不代表模型品質驗收。凍結後的版本（0b59295）沒有重跑真實模型。",
+      "description": "語意保留（F5）為 OPEN：真實模型改寫仍可能加入原文沒有的因果，程式只警示。真實模型彩排 6 項過 5 項；審查會把同一份證據裡的兩個問題寫成一則，品質門檻只有部分通過。評測都是合成資料、小樣本。12/24 之後提示詞與契約又有變更，尚缺重驗；34 案 smoke subset 未跑。",
       "priority": "P1",
       "components": [
         "sbx.fr-agent-integration",
@@ -8479,7 +9899,9 @@
       ],
       "evidence": [
         "EV-SBX-FR-FREEZE",
-        "EV-SBX-AGENT-1223-TEST"
+        "EV-SBX-AGENT-1223-TEST",
+        "EV-SBX-QUALITY-1224",
+        "EV-SBX-AGENT-1226-TEST"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -8487,7 +9909,7 @@
     {
       "id": "GAP-026",
       "title": "Agent Core 契約重新版本化與正式模組位置",
-      "description": "2026-12-16 Duck 決定：目前整合基準＝sandbox f73b8bf 的 Agent Core schema、wire contract、integration examples；舊 spec repo（fr-agent-core-spec）保留歷史、停止平行維護。待辦：依相容性重新版本化，不再以同一個 v0.2.1 表示不同內容；正式產品的 canonical module 位置待 前後端負責人對齊；產品分支 f94800a 仍落後。2026-12-23 查證：sandbox 已前進到 0b59295，基準是否更新待決定。",
+      "description": "2026-12-16 決定的整合基準仍是 sandbox f73b8bf；舊 spec repo 保留歷史、停止平行維護。示範版已到 269e87e，新增通用文件範圍，契約標記 v0.2.2，還沒回到 spec repo。待辦：相容性驗收後決定要不要升基準；正式產品的模組位置與共用套件做法待落實；產品 repo 的 dev 還沒有這份程式。",
       "priority": "P1",
       "components": [
         "sbx.fr-agent-integration",
@@ -8498,7 +9920,9 @@
         "EV-SBX-FR-FREEZE",
         "EV-AGENT-CORE-SPEC-V021",
         "EV-DUCK-1216-KD-DECISIONS",
-        "EV-SBX-AGENT-1223"
+        "EV-SBX-AGENT-1223",
+        "EV-SBX-AGENT-1226",
+        "EV-FRWEB-DEV-1226"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -8555,7 +9979,7 @@
     {
       "id": "GAP-030",
       "title": "工單轉移規則尚未強制",
-      "description": "12/17 上線單一交易函式；部分轉移規則仍在觀察期，代理操作的可信授權尚未整合（細節不公開）。歷史上 52 次 commit 掃描改狀態沒有事件，記為稽核缺口、不補造。",
+      "description": "12/17 上線單一交易函式；部分轉移規則仍在觀察期，代理操作的可信授權尚未整合（細節不公開）。歷史上 52 次 commit 掃描改狀態沒有事件，記為稽核缺口、不補造。12/24 審查：代表性事件不足，延長觀察期，最早 2027-01-07 再審，不自動強制。",
       "priority": "P1",
       "components": [
         "qa.ticket-db"
@@ -8564,7 +9988,58 @@
         "EV-GIT-QA-TICKETS-1217",
         "EV-DEPLOY-QA-1217",
         "EV-OWNER-DECISION-1216",
-        "EV-OWNER-DECISION-1217"
+        "EV-OWNER-DECISION-1217",
+        "EV-OWNER-DECISION-1224"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-031",
+      "title": "正式腳本有未提交的變更",
+      "description": "12/26 盤點：qa-tickets 與 host-config 都有未提交的變更。只靠版本庫無法重建目前正在用的檔案。12/16 關閉的 GAP-018 是同類問題。",
+      "priority": "P2",
+      "components": [
+        "sys.qa-mr",
+        "mini.host-config-repo"
+      ],
+      "evidence": [
+        "EV-GIT-DRIFT-1226"
+      ],
+      "blocker": false,
+      "status": "OPEN"
+    },
+    {
+      "id": "GAP-032",
+      "title": "研發成果沒有經過別人驗證",
+      "description": "12/25 階段總結：20 個領域、30 輪研究、31 項能力，目前沒有一項可以交付使用。題目與程式多半出自同一作者，需要獨立出題、同仁覆核與公司政策決定才能往下走。",
+      "priority": "P1",
+      "components": [
+        "rnd.eiil",
+        "rnd.edai",
+        "rnd.edi",
+        "rnd.ev3d",
+        "rnd.speech",
+        "rnd.cintel",
+        "rnd.opsres",
+        "rnd.vision",
+        "rnd.fubot-quality",
+        "rnd.ese",
+        "rnd.evtl",
+        "rnd.tkg",
+        "rnd.evi",
+        "rnd.edt",
+        "rnd.tvh",
+        "rnd.edtir",
+        "rnd.eint",
+        "rnd.ewil",
+        "rnd.local-ai-efficiency",
+        "rnd.aesi",
+        "rnd.cpi",
+        "rnd.revi"
+      ],
+      "evidence": [
+        "EV-RND-CLOSEOUT-1225"
       ],
       "blocker": false,
       "status": "OPEN"
@@ -8647,7 +10122,8 @@
       "components": [
         "rnd.edai",
         "rnd.eiil",
-        "rnd.evtl"
+        "rnd.evtl",
+        "rnd.edtir"
       ],
       "maturity": "PROTOTYPE",
       "verification_level": "SYNTHETIC_VERIFIED"
@@ -8660,7 +10136,10 @@
       "definition": "標出每段內容的來源系統、版本、抽取方式與權威等級；AI 衍生的內容要明示，不能冒充原始來源。",
       "components": [
         "rnd.fubot-quality",
-        "rnd.eiil"
+        "rnd.eiil",
+        "rnd.ewil",
+        "rnd.aesi",
+        "rnd.cpi"
       ],
       "maturity": "PROTOTYPE",
       "verification_level": "SYNTHETIC_VERIFIED"
@@ -8767,7 +10246,8 @@
       "verification_level": "SYNTHETIC_VERIFIED",
       "components": [
         "rnd.ese",
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.eint"
       ]
     },
     {
@@ -8798,7 +10278,10 @@
       "verification_level": "SYNTHETIC_VERIFIED",
       "components": [
         "rnd.tkg",
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.edtir",
+        "rnd.eint",
+        "rnd.ewil"
       ]
     },
     {
@@ -8864,7 +10347,12 @@
       "category": "METHOD",
       "definition": "在相同情境、相同故障組合、相同分母下比較；不拿整體平均和子集合對比。",
       "components": [
-        "rnd.eiil"
+        "rnd.eiil",
+        "rnd.eint",
+        "rnd.ewil",
+        "rnd.aesi",
+        "rnd.local-ai-efficiency",
+        "rnd.cpi"
       ]
     },
     {
@@ -8877,7 +10365,10 @@
         "rnd.eiil",
         "rnd.ese",
         "rnd.tvh",
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.edtir",
+        "rnd.eint",
+        "rnd.revi"
       ],
       "related": [
         "T.negative-control"
@@ -8891,7 +10382,8 @@
       "definition": "研發工作開始前檢查記憶體、swap、夜間保護時段與正式服務狀態；不通過就延後，正式服務優先。",
       "components": [
         "rnd.eiil",
-        "rnd.opsres"
+        "rnd.opsres",
+        "rnd.local-ai-efficiency"
       ]
     },
     {
@@ -8915,7 +10407,9 @@
       "definition": "工作寫入可持久的斷點，中斷後從斷點續跑；全量重播的結果必須與增量更新一致。",
       "components": [
         "rnd.opsres",
-        "rnd.eiil"
+        "rnd.eiil",
+        "rnd.edtir",
+        "rnd.local-ai-efficiency"
       ],
       "related": [
         "T.idempotency"
@@ -8928,7 +10422,8 @@
       "category": "METHOD",
       "definition": "同一個操作編號重送多次只產生一次效果；內容不同的重送要拒絕並記錄。",
       "components": [
-        "rnd.opsres"
+        "rnd.opsres",
+        "rnd.edtir"
       ]
     },
     {
@@ -9004,7 +10499,13 @@
       "abbr": "POST_BLIND",
       "components": [
         "rnd.eiil",
-        "rnd.cintel"
+        "rnd.cintel",
+        "rnd.eint",
+        "rnd.ewil",
+        "rnd.aesi",
+        "rnd.local-ai-efficiency",
+        "rnd.cpi",
+        "rnd.revi"
       ],
       "related": [
         "T.frozen-challenge"
@@ -9017,7 +10518,8 @@
       "category": "STATUS",
       "definition": "模組在整合實驗中如何被驗證：REAL_ENGINE_EXECUTED（執行凍結引擎）、ADAPTER_VERIFIED（只測 adapter）、SIMULATED_OUTPUT（模擬輸出）、DESIGN_ONLY、BLOCKED。",
       "components": [
-        "rnd.eiil"
+        "rnd.eiil",
+        "rnd.ewil"
       ]
     },
     {
@@ -9028,7 +10530,8 @@
       "definition": "原型或實驗中的人工確認是模擬的，標為 HUMAN_CONFIRMED_SIMULATED；不得記成 HUMAN_VERIFIED。",
       "abbr": "HUMAN_CONFIRMED_SIMULATED",
       "components": [
-        "rnd.eiil"
+        "rnd.eiil",
+        "rnd.ewil"
       ],
       "related": [
         "T.human-verification"
@@ -9178,7 +10681,8 @@
       "category": "CAPABILITY",
       "definition": "隨機軌估計整體錯誤率，高風險軌專門找錯；兩者不可混用。",
       "components": [
-        "rnd.evi"
+        "rnd.evi",
+        "rnd.eint"
       ],
       "related": [
         "T.coverage"
@@ -9224,7 +10728,8 @@
       "category": "CAPABILITY",
       "definition": "來源系統才是權威；圖、向量索引與摘要只用來找資料，使用前要回查來源版本與權限。",
       "components": [
-        "rnd.evi"
+        "rnd.evi",
+        "rnd.ewil"
       ],
       "related": [
         "T.provenance"
@@ -9270,7 +10775,10 @@
       "category": "CAPABILITY",
       "definition": "任務寫明範圍、期限、證據與委派；結果一律是待覆核的候選。",
       "components": [
-        "rnd.evi"
+        "rnd.evi",
+        "rnd.eint",
+        "rnd.ewil",
+        "rnd.aesi"
       ],
       "related": [
         "T.idempotency"
@@ -9332,7 +10840,9 @@
       "category": "CAPABILITY",
       "definition": "只重查確認受影響的範圍；影響不明時標示待確認，不當成沒有影響。",
       "components": [
-        "rnd.tvh"
+        "rnd.tvh",
+        "rnd.eint",
+        "rnd.ewil"
       ],
       "related": [
         "T.scoped-state-validation",
@@ -9394,7 +10904,8 @@
       "category": "CAPABILITY",
       "definition": "研發批次有資源 gate、時間與輸出上限、程序清理與中斷續跑；記憶體上限目前靠監看。",
       "components": [
-        "rnd.tvh"
+        "rnd.tvh",
+        "rnd.revi"
       ],
       "related": [
         "T.resource-gate",
@@ -9410,7 +10921,9 @@
       "category": "CAPABILITY",
       "definition": "一張圖可適用多處，一處可依據多張圖；每段關係有自己的版本、期間與確認狀態。",
       "components": [
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.eint",
+        "rnd.ewil"
       ],
       "related": [
         "T.scoped-reinspection",
@@ -9426,7 +10939,8 @@
       "category": "CAPABILITY",
       "definition": "決定存成不可改的事件並綁定所依據的證據；證據改變時失效，舊紀錄保留。目前只有模擬簽核。",
       "components": [
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.edtir"
       ],
       "related": [
         "T.human-verification",
@@ -9442,7 +10956,8 @@
       "category": "CAPABILITY",
       "definition": "送出意圖、每次嘗試與結果分開記錄；不知道是否送達時停止自動重送，交由人工對帳。",
       "components": [
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.edtir"
       ],
       "related": [
         "T.idempotency"
@@ -9455,9 +10970,10 @@
       "term": "Verified Rebuild",
       "zh": "核對後重建",
       "category": "CAPABILITY",
-      "definition": "由事件重建狀態、決定與送達，核對一致才啟用；本輪這一項的 gate 未通過。",
+      "definition": "由事件重建狀態、決定與送達，核對一致才啟用；EDT Round 01 這一項的 gate 未通過，後續原型仍有待審的修補。",
       "components": [
-        "rnd.edt"
+        "rnd.edt",
+        "rnd.edtir"
       ],
       "related": [
         "T.checkpoint-replay",
@@ -9465,6 +10981,258 @@
       ],
       "maturity": "PROTOTYPE",
       "verification_level": "NOT_VERIFIED"
+    },
+    {
+      "id": "T.event-journal",
+      "term": "Event Journal",
+      "zh": "事件帳本",
+      "category": "CAPABILITY",
+      "definition": "只能追加、連續編號的事件紀錄，每筆記下依據的事件、發生時間與記錄時間；狀態都由它算出。",
+      "components": [
+        "rnd.edtir"
+      ],
+      "related": [
+        "T.audit-chain",
+        "T.bitemporal",
+        "T.idempotency"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.verified-checkpoint",
+      "term": "Verified Checkpoint",
+      "zh": "可信檢核點",
+      "category": "CAPABILITY",
+      "definition": "由資料以外的一方簽發，用來核對帳本是否完整；證明過去與證明現在分開。目前金鑰與簽發者都是合成的，這一項的 gate 只算部分通過。",
+      "components": [
+        "rnd.edtir"
+      ],
+      "related": [
+        "T.audit-chain",
+        "T.checkpoint-replay"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "NOT_VERIFIED"
+    },
+    {
+      "id": "T.projection-activation",
+      "term": "Projection Activation",
+      "zh": "投影啟用",
+      "category": "CAPABILITY",
+      "definition": "重建結果先放在未啟用的一代，逐筆核對且有人同意後才一次切換；過期的執行者不能啟用。",
+      "components": [
+        "rnd.edtir"
+      ],
+      "related": [
+        "T.verified-rebuild"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.recovery-console",
+      "term": "Recovery Console",
+      "zh": "復原操作台",
+      "category": "CAPABILITY",
+      "definition": "本機檢視原型：看帳本是否完整、試算重建、比對結果後才啟用。只有合成資料。",
+      "components": [
+        "rnd.edtir"
+      ],
+      "related": [
+        "T.verified-rebuild"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.engineering-reasoning",
+      "term": "Engineering Reasoning",
+      "zh": "工程推理",
+      "category": "CAPABILITY",
+      "definition": "用固定規則從紀錄推出工項狀態與卡住的原因，每個結論附依據；資料不足就說不知道。不是模型生成。",
+      "components": [
+        "rnd.eint"
+      ],
+      "related": [
+        "T.multi-dim-state",
+        "T.provenance",
+        "T.abstention"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.impact-analysis",
+      "term": "Change Impact Analysis",
+      "zh": "變更影響分析",
+      "category": "CAPABILITY",
+      "definition": "圖面改版後，分開列出確定受影響、可能受影響、無法判定與有依據不受影響的工項。",
+      "components": [
+        "rnd.eint"
+      ],
+      "related": [
+        "T.drawing-applicability",
+        "T.scoped-reinspection"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.what-if-simulation",
+      "term": "What-if Simulation",
+      "zh": "情境模擬",
+      "category": "CAPABILITY",
+      "definition": "在另外的空間試算延誤、人力與順序的改變，不改計畫與實際。機率只反映輸入的假設，不是現場預測。",
+      "components": [
+        "rnd.eint"
+      ],
+      "related": [
+        "T.temporal-validity"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.decision-intelligence",
+      "term": "Decision Intelligence",
+      "zh": "決策輔助",
+      "category": "CAPABILITY",
+      "definition": "比較多個方案的可行性與代價；不可行的不能靠分數補回，依據一變建議就失效。不代人核准。",
+      "components": [
+        "rnd.eint"
+      ],
+      "related": [
+        "T.decision-ledger"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.engineering-copilot",
+      "term": "Engineering Copilot",
+      "zh": "工程副駕原型",
+      "category": "CAPABILITY",
+      "definition": "本機檢視原型，讓人點開工程狀態、影響、情境、方案與依據。只有虛構資料，沒有任何真實動作。",
+      "components": [
+        "rnd.eint"
+      ],
+      "related": [
+        "T.serving-boundary"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.drawing-to-inspection",
+      "term": "Drawing-to-Inspection",
+      "zh": "改版到重驗候選",
+      "category": "CAPABILITY",
+      "definition": "圖面改版後，依位置與實際用圖列出該重驗或查證的工項；人確認後才成為待辦。",
+      "components": [
+        "rnd.ewil"
+      ],
+      "related": [
+        "T.scoped-reinspection",
+        "T.drawing-applicability",
+        "T.impact-analysis"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.draft-edit-proposal",
+      "term": "Draft Edit Proposal",
+      "zh": "草稿修改提案",
+      "category": "CAPABILITY",
+      "definition": "助手只提出修改，本人看過前後差異並確認後才寫入；版本已變就要重新確認。",
+      "components": [
+        "rnd.ewil",
+        "rnd.aesi"
+      ],
+      "related": [
+        "T.provenance",
+        "T.source-authority"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.semantic-edit-guard",
+      "term": "Semantic Edit Guard",
+      "zh": "語意修改防護",
+      "category": "CAPABILITY",
+      "definition": "比對草稿修改前後的每一個詞，事實有變或看不懂就不放行；不判斷原文是否正確。",
+      "components": [
+        "rnd.aesi"
+      ],
+      "related": [
+        "T.draft-edit-proposal",
+        "T.provenance"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.agent-execution-contract",
+      "term": "Agent Execution Contract",
+      "zh": "代理執行契約",
+      "category": "CAPABILITY",
+      "definition": "把本人確認綁在看過的內容、版本、範圍與期限；保存前重查、保存後讀回，結果不明就停。",
+      "components": [
+        "rnd.aesi"
+      ],
+      "related": [
+        "T.agent-task-contract",
+        "T.draft-edit-proposal"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.resource-admission",
+      "term": "Resource Admission",
+      "zh": "資源准入",
+      "category": "CAPABILITY",
+      "definition": "工作開始前檢查時段、量測新舊、需求與容量，只回答可以或要等；資源足夠不等於有授權。",
+      "components": [
+        "rnd.local-ai-efficiency"
+      ],
+      "related": [
+        "T.resource-gate"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.evidence-aware-progress",
+      "term": "Evidence-aware Progress Metrics",
+      "zh": "有依據的進度量測",
+      "category": "CAPABILITY",
+      "definition": "每個進度數字都附分子、分母、日期、計畫版本與依據，並把已回報、已驗收、需重驗與不知道分開。",
+      "components": [
+        "rnd.cpi"
+      ],
+      "related": [
+        "T.provenance"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.conditional-forecast",
+      "term": "Conditional Schedule Forecast",
+      "zh": "有條件的完工預測",
+      "category": "CAPABILITY",
+      "definition": "依當天已知的紀錄與明列的假設給完工範圍；資料不足時不預測。目前只用合成資料，不是工期承諾。",
+      "components": [
+        "rnd.cpi"
+      ],
+      "related": [
+        "T.evidence-aware-progress"
+      ],
+      "maturity": "PROTOTYPE",
+      "verification_level": "SYNTHETIC_VERIFIED"
     }
   ]
 }

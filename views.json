@@ -110,7 +110,7 @@
       "id": "L0.target",
       "level": "L0",
       "title": "L0 · Overall System Architecture（目標）",
-      "summary": "現況加上已提出的目標元件（虛線）。目前沒有任何 APPROVED 的目標；全部是 PROPOSED。",
+      "summary": "現況加上目標元件（虛線）。產品 Agent Core 的技術與位置已核准（ADR-0006），其他目標仍是提案。",
       "state": "TARGET",
       "type": "graph",
       "groups": [
@@ -357,7 +357,9 @@
           "D.FB-05",
           "D.DATA-01",
           "D.NET-01",
-          "D.QA-13"
+          "D.QA-13",
+          "D.HOST-06",
+          "D.HOST-23"
         ]
       }
     },
@@ -525,7 +527,7 @@
       "id": "L1.fubao-rag",
       "level": "L1",
       "title": "L1 · 福寶 RAG（Fu-bot）",
-      "summary": "內網入口→Open WebUI→分流＋權限過濾檢索→本機模型或 Claude；每晚由 PMS／ERP／NAS 重建知識庫。",
+      "summary": "內網入口→Open WebUI→依權限查知識庫或本機業務索引→本機模型或 Claude；每晚重建知識庫，另有夜間批次、教學回寫與施工圖轉檔。",
       "state": "CURRENT",
       "type": "graph",
       "groups": [
@@ -535,8 +537,7 @@
           "members": [
             "ext.employees",
             "fubao.lan-proxy",
-            "fubao.open-webui",
-            "fubao.rerank"
+            "fubao.open-webui"
           ]
         },
         {
@@ -545,6 +546,7 @@
           "members": [
             "fubao.router",
             "fubao.knowledge-bases",
+            "fubao.rerank",
             "mini.ollama",
             "ext.anthropic"
           ]
@@ -558,6 +560,15 @@
             "fubao.regression",
             "data.pms-ro-tools",
             "data.nas-pilot"
+          ]
+        },
+        {
+          "id": "back",
+          "title": "背景整理",
+          "members": [
+            "fubao.night-batch",
+            "fubao.feedback",
+            "data.drawing-pdf"
           ]
         },
         {
@@ -785,8 +796,8 @@
     {
       "id": "L2.fr-push-procore",
       "level": "L2",
-      "title": "L2 · Push to Procore（後端已上線，產品端未接）",
-      "summary": "PMS 的核准／執行 API 與 Procore 模組已部署；FR Web 的 Agent Core 尚未接上，也沒有實際送出的證據。",
+      "title": "L2 · 送到 Procore（示範版接測試環境，正式未接）",
+      "summary": "示範版已有核准與送往 Procore 測試環境的程式，經 PMS 後端執行；正式 FR Web 尚未接上，也沒有實際送出的證據。",
       "state": "TARGET",
       "type": "graph",
       "groups": [
@@ -794,6 +805,7 @@
           "id": "now",
           "title": "現況（有證據）",
           "members": [
+            "sbx.fr-agent-integration",
             "prod.field-web",
             "prod.pms-fr-api",
             "prod.pms-db",
@@ -824,6 +836,7 @@
       "edges": {
         "mode": "explicit",
         "sequence": [
+          "D.FR-47",
           "D.FR-02",
           "D.FR-03",
           "D.T-01",
@@ -834,11 +847,12 @@
           "D.T-06",
           "D.T-10",
           "D.T-11",
+          "D.T-13",
           "D.T-12"
         ]
       },
       "notes": [
-        "實線＝程式已存在的關係；虛線＝尚未接上。",
+        "實線＝程式已存在的關係，不代表已開啟或已驗證；虛線＝尚未接上。",
         "核准與執行分離：由 PMS 保存；AI SDK 的核准回應只是意圖訊號。",
         "ADR-0006 APPROVED：正式 Agent Core 放在 pms-field-report-web；ADR-0007（介面契約）PROPOSED。"
       ]
@@ -907,7 +921,7 @@
       "id": "L2.rag-retrieval",
       "level": "L2",
       "title": "L2 · RAG Retrieval Flow（福寶）",
-      "summary": "一次提問：權限過濾檢索、合併取前 5 段、依規則選本機或 Claude。",
+      "summary": "一次提問：依權限查知識庫並重排序，同時由程式直接查本機業務索引，再依規則選本機或 Claude。",
       "state": "CURRENT",
       "type": "graph",
       "groups": [
@@ -917,8 +931,7 @@
           "members": [
             "ext.employees",
             "fubao.lan-proxy",
-            "fubao.open-webui",
-            "fubao.rerank"
+            "fubao.open-webui"
           ]
         },
         {
@@ -927,6 +940,8 @@
           "members": [
             "fubao.router",
             "fubao.knowledge-bases",
+            "fubao.rerank",
+            "data.nas-pilot",
             "mini.ollama",
             "ext.anthropic"
           ]
@@ -940,6 +955,7 @@
           "D.FB-03",
           "D.FB-04",
           "D.FB-07",
+          "D.FB-14",
           "D.FB-05",
           "D.FB-06",
           "D.FB-08"
@@ -947,7 +963,7 @@
       },
       "notes": [
         "送 Claude 前先判斷外送條件（條件不公開）。",
-        "rerank 的呼叫路徑未讀程式（D.FB-07 僅有報告證據）。"
+        "直接查索引只在問題符合時才走；重排序失敗就用原排序。"
       ]
     },
     {
@@ -1550,7 +1566,19 @@
           "members": [
             "rnd.eiil",
             "rnd.evi",
-            "rnd.tvh"
+            "rnd.tvh",
+            "rnd.revi",
+            "rnd.local-ai-efficiency"
+          ]
+        },
+        {
+          "id": "late",
+          "title": "工程應用原型（12/23–12/25 結案）",
+          "members": [
+            "rnd.eint",
+            "rnd.ewil",
+            "rnd.aesi",
+            "rnd.cpi"
           ]
         },
         {
@@ -1580,7 +1608,8 @@
             "rnd.ese",
             "rnd.evtl",
             "rnd.tkg",
-            "rnd.edt"
+            "rnd.edt",
+            "rnd.edtir"
           ]
         },
         {
@@ -1603,7 +1632,8 @@
       "notes": [
         "成熟度與驗證等級分開標示，見「能力成熟度」頁；名詞見「技術名詞」頁。",
         "整合實驗室對各模組：呼叫＝執行凍結引擎；驗證＝只測 adapter、實驗用模擬輸出。",
-        "研發原型只在 Mac mini 本機、只用合成或離線資料；沒有任何研發模組部署到正式環境。"
+        "研發原型只在 Mac mini 本機、只用合成或離線資料；沒有任何研發模組部署到正式環境。",
+        "研發在 2026-12-25 階段收尾：20 個領域、30 輪研究、31 項能力；目前沒有一項可以交付使用，也沒有一項經過別人驗證。下一步是人工驗證，不是新的模組。"
       ]
     },
     {
@@ -1613,13 +1643,13 @@
       "type": "stack",
       "tab": "EDT",
       "arrows": false,
-      "title": "Lab 目前在做什麼",
-      "summary": "把散在圖面、照片、語音、合約和各系統裡的資料，整理成查得到依據的工程狀態。目前都是本機原型，用合成或離線資料測試，還沒接上正式系統。",
+      "title": "Lab 研發階段成果",
+      "summary": "把圖面、照片、語音、合約和各系統的資料，整理成查得到依據的工程狀態。12/25 階段收尾：20 個領域、30 輪研究、31 項能力；目前沒有一項可以交付使用，也沒有一項經過別人驗證。都是本機原型，正在等人工驗證。",
       "bands": [
         {
           "id": "main",
-          "title": "主線：工程數位孿生 EDT",
-          "caption": "算出每個位置現在能相信什麼、依據是什麼、還缺什麼。Round 01 在 12/23 結案，結果是部分驗證。",
+          "title": "工程數位孿生 EDT",
+          "caption": "算出每個位置現在能相信什麼、依據是什麼、還缺什麼。12/23 結案，結果是部分驗證。",
           "style": "hero",
           "components": [
             "rnd.edt"
@@ -1699,6 +1729,48 @@
               "components": [
                 "rnd.evtl"
               ]
+            },
+            {
+              "label": "完整與復原",
+              "note": "紀錄有缺口就不說可信",
+              "components": [
+                "rnd.edtir"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "late",
+          "title": "拿工程狀態來用",
+          "style": "blue",
+          "items": [
+            {
+              "label": "工程推理",
+              "note": "為什麼卡住、影響誰",
+              "components": [
+                "rnd.eint"
+              ]
+            },
+            {
+              "label": "施工進度",
+              "note": "哪些做到、哪些有依據",
+              "components": [
+                "rnd.cpi"
+              ]
+            },
+            {
+              "label": "工作流",
+              "note": "圖面改版與報告修改",
+              "components": [
+                "rnd.ewil"
+              ]
+            },
+            {
+              "label": "語意檢查",
+              "note": "改寫有沒有改到事實",
+              "components": [
+                "rnd.aesi"
+              ]
             }
           ]
         },
@@ -1734,12 +1806,26 @@
               "components": [
                 "rnd.opsres"
               ]
+            },
+            {
+              "label": "研究執行",
+              "note": "單一入口與執行收據",
+              "components": [
+                "rnd.revi"
+              ]
+            },
+            {
+              "label": "主機資源",
+              "note": "本機模型怎麼排",
+              "components": [
+                "rnd.local-ai-efficiency"
+              ]
             }
           ]
         },
         {
           "id": "next",
-          "title": "還沒開始",
+          "title": "還沒啟動的提案",
           "style": "gap",
           "items": [
             {
@@ -1767,7 +1853,7 @@
       "type": "stack",
       "tab": "EDT",
       "title": "工程數位孿生架構",
-      "summary": "目前研發的主線。藍框是只在本機執行的研發原型；紫色虛線還沒開始。各層尚未串成一套可上線的系統。",
+      "summary": "工程數位孿生的研究設計，尚未整合上線。藍框是只在本機執行的研發原型；紫色虛線還沒開始。各層尚未串成一套可上線的系統。",
       "bands": [
         {
           "id": "sources",
@@ -2060,87 +2146,145 @@
       "state": "CURRENT",
       "type": "stack",
       "tab": "Agent Core",
-      "title": "Agent Core 目前的 Runtime 流程",
+      "title": "Agent Core 怎麼幫人處理現場報告",
       "subject": [
         "sbx.fr-agent-integration"
       ],
-      "summary": "依 DEV 站執行中的程式（0b59295）整理：使用者送出一句話之後，程式怎麼處理。聽得懂多少取決於模型；站上用模擬或真實模型尚未確認。",
+      "summary": "示範版的程式支援兩條路：用對話查報告、提出修改；或在雲端草稿裡請 Eagle AI 改寫、審查。最後都由人決定要不要改、存、送出。DEV 站實際開放哪些功能還沒確認。",
       "bands": [
         {
           "id": "ask",
-          "title": "使用者需求",
-          "caption": "查報告、改寫、一次改多處、準備送 Procore",
-          "style": "plain"
+          "title": "先看你要做什麼",
+          "style": "plain",
+          "caption": "依 12/25 的示範版程式整理。",
+          "items": [
+            {
+              "label": "A｜對話 Agent",
+              "note": "查報告、一次改多處、開修訂、準備送 Procore"
+            },
+            {
+              "label": "B｜草稿 Eagle AI",
+              "note": "針對正在編輯的草稿：詢問、改寫、找問題"
+            }
+          ]
+        },
+        {
+          "id": "layers",
+          "title": "背後分三層",
+          "style": "dark",
+          "caption": "目前只接了「現場報告」一個領域；以後別的領域照同一個介面接上。",
+          "items": [
+            {
+              "label": "通用核心",
+              "note": "核對身分和文件、限制工具、管理核准、審查引擎"
+            },
+            {
+              "label": "現場報告領域",
+              "note": "報告怎麼讀、哪裡能改、有哪些工具"
+            },
+            {
+              "label": "產品端",
+              "note": "畫面、模型與資料來源，決定開放哪些功能"
+            }
+          ]
         },
         {
           "id": "verify",
-          "title": "1. 驗證情境",
-          "caption": "在伺服器重新核對身分、專案、報告與版次（示範站用固定的模擬帳號）。瀏覽器送來的內容只當線索；對不上或無法確認時會提示，並限制編輯。",
-          "style": "blue"
+          "title": "A1. 先確認你能看什麼",
+          "style": "blue",
+          "caption": "每次對話，伺服器都重新核對身分、專案、報告和版次。",
+          "points": [
+            "登入 PMS DEV 就依本人權限讀取；也可以免登入用模擬資料。",
+            "指定的報告無法確認時，這一輪不提供送出工具。"
+          ]
         },
         {
           "id": "tools",
-          "title": "2. 決定本輪可用工具",
-          "caption": "依驗證結果與伺服器設定登記；模型只能呼叫有登記的工具。",
+          "title": "A2. 只開放這次能用的工具",
           "style": "dark",
+          "caption": "分三級，產品端沒有開放的就用不到。",
           "items": [
             {
               "label": "讀取",
-              "note": "專案・報告搜尋・報告內容"
+              "note": "專案、報告搜尋、報告內容"
             },
             {
-              "label": "草稿提案",
-              "note": "改寫・多處編輯・新增觀察"
+              "label": "提案",
+              "note": "改寫、一次最多改 20 項、新增觀察、開修訂、準備核准卡"
             },
             {
-              "label": "Procore 動作",
-              "note": "準備 PDF・準備觀察項・送出"
+              "label": "送出",
+              "note": "報告 PDF 或單筆觀察項；一定要本人核准"
             }
           ]
         },
         {
           "id": "loop",
-          "title": "3. 模型讀資料並回答",
+          "title": "A3. 查資料、回答、提出修改",
           "badge": "核心迴圈",
           "style": "loop",
           "points": [
-            "模型自己決定讀什麼、讀完是否再讀、何時停止；每次請求有步數上限。",
-            "讀得到：報告文字、觀察與待辦、版次，以及畫面上還沒存的修改。",
-            "照片只有基本資訊，讀不到影像內容。"
+            "模型自己決定讀什麼、要不要再讀；每次請求有步數上限。",
+            "修改會綁定當時的版本，先試套，再顯示前後差異。",
+            "核准只對當時的人、報告和內容有效；換了任何一項就要重新核准。"
           ]
         },
         {
-          "id": "check",
-          "title": "4. 綁定並檢查提案",
-          "style": "green",
+          "id": "suggest",
+          "title": "B1. 直接問草稿裡的 Eagle AI",
+          "style": "blue",
+          "caption": "模型只回答一次，不使用對話 Agent 的工具。",
           "points": [
-            "提案編號與基準版本由 runtime 填，模型不能自己編。",
-            "用編輯器同一套規則先試套；不合格就標示不適用，不會自動重試。",
-            "改到期限、責任或規格用詞時提醒人確認，只提醒、不攔截。"
+            "送出前先遮住認得出的姓名、聯絡方式和連結；仍可能有遺漏。",
+            "要審查整份草稿時，再交給審查引擎。"
+          ]
+        },
+        {
+          "id": "review",
+          "title": "B2. 審查引擎分批找問題",
+          "badge": "只讀不寫",
+          "style": "loop",
+          "items": [
+            {
+              "label": "安排檢查",
+              "note": "程式決定順序、分批和用量上限，必要時補查"
+            },
+            {
+              "label": "核對依據",
+              "note": "模型答題；程式檢查引用是不是這次給的資料"
+            },
+            {
+              "label": "整理結果",
+              "note": "合併重複、記錄查過哪些，結束前再確認版本"
+            }
           ]
         },
         {
           "id": "result",
-          "title": "5. 結構化結果",
-          "caption": "文字回答、處理步驟、報告連結、修改前後對照、核准卡、提示",
-          "style": "dark"
+          "title": "B3. 審查結果怎麼看",
+          "style": "green",
+          "points": [
+            "檢查觀察與待辦的文字：前後矛盾、寫不清楚、對不起來。",
+            "沒查完會明說；「完成」只代表該做的檢查做完，不代表報告正確或可以發行。"
+          ]
         },
         {
           "id": "human",
           "title": "人決定",
           "style": "human",
+          "caption": "接受、儲存、發行、送出是四個不同的動作。",
           "items": [
             {
-              "label": "草稿修改",
-              "note": "接受或捨棄；套用時再比對版本，可復原"
+              "label": "接受修改",
+              "note": "先看差異，可捨棄或復原；改寫可能多出原文沒有的意思"
             },
             {
-              "label": "還有下一項修改",
-              "note": "接受後才續跑，有次數上限"
+              "label": "儲存與發行",
+              "note": "按儲存才寫回；版本衝突就停下。發行另外確認"
             },
             {
               "label": "送 Procore",
-              "note": "一張卡一個動作；後端重新檢查。示範站是模擬後端"
+              "note": "目前只限測試環境；一張卡一個動作，後端再查權限與版次"
             }
           ]
         },
@@ -2152,33 +2296,32 @@
           "items": [
             {
               "label": "獨立的任務規劃",
-              "components": []
-            },
-            {
-              "label": "證據是否充分的檢查",
-              "note": "不足時自動追加讀取",
-              "components": []
-            },
-            {
-              "label": "檢查覆蓋率",
-              "note": "哪些項目還沒看",
+              "note": "一般對話沒有",
               "components": []
             },
             {
               "label": "照片・圖紙・PDF 判讀",
+              "note": "審查也不看",
               "components": []
             },
             {
-              "label": "跨版本比較",
+              "label": "表頭・出席・天氣的審查",
+              "note": "只看觀察與待辦",
+              "components": []
+            },
+            {
+              "label": "AI 比較歷次版本",
+              "note": "畫面有草稿差異比較，AI 不會自動查",
               "components": []
             }
           ]
         }
       ],
       "notes": [
-        "PMS DEV 雲端草稿走另一條較短的路：一次結構化呼叫、沒有工具，草稿已知的姓名與聯絡方式先遮蔽，人接受後再按儲存。只限本機、單一測試草稿，預設關閉。",
-        "PMS 已有正式的核准、執行與對話 API，Agent Core 尚未改接。"
-      ]
+        "以上是示範版 269e87e 的程式能力；站上使用哪個模型也還沒確認。",
+        "示範版已有串接 PMS DEV 的程式。正式產品尚未接入，也還沒有實際送到 Procore 的紀錄。"
+      ],
+      "arrows": false
     },
     {
       "id": "L0.applications",
@@ -2197,7 +2340,7 @@
           "items": [
             {
               "label": "福寶",
-              "note": "同仁查規範、案場進度與組織",
+              "note": "同仁查規範、進度、發包、簽核與圖面",
               "components": [
                 "sys.fubao"
               ],
@@ -2234,6 +2377,14 @@
                 "sys.data-pipelines"
               ],
               "href": "L1.mini.html"
+            },
+            {
+              "label": "報告與健檢",
+              "note": "週報、日報、每日健檢",
+              "components": [
+                "mini.ops-reports"
+              ],
+              "href": "L1.mini.html"
             }
           ]
         },
@@ -2244,28 +2395,29 @@
           "items": [
             {
               "label": "Field Report Agent",
-              "note": "用對話查報告、改草稿、準備送 Procore（模擬後端）",
+              "note": "程式支援對話查報告、改草稿與審查；可登入 PMS DEV 或用模擬資料",
               "components": [
                 "sbx.fr-agent-integration"
-              ]
+              ],
+              "href": "L2.agent-core-runtime.html"
             }
           ]
         },
         {
           "id": "ready",
-          "title": "程式已上線，產品畫面還沒接",
+          "title": "後端已上線，正式產品還沒接",
           "style": "plain",
           "items": [
             {
               "label": "Agent 核准與執行",
-              "note": "PMS 保存誰核准、執行結果",
+              "note": "示範版已接程式，實際寫入待驗證",
               "components": [
                 "target.pms-agent-api"
               ]
             },
             {
               "label": "送到 Procore",
-              "note": "報告 PDF、觀察項；尚無實際送出證據",
+              "note": "報告 PDF、單筆觀察項；尚無實際送出證據",
               "components": [
                 "target.fr-procore-adapter"
               ],

@@ -1,0 +1,159 @@
+# Delta v0.18.0 → v0.19.0
+
+```
+ARCHITECTURE DELTA  v0.18.0 -> v0.19.0
+Evidence cutoff: 2026-12-25 -> 2026-12-26
+Added components (10):
+  - data.drawing-pdf
+  - fubao.feedback
+  - fubao.night-batch
+  - rnd.aesi
+  - rnd.cpi
+  - rnd.edtir
+  - rnd.eint
+  - rnd.ewil
+  - rnd.local-ai-efficiency
+  - rnd.revi
+Changed components (5):
+  - agent.claude-code: name Claude Code CLI 2.1.346 -> Claude Code CLI 2.1.347
+  - agent.codex-cli: name Codex CLI 0.174.0 -> Codex CLI 0.177.4
+  - fubao.open-webui: name Open WebUI 0.13.0 -> Open WebUI 0.13.4
+  - mini.ops-reports: status/responsibility only
+  - sbx.fr-agent-integration: source_path frontend/src/features/fr-agent、frontend/src/agent-core（vendored）、frontend/src/app/api/fr-agent -> frontend/src/agent-core、frontend/src/features/fr-agent、frontend/src/app/api/fr-agent
+Added dependencies (28):
+  - D.DATA-05
+  - D.FB-14
+  - D.FB-15
+  - D.FB-16
+  - D.FB-17
+  - D.FB-18
+  - D.FB-19
+  - D.FR-47
+  - D.HOST-19
+  - D.HOST-20
+  - D.HOST-21
+  - D.HOST-22
+  - D.HOST-23
+  - D.RND-36
+  - D.RND-37
+  - D.RND-38
+  - D.RND-39
+  - D.RND-40
+  - D.RND-41
+  - D.RND-42
+  - D.RND-43
+  - D.RND-44
+  - D.RND-45
+  - D.RND-46
+  - D.RND-47
+  - D.RND-48
+  - D.RND-49
+  - D.RND-50
+Changed dependencies (3):
+  - D.FB-07: source fubao.open-webui -> fubao.router; flow 重排序 -> 把候選段落重新排序；失敗就用原排序
+  - D.FR-46: flow 合成資料的對話與工具結果（Demo 核准範圍）；PMS 只限指定的一份 DEV 測試草稿 -> 啟用真實模型時，送出對話與工具結果，或草稿建議與審查所需的文字；PMS DEV 資料要另外開啟
+  - D.T-13: type reads -> calls; flow 只讀活動與推送狀態（限本機測試模式） -> 讀活動與推送狀態；開啟後可建立核准、送出決定、執行、對帳與保存對話; direction TARGET_TO_SOURCE -> BIDIRECTIONAL; access READ -> READ_WRITE
+Glossary terms added (16):
+  - T.agent-execution-contract
+  - T.conditional-forecast
+  - T.decision-intelligence
+  - T.draft-edit-proposal
+  - T.drawing-to-inspection
+  - T.engineering-copilot
+  - T.engineering-reasoning
+  - T.event-journal
+  - T.evidence-aware-progress
+  - T.impact-analysis
+  - T.projection-activation
+  - T.recovery-console
+  - T.resource-admission
+  - T.semantic-edit-guard
+  - T.verified-checkpoint
+  - T.what-if-simulation
+Glossary capability changes (37):
+  - T.agent-task-contract components: ['rnd.evi'] -> ['rnd.evi', 'rnd.eint', 'rnd.ewil', 'rnd.aesi']
+  - T.audit-chain components: ['rnd.edai', 'rnd.eiil', 'rnd.evtl'] -> ['rnd.edai', 'rnd.eiil', 'rnd.evtl', 'rnd.edtir']
+  - T.bitemporal components: ['rnd.tkg', 'rnd.edt'] -> ['rnd.tkg', 'rnd.edt', 'rnd.edtir', 'rnd.eint', 'rnd.ewil']
+  - T.checkpoint-replay components: ['rnd.opsres', 'rnd.eiil'] -> ['rnd.opsres', 'rnd.eiil', 'rnd.edtir', 'rnd.local-ai-efficiency']
+  - T.decision-ledger components: ['rnd.edt'] -> ['rnd.edt', 'rnd.edtir']
+  - T.delivery-ledger components: ['rnd.edt'] -> ['rnd.edt', 'rnd.edtir']
+  - T.drawing-applicability components: ['rnd.edt'] -> ['rnd.edt', 'rnd.eint', 'rnd.ewil']
+  - T.execution-safety components: ['rnd.tvh'] -> ['rnd.tvh', 'rnd.revi']
+  - T.human-confirmed-simulated components: ['rnd.eiil'] -> ['rnd.eiil', 'rnd.ewil']
+  - T.idempotency components: ['rnd.opsres'] -> ['rnd.opsres', 'rnd.edtir']
+  - T.integration-evidence-level components: ['rnd.eiil'] -> ['rnd.eiil', 'rnd.ewil']
+  - T.matched-baseline components: ['rnd.eiil'] -> ['rnd.eiil', 'rnd.eint', 'rnd.ewil', 'rnd.aesi', 'rnd.local-ai-efficiency', 'rnd.cpi']
+  - T.multi-dim-state components: ['rnd.ese', 'rnd.edt'] -> ['rnd.ese', 'rnd.edt', 'rnd.eint']
+  - T.post-blind components: ['rnd.eiil', 'rnd.cintel'] -> ['rnd.eiil', 'rnd.cintel', 'rnd.eint', 'rnd.ewil', 'rnd.aesi', 'rnd.local-ai-efficiency', 'rnd.cpi', 'rnd.revi']
+  - T.provenance components: ['rnd.fubot-quality', 'rnd.eiil'] -> ['rnd.fubot-quality', 'rnd.eiil', 'rnd.ewil', 'rnd.aesi', 'rnd.cpi']
+  - T.resource-gate components: ['rnd.eiil', 'rnd.opsres'] -> ['rnd.eiil', 'rnd.opsres', 'rnd.local-ai-efficiency']
+  - T.scoped-reinspection components: ['rnd.tvh'] -> ['rnd.tvh', 'rnd.eint', 'rnd.ewil']
+  - T.shared-regression components: ['rnd.eiil', 'rnd.ese', 'rnd.tvh', 'rnd.edt'] -> ['rnd.eiil', 'rnd.ese', 'rnd.tvh', 'rnd.edt', 'rnd.edtir', 'rnd.eint', 'rnd.revi']
+  - T.source-authority components: ['rnd.evi'] -> ['rnd.evi', 'rnd.ewil']
+  - T.two-track-sampling components: ['rnd.evi'] -> ['rnd.evi', 'rnd.eint']
+  - T.verified-rebuild components: ['rnd.edt'] -> ['rnd.edt', 'rnd.edtir']
+  - T.agent-execution-contract added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.conditional-forecast added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.decision-intelligence added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.draft-edit-proposal added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.drawing-to-inspection added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.engineering-copilot added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.engineering-reasoning added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.event-journal added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.evidence-aware-progress added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.impact-analysis added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.projection-activation added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.recovery-console added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.resource-admission added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.semantic-edit-guard added: PROTOTYPE / SYNTHETIC_VERIFIED
+  - T.verified-checkpoint added: PROTOTYPE / NOT_VERIFIED
+  - T.what-if-simulation added: PROTOTYPE / SYNTHETIC_VERIFIED
+Glossary terms changed (21):
+  - T.agent-task-contract
+  - T.audit-chain
+  - T.bitemporal
+  - T.checkpoint-replay
+  - T.decision-ledger
+  - T.delivery-ledger
+  - T.drawing-applicability
+  - T.execution-safety
+  - T.human-confirmed-simulated
+  - T.idempotency
+  - T.integration-evidence-level
+  - T.matched-baseline
+  - T.multi-dim-state
+  - T.post-blind
+  - T.provenance
+  - T.resource-gate
+  - T.scoped-reinspection
+  - T.shared-regression
+  - T.source-authority
+  - T.two-track-sampling
+  - T.verified-rebuild
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (20):
+  - L0.applications
+  - L0.current
+  - L0.engineering-twin
+  - L0.lab-now
+  - L0.target
+  - L1.agent-runtime
+  - L1.cdc
+  - L1.field-report
+  - L1.fubao-rag
+  - L1.mini
+  - L1.products-infra
+  - L1.qa-mr
+  - L1.rnd-architecture
+  - L2.agent-core-runtime
+  - L2.contract-review
+  - L2.fr-edit-journey
+  - L2.fr-push-procore
+  - L2.qa-ticket-lifecycle
+  - L2.rag-retrieval
+  - L3.fr-revision-publish
+```
