@@ -7,7 +7,7 @@
   },
   "evidence_cutoff": "2026-12-26",
   "last_updated": "2026-12-26",
-  "model_hash": "1fcbb3ea246bb922",
+  "model_hash": "840ebe7583ab6a7a",
   "pages": {
     "CHG.latest.html": "cf5461777704f45ca07abab8c95a4fde0ef3422f2ccdd0d99321bcd99cc2c99b",
     "CT.current-vs-target.html": "ec3735acfe354b0dd13e2cf3b14cea335850b48fdda1b5fe22957fd1668fa4b1",
@@ -37,7 +37,7 @@
     "all.html": "80474b421386f978262bf6864a29ae94dcabbcbb145fff27256c4a50aa9001e6",
     "components.html": "e1a63251bb35dda694145e9ec2a3e8fe96e9c292ec475869c68f81dda9e83ba3",
     "decisions.html": "6fa13006ae9393fcc13002d32c87c247c5f7a62a4455c8a13664bd36f15bf67d",
-    "gaps.html": "15ae1f83fd3a251f505a80cfc446d2f9f922743c0c90e1aec084ba22f783bd4c",
+    "gaps.html": "78ef3d1b96107f6ee72b21fd821ae72dd365d1a13a961077538032bc93591853",
     "glossary.html": "dd9e7c52a1bea5431cdb44a1267ad634d9c55034233f999cc30aa4752abd6a2a",
     "index.html": "acfc137dd8e493dbb36549ab8b041cb9d8662f5f46f5abda7ad62a86f3c188f1",
     "legend.html": "440eb7f9c05e591d025504e0d466dff32937e9f509f56b97cdb6d730c1b49d65",
