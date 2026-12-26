@@ -3,13 +3,13 @@
   "counts": {
     "components": 129,
     "dependencies": 186,
-    "evidence": 170
+    "evidence": 171
   },
   "evidence_cutoff": "2026-12-26",
   "last_updated": "2026-12-26",
-  "model_hash": "911bbe3af053460a",
+  "model_hash": "d9a6e99ef9d2c07d",
   "pages": {
-    "CHG.latest.html": "cf5461777704f45ca07abab8c95a4fde0ef3422f2ccdd0d99321bcd99cc2c99b",
+    "CHG.latest.html": "b59f07ead988a36808d32e0919bc7ebed36e124997d34eb6c7244186d1a91796",
     "CT.current-vs-target.html": "ec3735acfe354b0dd13e2cf3b14cea335850b48fdda1b5fe22957fd1668fa4b1",
     "L0.applications.html": "e887dc57a58edfb727feb9175028d3906ae4b4129310776703e14b5602555e5b",
     "L0.current.html": "049e4c15cdae938059d17c3581d33cb888c6c74ea956e4f57d539454960bc369",
@@ -19,7 +19,7 @@
     "L1.agent-runtime.html": "ad0b49492fcf8bf646a1fb7f35f0e97442a3c14b14c9dfa86e7f4cbd9f1cc020",
     "L1.cdc.html": "e88008f634056865418f3a32dc75549ac14daedaf652402d791e9299ae1fd3da",
     "L1.field-report.html": "4ab070ab6ddcb6b498b1d25da853282673581751bcfa6c20a85522c75bb8ade8",
-    "L1.fubao-rag.html": "cba1a6e3ae0b4044b32460e48ed7d47c1b5338d0984493ec17d3a47bc4941fcd",
+    "L1.fubao-rag.html": "b016b9501d9da6c6112a8c39fdc0f149f2c458dfa019ff2758dd0b036815fae2",
     "L1.mini.html": "32eb8240cdca768ea60a700672a7a47f1b15756d315884a1a9cffeaf915c3e2c",
     "L1.products-infra.html": "2607725f60d0355e76cf8236795f397aa32032c6fbcbed9dd2ef5e7b9438d687",
     "L1.qa-mr.html": "751992305aa8ba233f08df4cd366d6d9ade2d84165fa3406f5f0ca3efdd982c2",
@@ -34,8 +34,8 @@
     "L3.air-run-lifecycle.html": "7906f1f47cde8d41478ef2a2114e03a2653db32339b15bef227d974f1b4cc92f",
     "L3.fr-revision-publish.html": "6eab7b14c6af44b15e1ff309fb55f0d053e48938bc1197b29a334b85d81409c8",
     "L3.reqa-decision.html": "9660b4de1843d6160fe04e70f19c0c51e59cf68b58c9d5980efe2c592f3aa5b1",
-    "all.html": "80474b421386f978262bf6864a29ae94dcabbcbb145fff27256c4a50aa9001e6",
-    "components.html": "5a2e501f8a1127185ac003add99719c61388aabda5e65a5148c316d4334997cb",
+    "all.html": "652531a9557a58a577dded04e0122c69ddaedbb6380cdf8c4cade1b76abc9c69",
+    "components.html": "45a47c737f07b2e5fdeb3dc949ab4bd0de64c9851554e32c73f526d51f66fbff",
     "decisions.html": "6fa13006ae9393fcc13002d32c87c247c5f7a62a4455c8a13664bd36f15bf67d",
     "gaps.html": "78ef3d1b96107f6ee72b21fd821ae72dd365d1a13a961077538032bc93591853",
     "glossary.html": "dd9e7c52a1bea5431cdb44a1267ad634d9c55034233f999cc30aa4752abd6a2a",
@@ -47,7 +47,7 @@
     "runner.html": "2918f809cd670aedc9c4f8c95fa41bb54516242ddfc6469e6490be8196501240"
   },
   "views": {
-    "CHG.latest": "2efb2fa65e77c429df188d747d875451968af215a2181b1118192335ed937dff",
+    "CHG.latest": "20085cbfae7c79a1b1614c277d8abdbce7ea610297e40e095898afa512a2f190",
     "CT.current-vs-target": "b50e56f72855a738acd3e16f1168cbca0436ce0048f0407b8253a05d4b61c0f0",
     "L0.applications": "420b69088d5182c80dca1c13d482e1936f9c81cf7dcaf7a0165d058e4eb0f779",
     "L0.current": "a53235ffeb1f38ac4213d5146e349b22e6b91c3e49b84117d5e8c95923d14beb",
@@ -57,7 +57,7 @@
     "L1.agent-runtime": "48e434e8a2c54f905063c1163984f9df6503d42f49be1056fe89fa62dceed2c5",
     "L1.cdc": "a99888a061dee749a424c115941f3d9b1c2f3a855c33d8bf0dc4b966a275e4b9",
     "L1.field-report": "832a4c305cba67f7db790ecc4102474f677e76c77b1eeaed896051ac06e23cba",
-    "L1.fubao-rag": "0afe935db8aad33674f2ac5709e5cb22d15508eb61b3e320da7a038a53ec9bd6",
+    "L1.fubao-rag": "5393b65dbfe2db278499049388e548a0295e4658a557a48278fd2506501b60f1",
     "L1.mini": "42f05013686632ce93ed6de87ccb32d8ed16ffaf159b44c7e6a62bba022b2d2d",
     "L1.products-infra": "5ebe3630bbf8cc475697a34142e85e63bbbc3f2efc816f2c21ad109782428db6",
     "L1.qa-mr": "7ee352c94841fe261ef42d691b3dc8d25ef4f753945c5a49f78dd993590fc8f9",
