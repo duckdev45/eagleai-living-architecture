@@ -21,3 +21,4 @@
 {"digest":"80877b9c84b241f04c05e3b57c7742f128598edadbf90482b45ba1dd8fc95be7","note":"Hermes Agent 升級 v1.1.1","patch_id":"hermes-update-20261225-01","version":"0.18.0"}
 {"digest":"76cbbacdc80608015dc9abb742ae64d827d6100ed00f9b74ca401c573ec13a1a","note":"Mac mini 業務盤點對齊：三項新業務、福寶資料流更正、版本更新；七個研發原型結案與研發階段收尾；Agent Core 更新到 269e87e","patch_id":"mini-refresh-20261226-02","version":"0.19.0"}
 {"digest":"e1f15e79247b45696523c1d9b4565c6ee4667753f2df882694c5f8e810a79ae1","note":"GAP-031 標題與說明更正：不是正式腳本","patch_id":"gap031-wording-20261226-01","version":"0.19.0"}
+{"digest":"17f4394265d0d1825ee70da010cc924dd439e79fe2af77386d87da72e8f3b645","note":"福寶群組現況、空間題直答、監控修正","patch_id":"live-facts-20261226-01","version":"0.19.0"}

@@ -116,10 +116,11 @@
       "last_verified": "2026-12-14",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-FUBAO-README"
+        "EV-FUBAO-README",
+        "EV-GROUPS-1226"
       ],
       "known_limitations": [
-        "使用者人數與群組成員：UNKNOWN（群組 12/13 README 記為空）"
+        "福寶還在測試階段，只有少數同仁使用"
       ],
       "owner": null
     },
@@ -1851,7 +1852,7 @@
       "id": "qa.health-check",
       "name": "QA 健康檢查（health_qa）",
       "summary": "唯讀；正常不出聲",
-      "description": "每天 09:00 由 work 的 ops_health_check 第 6 段呼叫；異常才通知。另有看門狗每 30 分鐘確認 dev 站沒有被 QA 留在維護模式。",
+      "description": "每天 09:00 由 work 的 ops_health_check 第 6 段呼叫；異常才通知。12/26 起，檢查程式自己中斷也會通知；MR 輪詢改看有沒有成功結束，不再只看有沒有開始。另有看門狗每 30 分鐘確認 dev 站沒有被 QA 留在維護模式。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.qa-mr",
@@ -1869,11 +1870,13 @@
       "evidence": [
         "EV-GIT-QA-TICKETS",
         "EV-CRON",
-        "EV-CRON-1226"
+        "EV-CRON-1226",
+        "EV-DEPLOY-SPACE-1226",
+        "EV-TEST-SPACE-1226"
       ],
       "known_limitations": [
         "12/13 第一次排程執行輸出為空；沒有故障注入驗證",
-        "不涵蓋 MR／after_deploy／auto_reqa 鏈的所有失敗（ops_health_check 只查 ERP／UOF 等）"
+        "不涵蓋 MR／after_deploy／auto_reqa 鏈的所有失敗"
       ],
       "owner": "Duck"
     },
@@ -1989,11 +1992,12 @@
         "EV-FUBAO-README",
         "EV-LAUNCHD",
         "EV-FUBAO-EVALS",
-        "EV-VERSIONS-1226"
+        "EV-VERSIONS-1226",
+        "EV-GROUPS-1226"
       ],
       "known_limitations": [
         "升級後要重跑權限測試（accounts/perm_test.sh）",
-        "群組目前沒有成員（README）",
+        "7 個群組裡有 4 個已有成員，其餘 3 個還是空的",
         "升到 0.13.4 之後有沒有重跑權限測試：未確認"
       ],
       "owner": "Duck"
@@ -2002,7 +2006,7 @@
       "id": "fubao.router",
       "name": "分流＋檢索（router pipe）",
       "summary": "依權限查知識庫，或直接查本機業務索引",
-      "description": "模型 id fubao；紀錄不含內容。兩條路並行：知識庫合併取前 5 段再重排序；發包、簽核、圖面、出工、標準書與 NAS 文件這類問題，由程式直接查每晚更新的本機索引。限閱資料只給有權限的群組。",
+      "description": "模型 id fubao；紀錄不含內容。兩條路並行：知識庫合併取前 5 段再重排序；發包、簽核、圖面、出工、標準書與 NAS 文件這類問題，由程式直接查每晚更新的本機索引。限閱資料只給有權限的群組。12/26 起，問公共空間（例如兒童遊戲室）的工作約定、合約或完成狀態，由程式跨合約、進度表與日報整理後直接回答；查不到就明說，不推定全部完成。",
       "layer": "mini-rnd",
       "kind": "function",
       "parent": "sys.fubao",
@@ -2022,10 +2026,13 @@
         "EV-FUBAO-README",
         "EV-LAUNCHD",
         "EV-FUBAO-EVALS",
-        "EV-FUBAO-CODE-1226"
+        "EV-FUBAO-CODE-1226",
+        "EV-DEPLOY-SPACE-1226",
+        "EV-TEST-SPACE-1226"
       ],
       "known_limitations": [
-        "外送前的敏感資訊偵測漏判率尚未量測（細節只記在本機）"
+        "外送前的敏感資訊偵測漏判率尚未量測（細節只記在本機）",
+        "空間題直答 12/26 上線，還沒有同仁實際使用的紀錄"
       ],
       "owner": "Duck"
     },
@@ -2441,7 +2448,7 @@
       "id": "mini.ops-reports",
       "name": "報告與維運（kpi／bin）",
       "summary": "週報、福寶日報、儀表板、每日健檢",
-      "description": "kpi 與 bin 有本機 git；健檢腳本含邏輯留在宿主（B1）。12/24 起健檢與日報共用同一份每晚同步狀態，只把當天的結果當成今天。另外每天發福寶品質日報、更新 Slack 上的福寶儀表板，並記錄主機記憶體；每週檢查記憶與技能檔大小、清理舊備份。",
+      "description": "kpi 與 bin 有本機 git；健檢腳本含邏輯留在宿主（B1）。12/24 起健檢與日報共用同一份每晚同步狀態，只把當天的結果當成今天。12/26 起，ERP 夜間更新與每小時的簽核更新分開判斷，並加查 NAS 同步。另外每天發福寶品質日報、更新 Slack 上的福寶儀表板，並記錄主機記憶體；每週檢查記憶與技能檔大小、清理舊備份。",
       "layer": "mini-rnd",
       "kind": "job",
       "parent": "sys.mini-host",
@@ -2462,11 +2469,14 @@
         "EV-DEPLOY-MINISTAB-1224",
         "EV-TEST-MINISTAB-1224",
         "EV-CRON-1226",
-        "EV-NIGHTLY-1226"
+        "EV-NIGHTLY-1226",
+        "EV-DEPLOY-SPACE-1226",
+        "EV-TEST-SPACE-1226"
       ],
       "known_limitations": [
         "5 支宿主腳本含邏輯（B1，GAP-010）",
-        "12/26 健檢沒有異常輸出；異常通知部署後還沒有真實事件"
+        "12/26 健檢沒有異常輸出；異常通知部署後還沒有真實事件",
+        "12/26 新增的檢查只用模擬情況驗過，還沒有真實異常事件"
       ],
       "owner": "Duck"
     },
@@ -9490,6 +9500,33 @@
       "basis": "DIRECT",
       "underlying_access": "SHAREABLE",
       "commit": "0adf817"
+    },
+    {
+      "id": "EV-DEPLOY-SPACE-1226",
+      "kind": "DEPLOYMENT",
+      "title": "12/26 福寶空間題直答與四處監控修正上線紀錄",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-TEST-SPACE-1226",
+      "kind": "TEST_RESULT",
+      "title": "12/26 空間題：正式對話 6 題、語意測試 107 項通過；監控：18 種模擬情況通過",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-GROUPS-1226",
+      "kind": "DEPLOYMENT",
+      "title": "12/26 福寶群組成員數（只查筆數）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
     }
   ],
   "gaps": [

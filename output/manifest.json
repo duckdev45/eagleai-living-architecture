@@ -3,11 +3,11 @@
   "counts": {
     "components": 129,
     "dependencies": 186,
-    "evidence": 167
+    "evidence": 170
   },
   "evidence_cutoff": "2026-12-26",
   "last_updated": "2026-12-26",
-  "model_hash": "840ebe7583ab6a7a",
+  "model_hash": "911bbe3af053460a",
   "pages": {
     "CHG.latest.html": "cf5461777704f45ca07abab8c95a4fde0ef3422f2ccdd0d99321bcd99cc2c99b",
     "CT.current-vs-target.html": "ec3735acfe354b0dd13e2cf3b14cea335850b48fdda1b5fe22957fd1668fa4b1",
@@ -35,7 +35,7 @@
     "L3.fr-revision-publish.html": "6eab7b14c6af44b15e1ff309fb55f0d053e48938bc1197b29a334b85d81409c8",
     "L3.reqa-decision.html": "9660b4de1843d6160fe04e70f19c0c51e59cf68b58c9d5980efe2c592f3aa5b1",
     "all.html": "80474b421386f978262bf6864a29ae94dcabbcbb145fff27256c4a50aa9001e6",
-    "components.html": "e1a63251bb35dda694145e9ec2a3e8fe96e9c292ec475869c68f81dda9e83ba3",
+    "components.html": "5a2e501f8a1127185ac003add99719c61388aabda5e65a5148c316d4334997cb",
     "decisions.html": "6fa13006ae9393fcc13002d32c87c247c5f7a62a4455c8a13664bd36f15bf67d",
     "gaps.html": "78ef3d1b96107f6ee72b21fd821ae72dd365d1a13a961077538032bc93591853",
     "glossary.html": "dd9e7c52a1bea5431cdb44a1267ad634d9c55034233f999cc30aa4752abd6a2a",
