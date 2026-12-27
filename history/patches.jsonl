@@ -23,3 +23,4 @@
 {"digest":"e1f15e79247b45696523c1d9b4565c6ee4667753f2df882694c5f8e810a79ae1","note":"GAP-031 標題與說明更正：不是正式腳本","patch_id":"gap031-wording-20261226-01","version":"0.19.0"}
 {"digest":"17f4394265d0d1825ee70da010cc924dd439e79fe2af77386d87da72e8f3b645","note":"福寶群組現況、空間題直答、監控修正","patch_id":"live-facts-20261226-01","version":"0.19.0"}
 {"digest":"4132408b0872df24d91865e6155562ed031649321bdf28237fac1bb0191bb35d","note":"福寶夜間批次加入跨資料自我檢查","patch_id":"fubao-selfcheck-20261226-01","version":"0.19.0"}
+{"digest":"889303221ac7760d35dd414317b3dce293528b893a1983e5fb541d8eb21448f7","note":"加入施工階段推估；並含建案主檔與簽呈附件下載（取代 uof-att-20261227-01）","patch_id":"stage-progress-20261227-01","version":"0.20.0"}

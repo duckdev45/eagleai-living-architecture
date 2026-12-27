@@ -1,0 +1,104 @@
+{
+  "from": "0.19.0",
+  "to": "0.20.0",
+  "added_components": [
+    "data.stage-progress"
+  ],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [
+    {
+      "id": "ext.employees",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "fubao.night-batch",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations",
+        "summary"
+      ]
+    },
+    {
+      "id": "fubao.open-webui",
+      "fields": [
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "fubao.router",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "mini.ops-reports",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "qa.health-check",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.DATA-20",
+    "D.DATA-21",
+    "D.FB-20"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L0.lab-now",
+    "L1.rnd-architecture"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [
+    "T.stage-recognition"
+  ],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "evidence_cutoff": [
+    "2026-12-26",
+    "2026-12-27"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.applications",
+    "L0.current",
+    "L0.engineering-twin",
+    "L0.lab-now",
+    "L0.target",
+    "L1.field-report",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L1.products-infra",
+    "L1.rnd-architecture"
+  ]
+}

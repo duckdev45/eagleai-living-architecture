@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.19.0",
+    "architecture_version": "0.20.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-26",
-    "evidence_cutoff": "2026-12-26",
+    "last_updated": "2026-12-27",
+    "evidence_cutoff": "2026-12-27",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -4837,17 +4837,21 @@
       "name": "福寶夜間批次",
       "parent": "sys.fubao",
       "summary": "夜間用本機模型自動出題、跨資料自我檢查、深找答案、處理日報附圖",
-      "description": "只在離峰時段跑，時段結束就存檔，下次接著做。每晚例行四件：自動出題考福寶、跨資料自我檢查（標準答案由資料庫直接算，找出斷在哪一段，並追蹤修好沒有）、替答不出的題目深找、日報附圖看圖。報修、合約條款、會議決議與照片整理是一次性工作。",
+      "description": "只在離峰時段跑，時段結束就存檔，下次接著做。每晚先重建建案主檔（用名稱與往來廠商兩種證據，自動認出同一個建案在各系統的名稱，並列出每案找到哪些資料），接著用只能查看的帳號下載在建案追加變更簽呈的新附件，在本機讀成文字後刪除原檔，再做例行四件：自動出題考福寶、跨資料自我檢查（標準答案由資料庫直接算，找出斷在哪一段，並追蹤修好沒有）、替答不出的題目深找、日報附圖看圖。報修、合約條款、會議決議與照片整理是一次性工作。",
       "responsibility": "把白天來不及做的本機模型工作排到夜間。",
       "evidence": [
         "EV-CRON-1226",
         "EV-FUBAO-CODE-1226",
-        "EV-SELFCHECK-1226"
+        "EV-SELFCHECK-1226",
+        "EV-REGISTRY-1227",
+        "EV-UOFATT-1227"
       ],
       "known_limitations": [
         "產出品質沒有獨立量測",
         "深找的結果只是候選，要有人看過才會變成補充",
-        "自我檢查只發現和歸因，不會自動修改福寶"
+        "自我檢查只發現和歸因，不會自動修改福寶",
+        "建案主檔目前只供自我檢查與附件下載使用，福寶回答仍用各程式自己的對照表",
+        "簽呈附件下載目前只涵蓋在建案的追加變更簽呈；帳號是否只有查看權限由簽核系統管理者設定，這裡無法驗證"
       ]
     },
     {
@@ -4976,6 +4980,40 @@
           "EV-RND-REVI-TEST"
         ]
       }
+    },
+    {
+      "id": "data.stage-progress",
+      "name": "施工階段推估",
+      "summary": "從日報的工項與樓層，推估建案做到七階段的哪一階段、哪一層（試跑，結果只給負責人看）",
+      "description": "用固定規則讀日報標題，不用模型、不看照片。依公司進度管控表的記法：每層的完成日就是該層澆置日；一般樓層最高層澆完就是上梁；拆架完成接使照，使照取得後進入交屋。推不出來就寫不知道，並列出和系統登錄不一致的案。",
+      "layer": "mini-rnd",
+      "kind": "cli",
+      "parent": "sys.data-pipelines",
+      "responsibility": "產生各案階段與樓層的推估清單，並記下日後驗證用的預測；不寫回任何系統、不代人判定進度。",
+      "repository": "n/a (not versioned)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "CANDIDATE",
+      "last_verified": "2026-12-27",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-STAGE-1227",
+        "EV-STAGE-TEST-1227"
+      ],
+      "owner": "Duck",
+      "known_limitations": [
+        "準確度只用 3 個建案比過，規則也是看著這 3 案訂的，不算獨立驗證",
+        "系統登錄的日期和公司的進度管控表幾乎相同，兩者不能當成兩份獨立的答案",
+        "規則沒看過的案只檢查過 1 個：上梁同一天，拆架完成與使照取得推不出來",
+        "使照取得與交屋從日報推不準",
+        "多棟的建案目前當成一棟計算",
+        "每天的試跑剛排好，還沒有第一次自動執行的結果",
+        "還沒有接到工程智慧與施工進度智慧這兩個研發原型"
+      ]
     }
   ],
   "dependencies": [
@@ -7872,6 +7910,51 @@
       ],
       "status": "CURRENT",
       "note": "只限 PMS DEV；寫入都由人按下"
+    },
+    {
+      "id": "D.FB-20",
+      "source": "fubao.night-batch",
+      "target": "infra.awm-erp-uof",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "用只能查看的帳號下載簽呈附件",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-UOFATT-1227"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-20",
+      "source": "data.stage-progress",
+      "target": "infra.nas218",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "讀過去的工地日報簡報",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-STAGE-1227"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-21",
+      "source": "data.stage-progress",
+      "target": "data.pms-ro-tools",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "查日報文字與階段登錄（只讀）",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-STAGE-1227"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -9536,6 +9619,42 @@
       "title": "12/26 福寶跨資料自我檢查接上夜間批次（白天手動跑過一次；第一次夜間執行尚未驗證）",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-26",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-REGISTRY-1227",
+      "kind": "DEPLOYMENT",
+      "title": "12/26 建案主檔接上夜間批次；12/27 第一次夜間執行後檢查，案數與人工對照表的比對結果和前一天相同（只記筆數）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-UOFATT-1227",
+      "kind": "DEPLOYMENT",
+      "title": "12/27 簽呈附件每晚下載接上夜間批次（白天照夜間的呼叫方式跑過一次；第一次夜間執行尚未驗證）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-STAGE-1227",
+      "kind": "REPORT_DOC",
+      "title": "12/27 日報對應施工七階段的研究紀錄：規則、資料盤點、對照組與限制（只記筆數與天數）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-STAGE-TEST-1227",
+      "kind": "TEST_RESULT",
+      "title": "12/27 和系統登錄比對：3 個建案、21 個分界推得出 19 個，差距中位 1 天、最大 64 天；規則是看著同樣 3 案訂的",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
     }
@@ -11281,6 +11400,21 @@
       ],
       "maturity": "PROTOTYPE",
       "verification_level": "SYNTHETIC_VERIFIED"
+    },
+    {
+      "id": "T.stage-recognition",
+      "term": "Construction Stage Recognition",
+      "zh": "施工階段認列",
+      "category": "METHOD",
+      "definition": "公司怎麼決定一個階段何時開始、何時結束。例如每層的完成日是該層澆置日，一般樓層最高層澆完就算上梁，前一階段結束的隔天就是下一階段的開始。",
+      "components": [
+        "data.stage-progress"
+      ],
+      "related": [
+        "T.engineering-reasoning",
+        "T.progress-candidate-state",
+        "T.abstention"
+      ]
     }
   ]
 }
