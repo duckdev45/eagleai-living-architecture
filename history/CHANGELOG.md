@@ -2,6 +2,40 @@
 
 每個版本只在有結構性變更時產生（見 ARCHITECTURE.md §更新規則）。最新在最上面。
 
+## v0.21.0 — 2026-12-27
+
+Herdr 退役、補上 Orca、修正過時題數與施工階段推估的限制
+
+```
+ARCHITECTURE DELTA  v0.20.0 -> v0.21.0
+Added components (1):
+  - agent.orca
+Changed components (2):
+  - agent.herdr: status/responsibility only
+  - fubao.regression: name 每晚回歸（18 題） -> 每晚回歸（21 題）
+Status transitions (3):
+  - agent.herdr  verification: UNKNOWN -> NOT_APPLICABLE
+  - agent.herdr  deployment: LAB_ONLY -> NOT_DEPLOYED
+  - agent.herdr  lifecycle: EXPERIMENTAL -> REMOVED
+Added dependencies (1):
+  - D.AG-20
+Unresolved blockers (4):
+  - GAP-003
+  - GAP-004
+  - GAP-014
+  - GAP-023
+Affected views (9):
+  - L0.applications
+  - L0.current
+  - L0.engineering-twin
+  - L0.target
+  - L1.agent-runtime
+  - L1.fubao-rag
+  - L1.mini
+  - L1.qa-mr
+  - L1.rnd-architecture
+```
+
 ## v0.20.0 — 2026-12-27
 
 加入施工階段推估；並含建案主檔與簽呈附件下載（取代 uof-att-20261227-01）

@@ -274,13 +274,13 @@
         },
         {
           "id": "l2",
-          "title": "L2 模型執行器與本機模型",
+          "title": "L2 模型執行器、本機模型與操作介面",
           "members": [
             "agent.claude-code",
             "agent.codex-cli",
             "mini.ollama",
             "mini.chandra-ocr",
-            "agent.herdr"
+            "agent.orca"
           ]
         },
         {
@@ -395,11 +395,11 @@
         },
         {
           "id": "cli",
-          "title": "L2 模型執行器",
+          "title": "L2 模型執行器與操作介面",
           "members": [
             "agent.claude-code",
             "agent.codex-cli",
-            "agent.herdr"
+            "agent.orca"
           ]
         },
         {

@@ -1,0 +1,124 @@
+{
+  "from": "0.20.0",
+  "to": "0.21.0",
+  "added_components": [
+    "agent.orca"
+  ],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "agent.herdr",
+      "fields": {
+        "verification_status": [
+          "UNKNOWN",
+          "NOT_APPLICABLE"
+        ],
+        "deployment_status": [
+          "LAB_ONLY",
+          "NOT_DEPLOYED"
+        ],
+        "lifecycle_status": [
+          "EXPERIMENTAL",
+          "REMOVED"
+        ]
+      }
+    },
+    {
+      "id": "fubao.regression",
+      "fields": {
+        "name": [
+          "每晚回歸（18 題）",
+          "每晚回歸（21 題）"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "agent.herdr",
+      "field": "verification_status",
+      "from": "UNKNOWN",
+      "to": "NOT_APPLICABLE"
+    },
+    {
+      "id": "agent.herdr",
+      "field": "deployment_status",
+      "from": "LAB_ONLY",
+      "to": "NOT_DEPLOYED"
+    },
+    {
+      "id": "agent.herdr",
+      "field": "lifecycle_status",
+      "from": "EXPERIMENTAL",
+      "to": "REMOVED"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "agent.herdr",
+      "fields": [
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "summary"
+      ]
+    },
+    {
+      "id": "data.stage-progress",
+      "fields": [
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "fubao.regression",
+      "fields": [
+        "evidence",
+        "last_verified"
+      ]
+    },
+    {
+      "id": "sys.agent-harness",
+      "fields": [
+        "evidence",
+        "last_verified",
+        "summary"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.AG-20"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L1.agent-runtime",
+    "L1.mini"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "structural": true,
+  "affected_views": [
+    "L0.applications",
+    "L0.current",
+    "L0.engineering-twin",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L1.qa-mr",
+    "L1.rnd-architecture"
+  ]
+}

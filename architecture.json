@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.20.0",
+    "architecture_version": "0.21.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-27",
     "evidence_cutoff": "2026-12-27",
@@ -759,7 +759,7 @@
     {
       "id": "sys.agent-harness",
       "name": "Agent Harness",
-      "summary": "Hermes、Claude Code、Codex、Herdr",
+      "summary": "Hermes、Claude Code、Codex、Orca",
       "description": "彙總子元件狀態。Hermes 是宿主（L3），Claude Code／Codex 是模型執行器（L2）。",
       "layer": "agent-runtime",
       "kind": "subsystem",
@@ -772,11 +772,12 @@
       "verification_status": "ROLLUP",
       "deployment_status": "ROLLUP",
       "lifecycle_status": "ACTIVE",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-27",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-VERSIONS",
-        "EV-ARCH-MD"
+        "EV-ARCH-MD",
+        "EV-ORCA-1227"
       ],
       "known_limitations": [],
       "owner": "Duck"
@@ -990,7 +991,7 @@
     {
       "id": "agent.herdr",
       "name": "Herdr（hc）",
-      "summary": "agent 之間交接的實驗工具",
+      "summary": "已棄用（12/27）；原本是 agent 交接的實驗工具",
       "description": "herdr-lab：PLAN／HANDOFF／REPORT 文件與 events.jsonl。",
       "layer": "agent-runtime",
       "kind": "cli",
@@ -1001,17 +1002,17 @@
       "commit": "33c8692",
       "execution_environment": "MINI_CLI",
       "implementation_status": "IMPLEMENTED",
-      "verification_status": "UNKNOWN",
-      "deployment_status": "LAB_ONLY",
-      "lifecycle_status": "EXPERIMENTAL",
-      "last_verified": "2026-12-14",
+      "verification_status": "NOT_APPLICABLE",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "REMOVED",
+      "last_verified": "2026-12-27",
       "last_verified_basis": "DIRECT",
       "evidence": [
-        "EV-HERDR"
+        "EV-HERDR",
+        "EV-DUCK-1227-HERDR"
       ],
       "known_limitations": [
-        "驗證：本輪未檢視其測試 → UNKNOWN",
-        "工作目錄有 1 個未追蹤檔（.DS_Store）"
+        "12/27 已停止並從主機移除；實驗紀錄保留在本機"
       ],
       "owner": "Duck"
     },
@@ -2102,7 +2103,7 @@
     },
     {
       "id": "fubao.regression",
-      "name": "每晚回歸（18 題）",
+      "name": "每晚回歸（21 題）",
       "summary": "照正式流程過濾器→檢索→提示詞→Ollama",
       "description": "明細 logs/regress-日期.md。",
       "layer": "mini-rnd",
@@ -2118,13 +2119,14 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "README 記載結果；本輪未重跑",
-      "last_verified": "2026-12-26",
+      "last_verified": "2026-12-27",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
         "EV-FUBAO-EVALS",
         "EV-CRON",
-        "EV-NIGHTLY-1226"
+        "EV-NIGHTLY-1226",
+        "EV-REGRESS-1227"
       ],
       "known_limitations": [
         "題數少；標準答案取自當天文件",
@@ -5008,11 +5010,41 @@
       "known_limitations": [
         "準確度只用 3 個建案比過，規則也是看著這 3 案訂的，不算獨立驗證",
         "系統登錄的日期和公司的進度管控表幾乎相同，兩者不能當成兩份獨立的答案",
-        "規則沒看過的案只檢查過 1 個：上梁同一天，拆架完成與使照取得推不出來",
+        "規則沒看過的 5 個舊案只能檢查上梁：都和日報或里程碑表寫的上梁日同一天；其中 4 案的對照也來自日報，不算完全獨立",
         "使照取得與交屋從日報推不準",
         "多棟的建案目前當成一棟計算",
         "每天的試跑剛排好，還沒有第一次自動執行的結果",
-        "還沒有接到工程智慧與施工進度智慧這兩個研發原型"
+        "還沒有接到工程智慧與施工進度智慧這兩個研發原型",
+        "拆架完成日和另一份公司紀錄差 2 至 3.5 個月（2 案），兩邊的認定可能不同"
+      ]
+    },
+    {
+      "id": "agent.orca",
+      "name": "Orca 1.4.323",
+      "summary": "負責人交辦工作的對話介面、待辦與排程（12/26 起）",
+      "description": "主機業務的單一窗口：對話、待辦與自動排程都在這裡，實際執行由 Hermes 代理負責。只接受私有網路連線。",
+      "layer": "agent-runtime",
+      "kind": "service",
+      "parent": "sys.agent-harness",
+      "responsibility": "收負責人的交辦、記錄待辦與決定、按時間啟動代理；不含業務邏輯。",
+      "repository": "Orca (installed)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_LAUNCHD",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "NOT_APPLICABLE",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-27",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-ORCA-1227"
+      ],
+      "owner": "Duck",
+      "known_limitations": [
+        "第三方軟體，不評驗證狀態",
+        "4 個自動排程都還沒有第一次自動執行的結果",
+        "原本的 Hermes 排程沒有搬過來，兩邊並存"
       ]
     }
   ],
@@ -7955,6 +7987,21 @@
         "EV-STAGE-1227"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.AG-20",
+      "source": "agent.orca",
+      "target": "agent.hermes",
+      "type": "calls",
+      "flow_kind": "COMMAND",
+      "flow": "從對話與排程啟動 Hermes 代理",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-ORCA-1227"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -9653,6 +9700,33 @@
       "id": "EV-STAGE-TEST-1227",
       "kind": "TEST_RESULT",
       "title": "12/27 和系統登錄比對：3 個建案、21 個分界推得出 19 個，差距中位 1 天、最大 64 天；規則是看著同樣 3 案訂的",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-DUCK-1227-HERDR",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/27 的決定：Herdr 已棄用，從架構拿掉",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-ORCA-1227",
+      "kind": "DEPLOYMENT",
+      "title": "12/27 主機檢查：Orca 常駐服務執行中（登入後自動啟動），4 個自動排程都已啟用",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-REGRESS-1227",
+      "kind": "TEST_RESULT",
+      "title": "12/27 每晚回歸測試：21 題，21 題通過（沒過會重問一次）",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-27",
       "basis": "DIRECT",
