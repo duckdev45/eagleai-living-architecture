@@ -471,6 +471,7 @@
           "title": "MR／提案／維運",
           "members": [
             "qa.mr-agent",
+            "qa.core-bump",
             "qa.fix-agent",
             "qa.proposal-agent",
             "qa.morning-batch",

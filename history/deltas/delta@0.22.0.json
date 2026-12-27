@@ -1,0 +1,53 @@
+{
+  "from": "0.21.0",
+  "to": "0.22.0",
+  "added_components": [
+    "qa.core-bump"
+  ],
+  "removed_components": [],
+  "changed_components": [],
+  "status_transitions": [],
+  "refreshed_components": [],
+  "added_dependencies": [
+    "D.QA-30",
+    "D.QA-31",
+    "D.QA-32",
+    "D.QA-33"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [
+    "L1.qa-mr"
+  ],
+  "changed_adrs": [],
+  "glossary_added": [],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "evidence_cutoff": [
+    "2026-12-27",
+    "2026-12-28"
+  ],
+  "structural": true,
+  "affected_views": [
+    "L0.applications",
+    "L0.current",
+    "L0.target",
+    "L1.agent-runtime",
+    "L1.mini",
+    "L1.products-infra",
+    "L1.qa-mr",
+    "L2.qa-ticket-lifecycle",
+    "L3.reqa-decision"
+  ]
+}

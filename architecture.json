@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.21.0",
+    "architecture_version": "0.22.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-27",
-    "evidence_cutoff": "2026-12-27",
+    "last_updated": "2026-12-28",
+    "evidence_cutoff": "2026-12-28",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -5046,6 +5046,37 @@
         "4 個自動排程都還沒有第一次自動執行的結果",
         "原本的 Hermes 排程沒有搬過來，兩邊並存"
       ]
+    },
+    {
+      "id": "qa.core-bump",
+      "name": "共用套件自動更新",
+      "summary": "Agent Core 發新版 → 更新 Field 網站到 DEV",
+      "description": "輪詢每輪叫一次，沒有常駐程序。算出新的鎖定檔後，在固定分支開一個更新 MR；這個 MR 不送 AI 審查，改用固定檢查，全部成立才合併進 DEV。主版號變動只開草稿，留給人決定。",
+      "layer": "mini-rnd",
+      "kind": "job",
+      "parent": "sys.qa-mr",
+      "responsibility": "開更新 MR、固定檢查與合併、失敗通知一次；不碰 QAS 與正式站。",
+      "repository": "qa-tickets",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_HERMES_CRON",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-28",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-DUCK-1228-COREBUMP",
+        "EV-COREBUMP-TEST-1228",
+        "EV-COREBUMP-DEPLOY-1228"
+      ],
+      "known_limitations": [
+        "還沒有真的更新過：要等套件發第一版，產品端也要先用上它",
+        "AI 不會再看一次套件改了什麼，靠套件自己的審查與產品端的 CI"
+      ],
+      "owner": "Duck",
+      "status_basis": "只用假環境測過；還沒有真的更新過一次"
     }
   ],
   "dependencies": [
@@ -8002,6 +8033,70 @@
         "EV-ORCA-1227"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.QA-30",
+      "source": "qa.mr-agent",
+      "target": "qa.core-bump",
+      "type": "triggers",
+      "flow_kind": "COMMAND",
+      "flow": "每輪輪詢叫一次",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-COREBUMP-DEPLOY-1228",
+        "EV-COREBUMP-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.QA-31",
+      "source": "qa.core-bump",
+      "target": "infra.gitlab",
+      "type": "calls",
+      "flow_kind": "DATA",
+      "flow": "讀版本、開更新 MR、合併進 DEV",
+      "direction": "BIDIRECTIONAL",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.MINI-SAAS",
+      "evidence": [
+        "EV-COREBUMP-DEPLOY-1228",
+        "EV-COREBUMP-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.QA-32",
+      "source": "qa.core-bump",
+      "target": "ext.slack",
+      "type": "notifies",
+      "flow_kind": "EVENT",
+      "flow": "失敗或主版號變動時通知",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "WRITE",
+      "trust_boundary": "TB.MINI-SAAS",
+      "evidence": [
+        "EV-COREBUMP-DEPLOY-1228",
+        "EV-COREBUMP-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.QA-33",
+      "source": "qa.core-bump",
+      "target": "mini.credentials",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "寫入與唯讀憑證分開使用",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-COREBUMP-DEPLOY-1228",
+        "EV-COREBUMP-TEST-1228"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -9729,6 +9824,33 @@
       "title": "12/27 每晚回歸測試：21 題，21 題通過（沒過會重問一次）",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-27",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-DUCK-1228-COREBUMP",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/28 的決定：共用套件發新版後，由 mini 全自動更新產品端，只到 DEV",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-28",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-COREBUMP-TEST-1228",
+      "kind": "TEST_RESULT",
+      "title": "12/28 自動更新的測試：34 項全過（本機儲存庫、假套件庫、假 GitLab）；16 道防線逐一拿掉，測試都會失敗",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-28",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-COREBUMP-DEPLOY-1228",
+      "kind": "DEPLOYMENT",
+      "title": "12/28 接上每 2 分鐘的輪詢；上線後兩輪都因為還沒有新版而安靜跳過",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-28",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
     }
