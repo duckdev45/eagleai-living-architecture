@@ -26,3 +26,4 @@
 {"digest":"889303221ac7760d35dd414317b3dce293528b893a1983e5fb541d8eb21448f7","note":"加入施工階段推估；並含建案主檔與簽呈附件下載（取代 uof-att-20261227-01）","patch_id":"stage-progress-20261227-01","version":"0.20.0"}
 {"digest":"b7ac88c02e5b52633d69c09ac20a464516ed6b8f546778c48d35c72f4cd3e9c2","note":"Herdr 退役、補上 Orca、修正過時題數與施工階段推估的限制","patch_id":"retire-herdr-20261227-02","version":"0.21.0"}
 {"digest":"8849da59a0c38eee3e1aaf7004fede141480ad8a359f0988da3dd9fc05da9586","note":"共用套件發新版後自動更新 Field 網站（只到 DEV）","patch_id":"core-bump-20261228-01","version":"0.22.0"}
+{"digest":"3001b612b064256cd4a62c297b37cc7dbf84aae7320871720e8a0d5a20be93eb","note":"工地進度巡檢上線試跑；日報填進度列為提案","patch_id":"stage-warning-20261229-01","version":"0.23.0"}

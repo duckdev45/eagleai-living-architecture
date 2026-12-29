@@ -159,7 +159,8 @@
           "title": "Products 目標（提案）",
           "members": [
             "target.fr-revision-guard",
-            "target.fr-canonical-renderer"
+            "target.fr-canonical-renderer",
+            "target.pms-site-progress"
           ]
         },
         {
@@ -1586,7 +1587,8 @@
           "id": "real-data",
           "title": "真實資料試跑",
           "members": [
-            "data.stage-progress"
+            "data.stage-progress",
+            "data.site-patrol"
           ]
         },
         {
@@ -1771,7 +1773,8 @@
               "label": "施工階段",
               "note": "從真實日報推估，試跑中",
               "components": [
-                "data.stage-progress"
+                "data.stage-progress",
+                "data.site-patrol"
               ]
             },
             {

@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.22.0",
+    "architecture_version": "0.23.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-28",
-    "evidence_cutoff": "2026-12-28",
+    "last_updated": "2026-12-29",
+    "evidence_cutoff": "2026-12-29",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -5000,7 +5000,7 @@
       "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
       "lifecycle_status": "CANDIDATE",
-      "last_verified": "2026-12-27",
+      "last_verified": "2026-12-29",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-STAGE-1227",
@@ -5013,7 +5013,6 @@
         "規則沒看過的 5 個舊案只能檢查上梁：都和日報或里程碑表寫的上梁日同一天；其中 4 案的對照也來自日報，不算完全獨立",
         "使照取得與交屋從日報推不準",
         "多棟的建案目前當成一棟計算",
-        "每天的試跑剛排好，還沒有第一次自動執行的結果",
         "還沒有接到工程智慧與施工進度智慧這兩個研發原型",
         "拆架完成日和另一份公司紀錄差 2 至 3.5 個月（2 案），兩邊的認定可能不同"
       ]
@@ -5077,6 +5076,68 @@
       ],
       "owner": "Duck",
       "status_basis": "只用假環境測過；還沒有真的更新過一次"
+    },
+    {
+      "id": "data.site-patrol",
+      "name": "工地進度巡檢",
+      "summary": "每天比對日報、合約與表單，列出各案該注意的事並追蹤（試跑，只給負責人看）",
+      "description": "固定規則，不用模型。把推估的階段和標準工期、合約、表單比對，找出資料打架、超過工期、簽准後停住、缺簽約日。同一件只記一筆，有明確解除證據才結案；資料來源中斷時整案凍結。",
+      "layer": "mini-rnd",
+      "kind": "job",
+      "parent": "sys.data-pipelines",
+      "responsibility": "產生並追蹤待注意清單；不寫回任何系統、不發通知、不代人判定。",
+      "repository": "n/a (not versioned)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "MINI_CLI",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "PARTIAL",
+      "deployment_status": "LAB_ONLY",
+      "lifecycle_status": "CANDIDATE",
+      "last_verified": "2026-12-29",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-PATROL-DUCK-1228",
+        "EV-PATROL-TEST-1228",
+        "EV-PATROL-RUN-1229"
+      ],
+      "owner": "Duck",
+      "known_limitations": [
+        "簽准後停住這一類回放沒過門檻，只列待確認",
+        "其他類別沒有歷史版本可回放，要靠每天的快照往前驗證",
+        "名稱用文字比對，會對錯或漏掉",
+        "標準工期與期限規則是一次性讀取，不會自動更新",
+        "每天的自動執行只累積兩次紀錄"
+      ]
+    },
+    {
+      "id": "target.pms-site-progress",
+      "name": "日報填進度（八階段）",
+      "summary": "工地在日報裡填位置與工序的完成狀況，一套表從連續壁到交屋（提案，還沒做進系統）",
+      "description": "把八個施工階段的進度收成同一種表：位置乘工序。每個工地可以調整自己的單元、樓層、棟別、戶別與欄位；換階段的條件固定，條件到了才問，由工地主任按確認。之後給發包提前預警當進度來源。",
+      "layer": "product",
+      "kind": "function",
+      "responsibility": "記錄工地填的進度與主任確認的換階段日；不管品管、不自動換階段。",
+      "repository": "n/a (not started)",
+      "source_path": "LOCAL_ONLY",
+      "commit": "NOT_VERSIONED",
+      "execution_environment": "UNKNOWN",
+      "implementation_status": "NOT_STARTED",
+      "verification_status": "UNVERIFIED",
+      "deployment_status": "NOT_DEPLOYED",
+      "lifecycle_status": "PROPOSED",
+      "last_verified": "2026-12-29",
+      "last_verified_basis": "DIRECT",
+      "evidence": [
+        "EV-PROGRESS-DUCK-1229",
+        "EV-PROGRESS-PROTO-1229"
+      ],
+      "owner": "Duck",
+      "known_limitations": [
+        "只有試填原型和方案，系統程式還沒寫",
+        "執行環境 UNKNOWN：測試環境試用後才決定要不要進正式系統",
+        "同事還沒試用，能不能接受不知道"
+      ]
     }
   ],
   "dependencies": [
@@ -8097,6 +8158,81 @@
         "EV-COREBUMP-TEST-1228"
       ],
       "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-22",
+      "source": "data.stage-progress",
+      "target": "data.site-patrol",
+      "type": "triggers",
+      "flow_kind": "COMMAND",
+      "flow": "每天推估完階段後叫一次",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "EXECUTE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-PATROL-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-23",
+      "source": "data.site-patrol",
+      "target": "data.nas-pilot",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "讀合約、需求表與比議價的狀態",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-PATROL-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-24",
+      "source": "data.site-patrol",
+      "target": "infra.nas218",
+      "type": "reads",
+      "flow_kind": "FILE",
+      "flow": "讀發包資料夾的狀態",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-PATROL-TEST-1228"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.T-SP1",
+      "source": "target.pms-site-progress",
+      "target": "prod.pms-db",
+      "type": "writes",
+      "flow_kind": "DATA",
+      "flow": "工地填的進度與換階段確認",
+      "direction": "SOURCE_TO_TARGET",
+      "access": "READ_WRITE",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-PROGRESS-PROTO-1229"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "D.T-SP2",
+      "source": "data.site-patrol",
+      "target": "target.pms-site-progress",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "用填的進度換算進場日與發包期限",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-PROGRESS-PROTO-1229"
+      ],
+      "status": "PROPOSED"
     }
   ],
   "evidence": [
@@ -9851,6 +9987,51 @@
       "title": "12/28 接上每 2 分鐘的輪詢；上線後兩輪都因為還沒有新版而安靜跳過",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-28",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PATROL-DUCK-1228",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/28 的決定：做工地進度巡檢，先請 Codex 審方案再動手；不發通知",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-28",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PATROL-TEST-1228",
+      "kind": "TEST_RESULT",
+      "title": "12/28 巡檢測試：追蹤規則 14 項全過；模擬資料來源中斷時不會誤結案；簽准後停住這一類的回放沒有過門檻",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-28",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PATROL-RUN-1229",
+      "kind": "TEST_RESULT",
+      "title": "12/29 巡檢第一次隨每日排程自動執行成功，待注意事項和前一天相同（只記筆數）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-29",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PROGRESS-DUCK-1229",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/29 的決定：進度在日報裡填；換施工階段由工地主任按確認，不自動換；各工地可調整自己的表；先在測試環境給同事試，再決定要不要進正式系統",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-29",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PROGRESS-PROTO-1229",
+      "kind": "REPORT_DOC",
+      "title": "12/29 日報填進度的方案與試填原型：八個施工階段、換階段條件、可依日期回看（尚未接任何系統）",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-29",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
     }

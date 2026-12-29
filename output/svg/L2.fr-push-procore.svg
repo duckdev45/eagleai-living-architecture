@@ -22,7 +22,7 @@ svg[data-hl] .node{cursor:pointer}svg[data-hl="hover"] .bdg{display:none}svg[dat
 <rect class="bg" width="2244" height="952"/>
 <text class="h1" x="24" y="40">L2 · 送到 Procore（示範版接測試環境，正式未接）</text>
 <text class="h2" x="24" y="60">示範版已有核准與送往 Procore 測試環境的程式，經 PMS 後端執行；正式 FR Web 尚未接上，也沒有實際送出的證據。</text>
-<text class="h3" x="24" y="94">Architecture v0.22.0 · Last updated 2026-12-28 · Evidence cutoff 2026-12-28</text>
+<text class="h3" x="24" y="94">Architecture v0.23.0 · Last updated 2026-12-29 · Evidence cutoff 2026-12-29</text>
 <rect x="2125.4" y="22" width="94.6" height="22" rx="11" fill="none" stroke="#e879f9" stroke-width="1.4" stroke-dasharray="5 3"/><text class="chip" x="2172.7" y="37" text-anchor="middle" fill="#e879f9">TARGET STATE</text>
 <rect x="2083.3" y="22" width="34.1" height="22" rx="11" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text class="chip" x="2100.4" y="37" text-anchor="middle" fill="#94a3b8">L2</text>
 <rect class="grp" x="24" y="112" width="2196" height="150" rx="14"/>
