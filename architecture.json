@@ -1,10 +1,10 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.23.0",
+    "architecture_version": "0.24.0",
     "title": "EagleAI／Mac mini Living Architecture",
-    "last_updated": "2026-12-29",
-    "evidence_cutoff": "2026-12-29",
+    "last_updated": "2026-12-31",
+    "evidence_cutoff": "2026-12-31",
     "owner": "Duck",
     "description": "現況＝有證據支持；目標＝提案或核准；缺證據＝UNKNOWN。由 architecture.json＋views.json 自動生成，不手繪。"
   },
@@ -2007,7 +2007,7 @@
       "id": "fubao.router",
       "name": "分流＋檢索（router pipe）",
       "summary": "依權限查知識庫，或直接查本機業務索引",
-      "description": "模型 id fubao；紀錄不含內容。兩條路並行：知識庫合併取前 5 段再重排序；發包、簽核、圖面、出工、標準書與 NAS 文件這類問題，由程式直接查每晚更新的本機索引。限閱資料只給有權限的群組。12/26 起，問公共空間（例如兒童遊戲室）的工作約定、合約或完成狀態，由程式跨合約、進度表與日報整理後直接回答；查不到就明說，不推定全部完成。",
+      "description": "模型 id fubao；紀錄不含內容。兩條路並行：知識庫合併取前 5 段再重排序；發包、簽核、圖面、出工、標準書與 NAS 文件這類問題，由程式直接查每晚更新的本機索引。限閱資料只給有權限的群組。12/26 起，問公共空間（例如兒童遊戲室）的工作約定、合約或完成狀態，由程式跨合約、進度表與日報整理後直接回答；查不到就明說，不推定全部完成。12/31 起，問在建、已結案的建案清單或各案目前進度，由程式讀建案主檔與每晚更新的進度文件完整列出，不經模型；已結案是歸檔分類，不等於正式完工。",
       "layer": "mini-rnd",
       "kind": "function",
       "parent": "sys.fubao",
@@ -2021,7 +2021,7 @@
       "deployment_status": "DEPLOYED",
       "lifecycle_status": "ACTIVE",
       "status_basis": "端到端測試（拋棄式實例）記載於 README",
-      "last_verified": "2026-12-26",
+      "last_verified": "2026-12-31",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-FUBAO-README",
@@ -2029,11 +2029,14 @@
         "EV-FUBAO-EVALS",
         "EV-FUBAO-CODE-1226",
         "EV-DEPLOY-SPACE-1226",
-        "EV-TEST-SPACE-1226"
+        "EV-TEST-SPACE-1226",
+        "EV-FUBAO-CASES-DUCK-1231",
+        "EV-FUBAO-CASES-TEST-1231"
       ],
       "known_limitations": [
         "外送前的敏感資訊偵測漏判率尚未量測（細節只記在本機）",
-        "空間題直答 12/26 上線，還沒有同仁實際使用的紀錄"
+        "空間題直答 12/26 上線，還沒有同仁實際使用的紀錄",
+        "建案清單直答 12/31 上線，還沒有同仁實際使用的紀錄；正式完工的認定來源尚未指定"
       ],
       "owner": "Duck"
     },
@@ -8233,6 +8236,21 @@
         "EV-PROGRESS-PROTO-1229"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "D.FB-21",
+      "source": "fubao.router",
+      "target": "fubao.night-batch",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "讀每晚重建的建案主檔，列出建案清單",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.LOCAL",
+      "evidence": [
+        "EV-FUBAO-CASES-TEST-1231"
+      ],
+      "status": "CURRENT"
     }
   ],
   "evidence": [
@@ -10032,6 +10050,24 @@
       "title": "12/29 日報填進度的方案與試填原型：八個施工階段、換階段條件、可依日期回看（尚未接任何系統）",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-29",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-FUBAO-CASES-DUCK-1231",
+      "kind": "HUMAN_DECISION",
+      "title": "負責人 12/31 的決定：建案清單與各案進度改由程式直接回答；已完工先依發包結案歸檔，並註明不等於正式完工",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-31",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-FUBAO-CASES-TEST-1231",
+      "kind": "TEST_RESULT",
+      "title": "12/31 建案清單直答上線測試：離線 83 項全過；固定題庫 79/79、整段對話 30/30、回歸 21/21，沒有退步；正式聊天以有權限與一般帳號各實測一輪",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-31",
       "basis": "DIRECT",
       "underlying_access": "LOCAL_ONLY"
     }
