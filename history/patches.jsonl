@@ -29,3 +29,4 @@
 {"digest":"3001b612b064256cd4a62c297b37cc7dbf84aae7320871720e8a0d5a20be93eb","note":"工地進度巡檢上線試跑；日報填進度列為提案","patch_id":"stage-warning-20261229-01","version":"0.23.0"}
 {"digest":"c499e7c548d546c0c268d9b76144b0789b2713d543b00e7235ceeb2a9bb25698","note":"福寶建案清單與各案進度改由程式直接回答","patch_id":"fubao-cases-20261231-01","version":"0.24.0"}
 {"digest":"3b0495922c686e164237d0a09200d47082b11dd0d08ed8795a84e003a0919dfe","note":"福寶廠商、案、合約互查改由程式直接回答","patch_id":"fubao-contract-20261231-01","version":"0.24.0"}
+{"digest":"3a5bf5f2d3faf64d84be841f325a88cb8ffdb026a3f1ed6b8d8cecb32e44907e","note":"日報填進度上線，大同每日清單改讀正式填報","patch_id":"site-progress-live-20261231-01","version":"0.25.0"}

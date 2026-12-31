@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/architecture.schema.json",
   "meta": {
-    "architecture_version": "0.24.0",
+    "architecture_version": "0.25.0",
     "title": "EagleAI／Mac mini Living Architecture",
     "last_updated": "2026-12-31",
     "evidence_cutoff": "2026-12-31",
@@ -4992,7 +4992,7 @@
     {
       "id": "data.stage-progress",
       "name": "施工階段推估",
-      "summary": "從日報的工項與樓層，推估建案做到七階段的哪一階段、哪一層（試跑，結果只給負責人看）",
+      "summary": "推估建案做到哪一階段、哪一層；大同改讀工地正式填報，其他案仍從日報文字推估（試跑，結果只給負責人看）",
       "description": "用固定規則讀日報標題，不用模型、不看照片。依公司進度管控表的記法：每層的完成日就是該層澆置日；一般樓層最高層澆完就是上梁；拆架完成接使照，使照取得後進入交屋。推不出來就寫不知道，並列出和系統登錄不一致的案。",
       "layer": "mini-rnd",
       "kind": "cli",
@@ -5006,11 +5006,12 @@
       "verification_status": "PARTIAL",
       "deployment_status": "LAB_ONLY",
       "lifecycle_status": "CANDIDATE",
-      "last_verified": "2026-12-29",
+      "last_verified": "2026-12-31",
       "last_verified_basis": "DIRECT",
       "evidence": [
         "EV-STAGE-1227",
-        "EV-STAGE-TEST-1227"
+        "EV-STAGE-TEST-1227",
+        "EV-PROGRESS-READ-1231"
       ],
       "owner": "Duck",
       "known_limitations": [
@@ -5119,30 +5120,32 @@
     {
       "id": "target.pms-site-progress",
       "name": "日報填進度（八階段）",
-      "summary": "工地在日報裡填位置與工序的完成狀況，一套表從連續壁到交屋（提案，還沒做進系統）",
+      "summary": "工地在日報裡填位置與工序的完成狀況，一套表從連續壁到交屋（12/31 上線）",
       "description": "把八個施工階段的進度收成同一種表：位置乘工序。每個工地可以調整自己的單元、樓層、棟別、戶別與欄位；換階段的條件固定，條件到了才問，由工地主任按確認。之後給發包提前預警當進度來源。",
       "layer": "product",
       "kind": "function",
       "responsibility": "記錄工地填的進度與主任確認的換階段日；不管品管、不自動換階段。",
-      "repository": "n/a (not started)",
-      "source_path": "LOCAL_ONLY",
-      "commit": "NOT_VERSIONED",
-      "execution_environment": "UNKNOWN",
-      "implementation_status": "NOT_STARTED",
+      "repository": "gitlab eagle-ai/pms/fullstack/pms",
+      "source_path": "frontend/src/features/daily-report/site-progress",
+      "commit": "8dd1bafa",
+      "execution_environment": "AWS",
+      "implementation_status": "IMPLEMENTED",
       "verification_status": "UNVERIFIED",
-      "deployment_status": "NOT_DEPLOYED",
-      "lifecycle_status": "PROPOSED",
-      "last_verified": "2026-12-29",
+      "deployment_status": "DEPLOYED",
+      "lifecycle_status": "ACTIVE",
+      "last_verified": "2026-12-31",
       "last_verified_basis": "DIRECT",
       "evidence": [
+        "EV-PROGRESS-LIVE-1231",
         "EV-PROGRESS-DUCK-1229",
         "EV-PROGRESS-PROTO-1229"
       ],
       "owner": "Duck",
       "known_limitations": [
-        "只有試填原型和方案，系統程式還沒寫",
-        "執行環境 UNKNOWN：測試環境試用後才決定要不要進正式系統",
-        "同事還沒試用，能不能接受不知道"
+        "剛上線，工地自己填的資料還很少",
+        "上線前的進度是從舊日報整理匯入，不是工地重新確認過",
+        "公設、中庭、標示、交屋布置這些還沒有格子",
+        "四個在建案還沒有填預計日期"
       ]
     }
   ],
@@ -8221,9 +8224,9 @@
       "access": "READ_WRITE",
       "trust_boundary": "TB.LOCAL",
       "evidence": [
-        "EV-PROGRESS-PROTO-1229"
+        "EV-PROGRESS-LIVE-1231"
       ],
-      "status": "PROPOSED"
+      "status": "CURRENT"
     },
     {
       "id": "D.T-SP2",
@@ -8252,6 +8255,21 @@
       "trust_boundary": "TB.LOCAL",
       "evidence": [
         "EV-FUBAO-CASES-TEST-1231"
+      ],
+      "status": "CURRENT"
+    },
+    {
+      "id": "D.DATA-23P",
+      "source": "data.stage-progress",
+      "target": "target.pms-site-progress",
+      "type": "reads",
+      "flow_kind": "DATA",
+      "flow": "讀大同工地填的進度（只讀）",
+      "direction": "TARGET_TO_SOURCE",
+      "access": "READ",
+      "trust_boundary": "TB.MINI-CORP-RO",
+      "evidence": [
+        "EV-PROGRESS-READ-1231"
       ],
       "status": "CURRENT"
     }
@@ -10087,6 +10105,24 @@
       "id": "EV-FUBAO-CONTRACT-TEST-1231",
       "kind": "TEST_RESULT",
       "title": "12/31 合約互查直答上線測試：固定題庫 87/87、整段對話 32/32、回歸 21/21，沒有退步；正式聊天以有權限與一般帳號各實測一輪",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-31",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PROGRESS-LIVE-1231",
+      "kind": "DEPLOYMENT",
+      "title": "12/31 唯讀查正式環境：六個工地的進度模板已建立，12/30 起已有工地在日報填進度並送出",
+      "ref": "LOCAL_ONLY",
+      "date": "2026-12-31",
+      "basis": "DIRECT",
+      "underlying_access": "LOCAL_ONLY"
+    },
+    {
+      "id": "EV-PROGRESS-READ-1231",
+      "kind": "TEST_RESULT",
+      "title": "12/31 每日清單改讀大同的正式填報：298 格重播相符，52 項測試通過，回放 7 天原提醒沒有漏",
       "ref": "LOCAL_ONLY",
       "date": "2026-12-31",
       "basis": "DIRECT",

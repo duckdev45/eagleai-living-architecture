@@ -1,0 +1,134 @@
+{
+  "from": "0.24.0",
+  "to": "0.25.0",
+  "added_components": [],
+  "removed_components": [],
+  "changed_components": [
+    {
+      "id": "target.pms-site-progress",
+      "fields": {
+        "repository": [
+          "n/a (not started)",
+          "gitlab eagle-ai/pms/fullstack/pms"
+        ],
+        "source_path": [
+          "LOCAL_ONLY",
+          "frontend/src/features/daily-report/site-progress"
+        ],
+        "execution_environment": [
+          "UNKNOWN",
+          "AWS"
+        ],
+        "implementation_status": [
+          "NOT_STARTED",
+          "IMPLEMENTED"
+        ],
+        "deployment_status": [
+          "NOT_DEPLOYED",
+          "DEPLOYED"
+        ],
+        "lifecycle_status": [
+          "PROPOSED",
+          "ACTIVE"
+        ]
+      }
+    }
+  ],
+  "status_transitions": [
+    {
+      "id": "target.pms-site-progress",
+      "field": "implementation_status",
+      "from": "NOT_STARTED",
+      "to": "IMPLEMENTED"
+    },
+    {
+      "id": "target.pms-site-progress",
+      "field": "deployment_status",
+      "from": "NOT_DEPLOYED",
+      "to": "DEPLOYED"
+    },
+    {
+      "id": "target.pms-site-progress",
+      "field": "lifecycle_status",
+      "from": "PROPOSED",
+      "to": "ACTIVE"
+    }
+  ],
+  "refreshed_components": [
+    {
+      "id": "data.stage-progress",
+      "fields": [
+        "evidence",
+        "last_verified",
+        "summary"
+      ]
+    },
+    {
+      "id": "fubao.router",
+      "fields": [
+        "description",
+        "evidence",
+        "known_limitations"
+      ]
+    },
+    {
+      "id": "target.pms-site-progress",
+      "fields": [
+        "commit",
+        "evidence",
+        "known_limitations",
+        "last_verified",
+        "summary"
+      ]
+    }
+  ],
+  "added_dependencies": [
+    "D.DATA-23P"
+  ],
+  "removed_dependencies": [],
+  "changed_dependencies": [
+    {
+      "id": "D.T-SP1",
+      "fields": {
+        "status": [
+          "PROPOSED",
+          "CURRENT"
+        ]
+      }
+    }
+  ],
+  "trust_boundary_changes": [],
+  "new_adrs": [],
+  "gaps_opened": [],
+  "gaps_closed": [],
+  "open_blockers": [
+    "GAP-003",
+    "GAP-004",
+    "GAP-014",
+    "GAP-023"
+  ],
+  "view_definition_changes": [],
+  "changed_adrs": [],
+  "glossary_added": [],
+  "glossary_removed": [],
+  "glossary_changed": [],
+  "glossary_level_changes": [],
+  "structural": true,
+  "affected_views": [
+    "L0.applications",
+    "L0.current",
+    "L0.engineering-twin",
+    "L0.lab-now",
+    "L0.target",
+    "L1.field-report",
+    "L1.fubao-rag",
+    "L1.mini",
+    "L1.products-infra",
+    "L1.qa-mr",
+    "L1.rnd-architecture",
+    "L2.fr-edit-journey",
+    "L2.fr-push-procore",
+    "L2.qa-ticket-lifecycle",
+    "L3.fr-revision-publish"
+  ]
+}

@@ -151,7 +151,8 @@
             "prod.eagleworks",
             "prod.qms",
             "target.fr-procore-adapter",
-            "target.pms-agent-api"
+            "target.pms-agent-api",
+            "target.pms-site-progress"
           ]
         },
         {
@@ -159,8 +160,7 @@
           "title": "Products 目標（提案）",
           "members": [
             "target.fr-revision-guard",
-            "target.fr-canonical-renderer",
-            "target.pms-site-progress"
+            "target.fr-canonical-renderer"
           ]
         },
         {
